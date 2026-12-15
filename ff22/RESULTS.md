@@ -1,0 +1,114 @@
+# Challenge 2.2: first results (2026-12-14)
+Scripts: common.py, jitter.py, data_strain.py, relax_models.py (MACE-MP-0 medium, float64), model_strain.py. Models: models/*.extxyz.
+Scale: 0.1587 Å/px (FFT). The data scale is calibrated on graphene, so we compare ratios to C-C (data 1.437 Å, MACE 1.4265 Å).
+
+## 1. The bond-length histogram holds no thermal information
+- Pixel dwell (µs) >> vibration period (ps), so each centroid is a time-averaged position. Thermal motion only broadens the peak.
+- Frame-to-frame jitter of matched C atoms, after removing an affine fit and the local smooth distortion:
+  sigma_loc ≈ 0.082 Å per coordinate, so noise alone gives a bond sd ≈ 0.117 Å.
+- Observed C-C sd is 0.125 Å, which leaves ≈ 0.04 Å of real static disorder or strain.
+  Boltzmann inversion of g(r) would therefore fit noise. We fit equilibrium geometry (forward model) instead.
+
+## 2. Substitutional Si: data vs MACE. SUPERSEDED, see section 4 (finder bias)
+| quantity | data | MACE Si_sub3 |
+|---|---|---|
+| projected Si-C / C-C (3-fold Si) | 1.106 (frames 0-39), 1.094 (40-49) | 1.109 |
+| 3-fold Si-C mean, GMM main comp. (Å, data scale) | 1.594 ± 0.109 (68 %) | 1.594 |
+| C-C strain, bonds 0-2 Å from Si | −2.0 ± 0.7 % | −3.2 % |
+| C-C strain, bonds 2-3 Å from Si | +1.6 ± 0.3 % | +1.3 % |
+| C-C strain, beyond 4 Å | ~0 (±0.4, frame-dependent up to 1 %) | < 0.15 % |
+MACE gives a 3D Si-C of 1.80 Å and a Si height of +0.86 Å. A flat 3-fold Si would project at ≈ 1.80 Å (ratio 1.26), which the data rule out.
+So the 2D projection already measures the out-of-plane buckling: h ≈ sqrt(1.80² − 1.59²) ≈ 0.85 Å.
+No population at the flat 4-fold divacancy value (MACE 1.90 Å, ratio 1.33).
+Error bars are naive SE. Frames are correlated (same atoms repeat), so the real uncertainty is larger; bootstrap over Si identities is to do.
+
+## 3. Edge Si (≤2 C neighbours, 54 % of Si instances)
+Main component 1.75 Å vs MACE flat edge Si 1.85 Å, so edge Si is shorter than this one edge model. Edge geometry and
+reconstruction are not explored yet (one model only).
+
+## Next
+1. Interpretable force field: Keating-type VFF (C-C and Si-C stretch, angle bend, out-of-plane term), C-C from graphene
+   literature/MACE, Si-C r0 and stiffness fitted to the data (projected ratio + strain profile). Prediction tests on held-out
+   frames and on the DV4 / edge geometries and energies vs MACE (and DFT spot checks) = independent validation.
+2. Bootstrap over Si identities for honest error bars; track Si across frames (hops, beam-driven).
+3. Cross-check sigma_loc with abTEM images + same peak finder (optional now that jitter gives it from data).
+
+## 4. Atom-finder bias near Si invalidates direct use of the given coordinates (update, same day)
+- With topological shells (C1-C2 = bonds of Si's neighbours; data_obs.py, block bootstrap over 5-frame blocks), train frames give:
+  ratio 1.106 ± 0.009, C1-C2 strain +2.5 ± 0.4 %. MACE predicts −3.2 % for C1-C2, the opposite sign.
+- abTEM HAADF of MACE Si_sub3 (100 kV, 30 mrad, 80-200 mrad, source 0.45 Å, 0.159 Å/px; bias_sim.py) plus centroid finders
+  (finders.py) on the noise-free image:
+
+  | finder | ratio Si-C/C-C | C1-C2 strain |
+  |---|---|---|
+  | truth | 1.110 | −3.2 % |
+  | centroid w = 1/2/3 px | 1.063 / 1.050 / 1.022 | −0.1 / +0.2 / +1.6 % |
+  | joint multi-Gaussian | 1.077 | +3.4 % |
+
+  The bright Si tail (peak about 4x C) pulls C1 toward Si. That shortens Si-C and stretches C1-C2, the same sign as the data.
+- Consequence: the observables near Si depend on the (unknown, DL-based) finder. The data ratio 1.106 does not prove the
+  0.86 Å buckling. With a centroid-like bias of about −0.06 the true ratio would be about 1.17 (h ≈ 0.7 Å), but this is finder-dependent.
+- Fix: fit in image space. Average aligned experimental patches around 3-fold Si over all frames and compare with simulated
+  images (MACE buckled, flat, VFF family). Calibrate probe and source on the pristine lattice. No finder in the loop.
+- Far-field strain bins (> 3.5 Å) are hardly affected by the bias (< 0.3 %).
+
+## 5. VFF built (vff.py, torch autograd, forces checked by finite differences)
+- Keating form: Morse bonds (CC, SiC), (cos θ − cos θ0)² angles, out-of-plane h² for 3-fold C. Topology fixed.
+- C-C terms force-matched to MACE (pristine, rattles ≤ 0.08 Å + ±1.5/3 % strains): force RMSE 0.31 eV/Å of 1.50 RMS,
+  energy 12 meV/atom. r0 1.423 Å, Morse D 2.31 eV, a 2.31 1/Å (k = 24.7 eV/Å²), kθ 5.57 eV, k_oop 5.14 eV/Å².
+- MACE-VFF Si terms (reference only): r0 1.918 Å, k 10.7 eV/Å², θ0 115°. Relaxed: Si-C 1.85 Å, h 0.89 Å (MACE 1.80, 0.86).
+  It misses the MACE C1-C2 strain (−4.1 vs −3.2 %).
+- Fitting the Si terms to data waits for the image-space observables.
+
+## 6. Image-space fit of 3-fold Si and the data-informed Si-C law (imgmodel.py, fit_exp.py, synth_control.py, fit_si_r0.py)
+- Data: 38 embedded 3-fold Si (24 frames) cut as rotated, Si-centred 12×12 Å patches (patches.py), averaged.
+- Model: incoherent HAADF, aberration-free probe (100 kV, 30 mrad) ⊗ Gaussian; free Si and C amplitudes, separate widths
+  for Si and C (averaging on Si blurs the neighbours more), background; fit disc r < 4.5 Å (3.0 Å as a check).
+  Geometry family = VFF Si_sub3 relaxed with r0_SiC 1.50-2.20 Å (buckled), plus a flat-constrained family.
+- Checks: on the noise-free abTEM image of MACE Si_sub3 the fit returns d_proj 1.578 Å (truth 1.582).
+  Synthetic data at experimental N and noise: MACE truth 1.582 → 1.589 ± 0.013; flat truth 1.599 → 1.606 ± 0.013.
+- Result: projected Si-C = **1.62 ± 0.05 Å** (bootstrap over instances; r_fit 3.0/4.5 Å and a looser Si selection give
+  1.616-1.634). Ratio to C-C 1.14. MACE 1.582 is within 1σ. The finder-based value (1.106 × C-C ≈ 1.57 Å) is short, as
+  the bias analysis (section 4) predicted.
+  Even/odd frames: 1.68 ± 0.08 vs 1.58 ± 0.06 (consistent). Frames 40-49 hold only 2 instances: no usable test split.
+- Buckling is NOT determined. The flat family fits slightly better, but synthetic MACE (buckled) data also prefer it in
+  71 % of resamples: a single projection cannot separate h. h ≈ 0.9 Å follows only from assuming the VFF/MACE angle terms.
+- Experimental contrast: Si/C amplitude about 15-22 with Si width 0.31 Å vs C 0.48 Å (Z^1.7 predicts about 4 at equal width).
+  Integrated Si/C about 8. Not understood; it does not move d_proj (widths and amplitudes are free).
+- Si-C law: Morse D 4.06 eV, a 1.147 1/Å (k 10.7 eV/Å²), θ0 115°, kθ 2.75 eV from MACE force matching; r0_SiC fitted to the
+  image: **r0 = 1.91 (1.77-2.09) Å**. Relaxed Si_sub3: Si-C 3D 1.85 Å, h 0.88 Å (MACE 1.80, 0.86).
+  So data and MACE agree within error; the data constrain r0 only to ±0.15 Å.
+- Transfer (structures never used in the Si fit), VFF vs MACE:
+
+  | structure | Si-C 3D VFF | Si-C 3D MACE | height VFF | height MACE |
+  |---|---|---|---|---|
+  | Si_DV4 (4-fold) | 1.94 | 1.90 | −0.45 | 0.00 |
+  | Si_edge2 (2-fold) | 1.87 | 1.83 | −0.91 | 0.01 |
+  | flat − buckled Si_sub3 energy | 1.67 eV | 1.04 eV | | |
+
+  Bond lengths transfer to 2 %; the out-of-plane behaviour does not: a single θ0 for Si wrongly buckles 4-fold and 2-fold Si.
+  A coordination-dependent angle term is needed for those.
+- Far-field strain bins do not help: train frames give +0.1 to +0.8 %, test frames −0.3 to −1.1 %, while every VFF/MACE
+  model gives |strain| < 0.6 %. Frame-to-frame scale changes (scan distortion) dominate them.
+- Figure: final_laws.png (U(r), F(r) for C-C and Si-C with the 68 % band; χ² vs projected Si-C).
+
+## 7. Beam-driven Si dynamics (track.py, si_refine.py, mf.py, dynamics.py; 2026-12-14, in progress)
+- Frames registered to frame 0 (composed affine maps), then locally (median shift of C atoms 2.2-8 Å around each Si).
+  Si positions refined by a Gaussian fit on the raw image. Global affine alone is not enough (C median displacement 0.33 Å).
+- Per-frame Si displacement (si_disp.png): embedded 3-fold Si stay < 0.5 Å in 62 % of frames.
+
+  | Si type | n | jump 1.1-2.9 Å | jump or loss > 1.1 Å | any move > 0.5 Å (upper bound) |
+  |---|---|---|---|---|
+  | 3-fold embedded | 239 | 0.15 (0.13-0.17) | 0.19 (0.16-0.22) | 0.38 |
+  | 4-fold | 57 | 0.19 | 0.26 | 0.53 |
+  | edge | 304 | 0.24 | 0.39 | 0.59 |
+
+  (68 % block bootstrap over 5-frame blocks). 0.5-1.1 Å moves are ambiguous (registration tail vs real).
+- Dose (Valleti 2021 methods: Nion UltraSTEM 200, 100 kV, 20 pA, 33.5 s/frame, 4.2e9 e/frame) on our 8.13 nm FOV:
+  6.3e5 e/Å² per frame.
+- Cross-section per 3-fold Si: 26-34 b. McKinley-Feshbach (100 kV, C, thermal 300 K classical) with knock-on of one of the
+  3 C neighbours: **E_d(C next to Si) ≈ 16.4-17.1 eV** (13.6 eV if all > 0.5 Å moves are real).
+  E_max(C, 100 kV) = 20.06 eV < pristine E_d ≈ 21 eV: pristine lattice stable, Si sites active, as observed.
+- Next: MACE MD threshold (md_threshold.py; cases pristine, si_nb ±z; ~30 min each at 4 threads; tested: 18 eV +z sputters
+  the C neighbour). Pristine run calibrates MACE against the experimental ~21 eV. VFF cannot do this (fixed topology).
+  Then: bond-order model, literature check (Susi 2014 PRL, Meyer 2012 PRL, Ramasse 2013).

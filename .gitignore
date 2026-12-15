@@ -1,0 +1,9 @@
+# large intermediates (regenerate with ff22/patches.py)
+ff22/exp_patches.npz
+ff22/exp_patches_loose.npz
+# challenge data: fetch with `python data/get_data.py`
+data/*.npy
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
