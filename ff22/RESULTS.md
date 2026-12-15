@@ -180,3 +180,26 @@ run caught mid-motion is not counted as an event. Files: `curta_out/md_thr_*_T20
 | **MACE + 2.57 eV** | **angle-resolved** | **0.165** | **0.170** |
 
 The prediction is converged in MD length: 0.170 vs observed 0.192 (0.162–0.223).
+
+### Inverse step: the movie measures the MACE error at the Si site (bayes_offset.py, 2026-12-15)
+
+Published work goes forward (DFT threshold → predicted rate → compare). Here the threshold correction at the Si site is
+the unknown and the movie is the measurement: E_d(θ, φ, side) = MACE + δ_Si, same cross-section model as above,
+binomial likelihood of the observed jumps (n deflated by the block-bootstrap design effect), dose uncertain by 20 %
+(log-normal, marginalised), flat prior on δ_Si. Reference: δ_C = 21.1 − 18.53 = 2.57 eV (sd 0.25 eV assumed).
+Files: `bayes_offset.json`, `bayes_offset.png`. σ(δ) checked against ed_angle.py (9.5 b at +2.57 eV, 21.6 b raw).
+
+| MD set | event definition | δ_Si median [68 %] [95 %] (eV) | Δ = δ_Si − δ_C [95 %] | P(Δ < 0) |
+|---|---|---|---|---|
+| 120 fs | jump or loss > 1.1 Å | 2.04 [1.27, 2.73] [0.45, 3.33] | −0.52 [−2.17, +0.86] | 0.76 |
+| 120 fs | clear jump 1.1–2.9 Å | 2.75 [2.08, 3.35] [1.36, 3.87] | +0.18 [−1.28, +1.42] | 0.40 |
+| 200 fs + relax | jump or loss > 1.1 Å | 2.13 [1.37, 2.79] [0.55, 3.34] | −0.44 [−2.08, +0.88] | 0.73 |
+| 200 fs + relax | clear jump 1.1–2.9 Å | 2.80 [2.16, 3.35] [1.46, 3.82] | +0.23 [−1.18, +1.37] | 0.36 |
+
+- The movie alone puts the correction at the Si site at 2.0–2.8 eV (±0.7 eV, 68 %), the same as the pristine correction
+  (2.57 eV). A constant offset is consistent with the data; δ_C = 2.57 eV lies inside every 68 % interval of δ_Si.
+- Error budget: the 20 % dose uncertainty (~0.4 eV) and counting of ~46 events (~0.35 eV) contribute about equally. A
+  measured beam current would tighten δ_Si by about a third.
+- Link to DFT: the CP2K kicks (dft_threshold.py) give the true MACE error at the Si, δ_DFT. Then ε = δ_DFT − δ_Si is the
+  extra lowering of E_d by non-knock-on effects (electronic excitation; Chirita et al. PRB 2022 needed a strong one for
+  N dopants). Without DFT, assuming δ_true = δ_C: ε < ~2.1 eV (95 %, jump or loss), i.e. a weak bound.
