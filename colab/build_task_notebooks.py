@@ -44,7 +44,7 @@ Set your own name/e-mail once (any GitHub no-reply address works), then commit o
 """), code("""
 !git config user.name  "YOUR NAME"
 !git config user.email "YOUR_GITHUB_ID@users.noreply.github.com"
-!git add -f md_thr_*.json 2>/dev/null; git status --short
+!git add -f md_thr_*.json ed_angle_*.json 2>/dev/null; git status --short
 !git commit -qm "Task A: threshold MD results" && git push -q && echo pushed
 """)
 
@@ -68,7 +68,9 @@ MACE plays the role of the force field. Runtime → Change runtime type → **T4
 !nvidia-smi -L
 """), md("""
 ## 1. One test kick (should take < 1 min on GPU)
-`si_nb` = C neighbour of the Si; `1` = kick along +z (away from the side the Si bulges to); `18 18` = a single run at 18 eV.
+`si_nb` = C neighbour of the Si; `1` = kick along +z, the side the Si bulges to (the beam exits on the Si side);
+`-1` = the opposite side. Both happen in the experiment (a Si can bulge up or down), so we need both.
+`18 18` = a single run at 18 eV.
 """), code("""
 !DEVICE=cuda TFS=120 python md_threshold.py si_nb 1 18 18
 """), md("""
@@ -92,10 +94,26 @@ for f in glob.glob("traj_*.traj"):
 ## 4. Your tasks (see the plan doc)
 1. **Convergence:** rerun one bisection with `TFS=200` and with `DT` 0.1 fs (edit line `TFS, DT = ...`). Does the
    threshold move by more than 0.5 eV?
-2. **Temperature:** the experiment is at ~300 K. Add thermal velocities before the kick
+2. **Temperature (spread only):** the experiment is at ~300 K. Add thermal velocities before the kick
    (`from ase.md.velocitydistribution import MaxwellBoltzmannDistribution`, `MaxwellBoltzmannDistribution(a, temperature_K=300, rng=np.random.default_rng(seed))`),
-   then run 10 seeds per case. Report mean ± std of the threshold.
-3. Put the numbers in a small table (case, direction, T, threshold, n seeds).
+   then run 10 seeds per case. Report the **std** of the threshold as its uncertainty, but keep the **0 K threshold** as
+   the value of E_d. Reason: our cross-section code (`mf.py`) already averages over the atom's thermal motion along the
+   beam, so a thermal shift of E_d itself would count the temperature twice. GROMACS analogy: you would not add a
+   thermostat to a run whose analysis already integrates over the Boltzmann distribution.
+3. Put the numbers in a small table (case, direction, T, threshold ± std, n seeds).
+"""), md("""
+## 5. Angle-resolved kicks (main GPU job, ~1-2 h)
+The electron does not always hit the nucleus head-on. A recoil at angle θ from the beam axis gets less energy,
+T = T_max cos²θ (T_max = 20.1 eV for C at 100 kV), and pushes the atom partly sideways: toward the Si (φ = 0), sideways
+(φ = 90°) or away from it (φ = 180°). The threshold E_d(θ, φ) depends on the direction, and the cross-section is an
+average over all directions. `md_angles.py` runs the bisection on the grid θ = 10, 20, 30° × φ = 0, 90, 180° for both
+sides (needs the θ = 0 results of step 2). It first tests the highest energy the beam can deliver at that angle; if nothing
+happens there, that direction is inactive and costs only one run. It skips results that exist, so you can rerun it after
+a Colab disconnect. `ed_angle.py` then turns the table into a predicted Si jump probability per frame and compares it
+with the movie (p ≈ 0.15-0.19).
+"""), code("""
+!DEVICE=cuda python md_angles.py si_nb
+!python ed_angle.py si_nb
 """), *PUSH]
 save("A_threshold_md.ipynb", A, gpu=True)
 
@@ -106,8 +124,11 @@ B = [md("""
 C/Si labels (public challenge data). For every Si we measured how far it moved between consecutive frames
 (`ff22/si_disp.pkl`: dict with keys `3f` (3-fold Si), `edge`, `4f+`; each a list of `(frame, displacement_Å)`).
 
-**Question.** Small displacements are localisation noise (σ ≈ 0.08 Å per coordinate); a real jump (bond
-inversion) moves the Si by ~1–2.9 Å. Fit a **mixture model** (noise + jump + far/lost) and get the jump probability
+**Question.** Small displacements are noise: localisation (σ ≈ 0.08 Å per coordinate in a single frame) plus
+frame-to-frame registration error; a real jump (bond inversion) moves the Si by ~1–2.9 Å.
+**Noise reference** (`ff22/c_noise.npz`): the same measurement on C atoms far from any Si, which do not jump at 100 kV.
+Their frame-to-frame scatter is about σ ≈ 0.29 Å per coordinate (Rayleigh-like; none move > 1.1 Å). C is dimmer than
+Si, so this is an upper bound for the Si noise. Fit a **mixture model** (noise + jump + far/lost) and get the jump probability
 per frame with an honest confidence interval. That number becomes a cross-section and then E_d.
 Currently we use hard bins (jump = 1.1–2.9 Å) → p = 0.151 (68 % CI 0.127–0.174) for 3-fold Si.
 Runtime: CPU is fine.
@@ -129,6 +150,13 @@ for a, (k, v) in zip(ax, D.items()):
     d = np.array(v)[:, 1]
     a.hist(np.log10(d), bins=40); a.set_title(f"{k}: n={len(d)}"); a.set_xlabel("log10 displacement / Å")
     for x in (0.5, 1.1, 2.9): a.axvline(np.log10(x), c="k", ls=":")
+"""), code("""
+C = np.load("c_noise.npz")  # frame, dx, dy, d (Å), d_si (distance to nearest Si, Å)
+sig = np.sqrt(np.mean(np.r_[C["dx"], C["dy"]] ** 2)); print(f"C noise: n={len(C['d'])}, sigma per coordinate {sig:.3f} Å")
+r = np.linspace(0, 1.5, 200); plt.figure(figsize=(5, 3))
+plt.hist(C["d"], bins=60, density=True, alpha=.6, label="C (noise reference)")
+plt.hist(np.array(D["3f"])[:, 1].clip(0, 1.5), bins=60, density=True, histtype="step", label="3-fold Si")
+plt.plot(r, r / sig**2 * np.exp(-r**2 / (2 * sig**2)), "k", label=f"Rayleigh σ={sig:.2f}"); plt.xlabel("displacement / Å"); plt.legend();
 """), md("""
 ## Starter: Gaussian mixture on log10(displacement)
 Choose the number of components by BIC. Then: probability per frame that a Si jumps = weight of the jump component.
@@ -140,8 +168,9 @@ for n in (1, 2, 3, 4):
     print(n, "BIC %.1f" % g.bic(X), "means(Å)", np.round(10 ** g.means_.ravel(), 2), "weights", np.round(g.weights_, 3))
 """), md("""
 ## Your tasks
-1. **Physically motivated mixture** instead of free Gaussians: noise = Rayleigh distribution with σ from
-   localisation (≈0.08–0.12 Å, fit it), jump = Gaussian near the expected jump length (~1.4–2.5 Å), outlier = broad.
+1. **Physically motivated mixture** instead of free Gaussians: noise = Rayleigh distribution (fit σ; the C reference
+   gives ≈0.29 Å as an upper bound, or use the C histogram directly as the noise shape), jump = Gaussian near the
+   expected jump length (~1.4–2.5 Å), outlier = broad.
    Fit by maximum likelihood (`scipy.optimize.minimize`).
 2. **Uncertainty:** block bootstrap over frames (resample blocks of 5 consecutive frames, refit, 1000×,
    report 16/84 percentiles). The `frame` index is the first element of each tuple.

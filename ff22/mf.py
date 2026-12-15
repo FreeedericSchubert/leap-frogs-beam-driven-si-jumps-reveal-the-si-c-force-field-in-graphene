@@ -20,6 +20,18 @@ def sigma_mf(E, Z, M, Ed, v=0.0):
 def sigma_thermal(E, Z, M, Ed, vrms):
     v = np.linspace(-5, 5, 401) * vrms; w = np.exp(-0.5 * (v / vrms) ** 2); w /= w.sum()
     return float(np.sum(w * sigma_mf(E, Z, M, Ed, v)))
+def sigma_dir(E, Z, M, Ed_fn, v=0.0, nT=800, nphi=72):
+    """Cross-section (barn) for a direction-dependent threshold Ed_fn(theta_deg, phi_deg) -> eV.
+    Recoil at polar angle theta from the beam gets T = T_max cos^2(theta); the recoil azimuth phi is uniform.
+    Bin weights are differences of the integrated MF cross-section, so an isotropic Ed reproduces sigma_mf to one bin."""
+    Tm = float(emax(E, M, v)); Te = np.linspace(1.0, Tm, nT + 1); Tc = 0.5 * (Te[1:] + Te[:-1])
+    s = np.array([float(sigma_mf(E, Z, M, t, v)) if t < Tm else 0.0 for t in Te]); w = s[:-1] - s[1:]
+    th = np.degrees(np.arccos(np.sqrt(Tc / Tm))); ph = (np.arange(nphi) + 0.5) * 360 / nphi
+    act = np.array([[t > Ed_fn(a, p) for p in ph] for t, a in zip(Tc, th)]).mean(1)  # fraction of azimuths that displace
+    return float(np.sum(w * act))
+def sigma_dir_thermal(E, Z, M, Ed_fn, vrms, nv=41):
+    v = np.linspace(-4, 4, nv) * vrms; w = np.exp(-0.5 * (v / vrms) ** 2); w /= w.sum()
+    return float(sum(wi * sigma_dir(E, Z, M, Ed_fn, vi) for wi, vi in zip(w, v)))
 if __name__ == "__main__":
     print("E_max(100 kV): C %.2f eV, Si %.2f eV" % (emax(1e5, 12.011), emax(1e5, 28.086)))
     kB = 8.617e-5; vrms = np.sqrt(kB * 300 * 1.602e-19 / (12.011 * 1.6605e-27))

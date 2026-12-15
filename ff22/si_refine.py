@@ -1,19 +1,12 @@
 """Refine Si positions on the raw image (Gaussian fit to the bright blob), then histogram frame-to-frame Si displacement
 after local registration (median shift of C atoms 2.2-8 Å around). Real lattice jumps should show peaks near 1.4-1.6 / 2.5 Å."""
 import numpy as np, matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
-from scipy.optimize import least_squares
+from si_refine_lib import fit_blob, local_shift
 from scipy.ndimage import gaussian_filter
 from scipy.spatial import cKDTree
 from common import load, PX
 S, F = load(); d = np.load("track.npz", allow_pickle=True); R, cls, to0 = d["R"], d["cls"], d["to0"]
 trees = [cKDTree(r) for r in R]
-def fit_blob(img, rc, h=6):
-    r0, c0 = np.round(rc).astype(int)
-    if min(r0, c0) < h or max(r0, c0) >= img.shape[0] - h: return None
-    p = img[r0 - h:r0 + h + 1, c0 - h:c0 + h + 1]; yy, xx = np.mgrid[-h:h + 1, -h:h + 1]
-    f = lambda q: (q[0] + q[1] * np.exp(-((yy - q[2]) ** 2 + (xx - q[3]) ** 2) / (2 * q[4] ** 2)) - p).ravel()
-    q = least_squares(f, [p.min(), p.max() - p.min(), 0, 0, 2.0], bounds=([-1, 0, -3, -3, 0.8], [2, 5, 3, 3, 5])).x
-    return (None, q) if np.hypot(q[2], q[3]) > 2.9 else (np.array([r0 + q[2], c0 + q[3]]), q)
 SI = []  # per frame: refined registered Si positions, CN
 for t in range(len(F)):
     img = gaussian_filter(S[t], 0.7); si = np.where(cls[t] == 1)[0]; pos = []
@@ -24,11 +17,7 @@ for t in range(len(F)):
         cn = len(trees[t].query_ball_point(R[t][i], 2.0)) - 1; ctx = len(trees[t].query_ball_point(R[t][i], 3.2))
         pos.append((*x, cn, ctx))
     SI.append(np.array(pos))
-def local(t, p, r=8.0):
-    a = R[t]; idx = [i for i in trees[t].query_ball_point(p, r) if cls[t][i] == 0 and np.hypot(*(a[i] - p)) > 2.2]
-    if len(idx) < 8: return None
-    dd, j = trees[t + 1].query(a[idx]); ok = dd < 1.0
-    return None if ok.sum() < 8 else np.median(R[t + 1][j[ok]] - a[idx][ok], 0)
+def local(t, p, r=8.0): return local_shift(R, cls, trees, t, p, r)
 D = {"3f": [], "edge": [], "4f+": []}
 for t in range(len(F) - 1):
     if len(SI[t + 1]) == 0: continue
