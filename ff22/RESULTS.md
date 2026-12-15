@@ -160,3 +160,23 @@ NVE, 160 atoms, 0.25 fs, 120 fs, float32, 0 K start; bisection to 0.44 eV. Kick 
 - Straight kicks alone under-predict (0.105), so tilted (mainly sideways) kicks carry a large part of the cross-section.
 - Caveats: one MD run per direction (no thermal seeds), 10 directions per side, interpolated in θ and φ; the constant shift
   is an assumption that DFT should check.
+
+### Convergence check: 200 fs + relaxed end state (Curta array 27025230, `TFS=200 QUENCH=1`)
+
+Same 21 bisections, MD run for 200 fs instead of 120 fs, and the end state relaxed (FIRE) before it is classified, so a
+run caught mid-motion is not counted as an event. Files: `curta_out/md_thr_*_T200_q.json`, `ed_angle_si_nb_T200_q*.json`.
+
+- Pristine unchanged (18.31–18.75 eV), so the +2.57 eV shift stays. 13 of 20 Si directions unchanged.
+- One large change: +z, θ = 10°, sideways 11.36–11.78 → 13.88–14.30 eV (+2.5 eV; the 120 fs run was caught mid-motion
+  and relaxes back). +z θ = 20° sideways +0.7 eV; θ = 30° sideways unchanged (11.21–11.48 eV).
+- Six directions drop by 0.36–0.81 eV (+z straight −0.44, +z θ = 10° toward −0.42, +z away θ = 20°/30° −0.72/−0.81,
+  −z θ = 20° toward −0.36).
+
+| thresholds | kicks | p predicted, 120 fs | p predicted, 200 fs + relax |
+|---|---|---|---|
+| MACE raw | straight only | 0.256 | 0.273 |
+| MACE raw | angle-resolved | 0.337 | 0.346 |
+| MACE + 2.57 eV | straight only | 0.105 | 0.119 |
+| **MACE + 2.57 eV** | **angle-resolved** | **0.165** | **0.170** |
+
+The prediction is converged in MD length: 0.170 vs observed 0.192 (0.162–0.223).

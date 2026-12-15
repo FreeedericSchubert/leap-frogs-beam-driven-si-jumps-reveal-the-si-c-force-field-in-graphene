@@ -113,6 +113,7 @@ save("morse", [dict(pair="C-C", D=r3(pm["D_CC"]), a=r3(pm["a_CC"]), r0=r3(pm["r0
 # 12. angle-resolved MD thresholds (Curta array) and the predicted jump probability (ed_angle.py)
 ang = []
 for f in sorted(pathlib.Path("curta_out").glob("md_thr_si_nb_[pm]*.json")):
+    if "_T" in f.name: continue  # 200 fs convergence runs: section 13
     j = json.load(open(f)); lo, hi = j["threshold"]; s = "+z" if j["dir"] > 0 else "-z"
     t, p = j.get("theta", 0.0), j.get("phi", 0.0)
     toward = {0: "toward Si", 90: "sideways", 180: "away from Si"}.get(int(p), f"phi {p:g}") if t > 0 else "straight"
@@ -122,10 +123,27 @@ for f in sorted(pathlib.Path("curta_out").glob("md_thr_si_nb_[pm]*.json")):
 ang.sort(key=lambda r: (r["side"] != "+z", r["theta"], r["phi"]))
 save("angles", ang, ["curta_out/md_thr_si_nb_[pm]*.json"])
 pred = []
-for fn, model in [("curta_out/ed_angle_si_nb.json", "MACE raw"), ("curta_out/ed_angle_si_nb_off2.57.json", "MACE + 2.57 eV")]:
+PRED = [("curta_out/ed_angle_si_nb.json", "MACE raw", "120 fs", ""),
+        ("curta_out/ed_angle_si_nb_off2.57.json", "MACE + 2.57 eV", "120 fs", ""),
+        ("curta_out/ed_angle_si_nb_T200_q.json", "MACE raw", "200 fs + relax", " (200 fs + relax)"),
+        ("curta_out/ed_angle_si_nb_T200_q_off2.57.json", "MACE + 2.57 eV", "200 fs + relax", " (200 fs + relax)")]
+for fn, model, run, sfx in PRED:
     if not pathlib.Path(fn).exists(): continue
     for kicks, v in json.load(open(fn))["prediction"].items():
         k = "straight kicks only" if kicks.startswith("theta=0") else "angle-resolved"
-        pred.append(dict(key=f"{model}: {k}", model=model, kicks=k, sigma_C_b=r3(v["sigma_C_mean_b"]),
+        pred.append(dict(key=f"{model}: {k}{sfx}", model=model, kicks=k, run=run, sigma_C_b=r3(v["sigma_C_mean_b"]),
                          p_pred=r3(v["p_jump_pred"])))
-save("angle_pred", pred, ["curta_out/ed_angle_si_nb.json", "curta_out/ed_angle_si_nb_off2.57.json"])
+save("angle_pred", pred, [x[0] for x in PRED])
+
+# 13. convergence: 200 fs MD + FIRE relaxation of the end state vs the 120 fs runs, same directions
+conv = []
+for f in sorted(pathlib.Path("curta_out").glob("md_thr_*_T200_q.json")):
+    j2 = json.load(open(f)); j1 = json.load(open(str(f).replace("_T200_q", "")))
+    mid = lambda t: t[0] if t[1] is None else (t[0] + t[1]) / 2
+    t, p = j2.get("theta", 0.0), j2.get("phi", 0.0); s = "+z" if j2["dir"] > 0 else "-z"
+    d = {0: "toward Si", 90: "sideways", 180: "away from Si"}.get(int(p), f"phi {p:g}") if t > 0 else "straight"
+    conv.append(dict(key=f"{j2['case']} {s} t{t:g} f{p:g}", case=j2["case"], side=s, theta=t, direction=d,
+                     E_120=r3(mid(j1["threshold"])), E_200q=r3(mid(j2["threshold"])),
+                     shift=r3(mid(j2["threshold"]) - mid(j1["threshold"])), open=j2["threshold"][1] is None))
+conv.sort(key=lambda r: (r["case"] != "pristine", r["side"] != "+z", r["theta"], r["direction"]))
+save("convergence", conv, ["curta_out/md_thr_*_T200_q.json", "curta_out/md_thr_*.json"])
