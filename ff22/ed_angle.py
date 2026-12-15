@@ -2,13 +2,14 @@
 per frame, compared with the movie (dynamics.json). Reads md_thr_<case>_<p|m>[_t<theta>_f<phi>].json from md_threshold.py.
 The beam can hit the sample from either side, so +z and -z kicks are averaged 50/50. Inactive directions (nothing at the
 upper bracket) enter with their lower bound, so a cross-section using them is an upper bound."""
-import glob, json, sys, numpy as np
+import glob, json, os, sys, numpy as np
 from mf import sigma_dir_thermal, sigma_thermal, emax
 kB = 8.617e-5; VRMS = np.sqrt(kB * 300 * 1.602e-19 / (12.011 * 1.6605e-27)); E0, Z, M = 1e5, 6, 12.011
 case = sys.argv[1] if len(sys.argv) > 1 else "si_nb"
+OFF = float(os.environ.get("EOFFSET", 0))  # eV added to every MD threshold (e.g. measured minus MACE pristine E_d)
 tab = {}  # (sgn, theta, phi) -> (lo, hi or None)
 for f in glob.glob(f"md_thr_{case}_[pm]*.json"):
-    r = json.load(open(f)); tab[(r["dir"], r.get("theta", 0.0), r.get("phi", 0.0))] = tuple(r["threshold"])
+    r = json.load(open(f)); tab[(r["dir"], r.get("theta", 0.0), r.get("phi", 0.0))] = tuple(None if v is None else v + OFF for v in r["threshold"])
 if not tab: sys.exit(f"no md_thr_{case}_*.json yet")
 print(f"{'dir':>4} {'theta':>6} {'phi':>5}  threshold (eV)   E_max cos^2(theta) at v=0")
 for (s, t, p), (lo, hi) in sorted(tab.items()):
@@ -53,5 +54,5 @@ for label, iso in [("theta=0 only (isotropic E_d)", True), ("angle-resolved", Fa
           + ("" if iso or not fallback else f"  [no angle data for {', '.join('+z' if k > 0 else '-z' for k in fallback)}: isotropic there]"))
 for name, r in obs.items():
     print(f"  observed {name:32s} p = {r['p']:.3f} ({r['p68'][0]:.3f}-{r['p68'][1]:.3f}); sigma per C = {r['sigma_si_b'] / 3:.2f} b")
-json.dump(dict(case=case, table={f"{s:+d}_t{t:g}_f{p:g}": v for (s, t, p), v in tab.items()}, prediction=out),
-          open(f"ed_angle_{case}.json", "w"), indent=1)
+json.dump(dict(case=case, offset_eV=OFF, table={f"{s:+d}_t{t:g}_f{p:g}": v for (s, t, p), v in tab.items()}, prediction=out),
+          open(f"ed_angle_{case}" + (f"_off{OFF:g}" if OFF else "") + ".json", "w"), indent=1)

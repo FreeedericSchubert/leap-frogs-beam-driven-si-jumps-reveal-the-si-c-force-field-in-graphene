@@ -1,0 +1,216 @@
+{
+ "rows": [
+  {
+   "bin": 0,
+   "lo": 0.02,
+   "hi": 0.027,
+   "mid": 0.023,
+   "C_noise": 0.0168,
+   "Si_3f": 0.0337,
+   "Si_edge": 0.0265,
+   "Si_4f": 0.0
+  },
+  {
+   "bin": 1,
+   "lo": 0.027,
+   "hi": 0.035,
+   "mid": 0.031,
+   "C_noise": 0.0269,
+   "Si_3f": 0.0,
+   "Si_edge": 0.0,
+   "Si_4f": 0.0
+  },
+  {
+   "bin": 2,
+   "lo": 0.035,
+   "hi": 0.047,
+   "mid": 0.041,
+   "C_noise": 0.046,
+   "Si_3f": 0.0337,
+   "Si_edge": 0.0529,
+   "Si_4f": 0.1411
+  },
+  {
+   "bin": 3,
+   "lo": 0.047,
+   "hi": 0.063,
+   "mid": 0.054,
+   "C_noise": 0.092,
+   "Si_3f": 0.0673,
+   "Si_edge": 0.0265,
+   "Si_4f": 0.0
+  },
+  {
+   "bin": 4,
+   "lo": 0.063,
+   "hi": 0.084,
+   "mid": 0.073,
+   "C_noise": 0.1469,
+   "Si_3f": 0.1683,
+   "Si_edge": 0.0529,
+   "Si_4f": 0.0
+  },
+  {
+   "bin": 5,
+   "lo": 0.084,
+   "hi": 0.111,
+   "mid": 0.097,
+   "C_noise": 0.2613,
+   "Si_3f": 0.2019,
+   "Si_edge": 0.1588,
+   "Si_4f": 0.2823
+  },
+  {
+   "bin": 6,
+   "lo": 0.111,
+   "hi": 0.148,
+   "mid": 0.129,
+   "C_noise": 0.4576,
+   "Si_3f": 0.6395,
+   "Si_edge": 0.2382,
+   "Si_4f": 0.1411
+  },
+  {
+   "bin": 7,
+   "lo": 0.148,
+   "hi": 0.197,
+   "mid": 0.171,
+   "C_noise": 0.7088,
+   "Si_3f": 0.6732,
+   "Si_edge": 0.5822,
+   "Si_4f": 0.2823
+  },
+  {
+   "bin": 8,
+   "lo": 0.197,
+   "hi": 0.263,
+   "mid": 0.228,
+   "C_noise": 1.0452,
+   "Si_3f": 1.0771,
+   "Si_edge": 0.3705,
+   "Si_4f": 0.8468
+  },
+  {
+   "bin": 9,
+   "lo": 0.263,
+   "hi": 0.35,
+   "mid": 0.303,
+   "C_noise": 1.4545,
+   "Si_3f": 1.0097,
+   "Si_edge": 0.7674,
+   "Si_4f": 0.8468
+  },
+  {
+   "bin": 10,
+   "lo": 0.35,
+   "hi": 0.466,
+   "mid": 0.404,
+   "C_noise": 1.5241,
+   "Si_3f": 0.8078,
+   "Si_edge": 0.8997,
+   "Si_4f": 0.9879
+  },
+  {
+   "bin": 11,
+   "lo": 0.466,
+   "hi": 0.621,
+   "mid": 0.538,
+   "C_noise": 1.237,
+   "Si_3f": 0.7068,
+   "Si_edge": 0.6615,
+   "Si_4f": 1.4113
+  },
+  {
+   "bin": 12,
+   "lo": 0.621,
+   "hi": 0.826,
+   "mid": 0.716,
+   "C_noise": 0.7435,
+   "Si_3f": 0.5722,
+   "Si_edge": 0.5028,
+   "Si_4f": 0.4234
+  },
+  {
+   "bin": 13,
+   "lo": 0.826,
+   "hi": 1.1,
+   "mid": 0.953,
+   "C_noise": 0.2378,
+   "Si_3f": 0.4712,
+   "Si_edge": 0.6086,
+   "Si_4f": 0.5645
+  },
+  {
+   "bin": 14,
+   "lo": 1.1,
+   "hi": 1.364,
+   "mid": 1.225,
+   "C_noise": 0.0313,
+   "Si_3f": 0.6716,
+   "Si_edge": 0.5984,
+   "Si_4f": 0.751
+  },
+  {
+   "bin": 15,
+   "lo": 1.364,
+   "hi": 1.692,
+   "mid": 1.519,
+   "C_noise": 0.0045,
+   "Si_3f": 0.403,
+   "Si_edge": 0.6336,
+   "Si_4f": 0.751
+  },
+  {
+   "bin": 16,
+   "lo": 1.692,
+   "hi": 2.098,
+   "mid": 1.884,
+   "C_noise": 0.0,
+   "Si_3f": 0.1791,
+   "Si_edge": 0.4576,
+   "Si_4f": 0.0
+  },
+  {
+   "bin": 17,
+   "lo": 2.098,
+   "hi": 2.601,
+   "mid": 2.336,
+   "C_noise": 0.0,
+   "Si_3f": 0.3134,
+   "Si_edge": 0.5632,
+   "Si_4f": 0.3755
+  },
+  {
+   "bin": 18,
+   "lo": 2.601,
+   "hi": 3.226,
+   "mid": 2.897,
+   "C_noise": 0.0,
+   "Si_3f": 0.0448,
+   "Si_edge": 0.4928,
+   "Si_4f": 0.1877
+  },
+  {
+   "bin": 19,
+   "lo": 3.226,
+   "hi": 4.0,
+   "mid": 3.592,
+   "C_noise": 0.0,
+   "Si_3f": 0.0896,
+   "Si_edge": 0.0,
+   "Si_4f": 0.0
+  }
+ ],
+ "meta": [
+  {
+   "label": "dashboard_export.py",
+   "value": "\"\"\"Export the 2.2 results as small JSON files ({rows, meta}) for the results dashboard (Claude artifact).\nReads only files in ff22/ (and curta_out/ for the GPU threshold runs); writes dashboard/*.json. Run from ff22/.\"\"\"\nimport json, pickle, pathlib, numpy as np\nfrom mf import emax\n\nSRC = pathlib.Path(__file__).read_text()\nOUT = pathlib.Path(\"dashboard\"); OUT.mkdir(exist_ok=True)\n\n\ndef save(name, rows, inputs):\n    meta = [{\"label\": \"dashboard_export.py\", \"value\": SRC, \"type\": \"code\", \"lang\": \"python\"},\n            {\"label\": \"Input\", \"value\": \", \".join(inputs)}]\n    json.dump({\"rows\": rows, \"meta\": meta}, open(OUT / f\"{name}.json\", \"w\"), indent=1)\n    print(name, len(rows), \"rows\")\n\n\nr3 = lambda x: round(float(x), 3)\ndyn = json.load(open(\"dynamics.json\"))[\"results\"]\n\n# 1. displacement thresholds E_d (eV)\ndef md(path):\n    j = json.load(open(path)); return j[\"threshold\"], j\nthr = [\n    (\"video_jump\", \"Video: C next to 3-fold Si (clear jumps)\", \"video\", *dyn[\"3f: clear jump 1.1-2.9 \u00c5\"][\"Ed_68\"],\n     dyn[\"3f: clear jump 1.1-2.9 \u00c5\"][\"Ed_C_neighbour_eV\"], \"dynamics.json (dynamics.py, McKinley-Feshbach, 300 K)\"),\n    (\"video_jumploss\", \"Video: C next to 3-fold Si (jump or loss)\", \"video\", *dyn[\"3f: jump or loss >1.1 \u00c5\"][\"Ed_68\"],\n     dyn[\"3f: jump or loss >1.1 \u00c5\"][\"Ed_C_neighbour_eV\"], \"dynamics.json (dynamics.py)\"),\n]\nfor key, path, label in [(\"mace_sinb_p\", \"curta_out/md_thr_si_nb_p.json\", \"MACE: C next to Si, kick toward Si side (+z)\"),\n                         (\"mace_sinb_m\", \"curta_out/md_thr_si_nb_m.json\", \"MACE: C next to Si, kick away from Si (-z)\"),\n                         (\"mace_pristine\", \"md_thr_pristine_p.json\", \"MACE: pristine graphene C (+z)\")]:\n    (lo, hi), _ = md(path)\n    thr.append((key, label, \"mace\", lo, hi, (lo + hi) / 2, f\"{path} (md_threshold.py, MACE-MP-0 medium, 0 K NVE)\"))\nthr.append((\"exp_pristine\", \"Experiment: pristine graphene C\", \"literature\", 21.1, 21.1, 21.1,\n            \"Meyer et al., PRL 108, 196102 (2012)\"))\nsave(\"thresholds\", [dict(id=k, label=l, group=g, E_lo=r3(a), E_hi=r3(b), E_mid=r3(m), source=s)\n                    for k, l, g, a, b, m, s in thr],\n     [\"dynamics.json\", \"curta_out/md_thr_si_nb_p.json\", \"curta_out/md_thr_si_nb_m.json\", \"md_thr_pristine_p.json\"])\n\n# 2. beam and dose constants\nvrms = np.sqrt(8.617e-5 * 300 * 1.602e-19 / (12.011 * 1.6605e-27))\nsave(\"beam\", [\n    dict(name=\"E_max\", label=\"Max. energy a 100 kV electron gives a C atom at rest\", value=r3(emax(1e5, 12.011)), unit=\"eV\", source=\"mf.py emax\"),\n    dict(name=\"E_max_2vrms\", label=\"Same, C moving toward the beam at 2 v_rms (300 K)\", value=r3(emax(1e5, 12.011, 2 * vrms)), unit=\"eV\", source=\"mf.py emax\"),\n    dict(name=\"dose\", label=\"Electron dose per frame\", value=round(json.load(open(\"dynamics.json\"))[\"dose_e_per_A2_frame\"]), unit=\"e/\u00c5\u00b2\", source=\"dynamics.json (20 pA, 33.5 s/frame)\"),\n], [\"mf.py\", \"dynamics.json\"])\n\n# 3. MD bisection runs\nrows = []\nfor case, path, label in [(\"si_nb_p\", \"curta_out/md_thr_si_nb_p.json\", \"C next to Si, +z\"),\n                          (\"si_nb_m\", \"curta_out/md_thr_si_nb_m.json\", \"C next to Si, -z\"),\n                          (\"pristine_p\", \"md_thr_pristine_p.json\", \"Pristine C, +z\")]:\n    (lo, hi), j = md(path)\n    for i, r in enumerate(j[\"runs\"]):\n        rows.append(dict(case=case, label=label, run=i + 1, E=r3(r[\"E\"]), event=r[\"event\"], thr_lo=lo, thr_hi=hi))\nsave(\"md_runs\", rows, [\"curta_out/md_thr_si_nb_p.json\", \"curta_out/md_thr_si_nb_m.json\", \"md_thr_pristine_p.json\"])\n\n# 4. jump probability per frame, by Si type and criterion\nrows = []\nfor k, v in dyn.items():\n    t, crit = k.split(\": \", 1)\n    rows.append(dict(key=k, si_type={\"3f\": \"3-fold\", \"4f+\": \"4-fold+\", \"edge\": \"edge\"}[t], criterion=crit, n=v[\"n\"],\n                     p=r3(v[\"p\"]), p_lo=r3(v[\"p68\"][0]), p_hi=r3(v[\"p68\"][1]), sigma_b=round(v[\"sigma_si_b\"], 1),\n                     sigma_lo=round(v[\"sigma_si_68\"][0], 1), sigma_hi=round(v[\"sigma_si_68\"][1], 1)))\nsave(\"jump_p\", rows, [\"dynamics.json\"])\n\n# 5. frame-to-frame displacement: C noise vs Si\ncn = np.load(\"c_noise.npz\")[\"d\"]; D = pickle.load(open(\"si_disp.pkl\", \"rb\"))\npops = {\"C_noise\": cn, \"Si_3f\": np.array(D[\"3f\"])[:, 1], \"Si_edge\": np.array(D[\"edge\"])[:, 1], \"Si_4f\": np.array(D[\"4f+\"])[:, 1]}\nedges = np.r_[np.geomspace(0.02, 1.1, 15)[:-1], np.geomspace(1.1, 4.0, 7)]\nrows = []\nfor i in range(len(edges) - 1):\n    row = dict(bin=i, lo=r3(edges[i]), hi=r3(edges[i + 1]), mid=r3(np.sqrt(edges[i] * edges[i + 1])))\n    for k, d in pops.items():\n        row[k] = round(float(((d >= edges[i]) & (d < edges[i + 1])).mean() / np.log10(edges[i + 1] / edges[i])), 4)\n    rows.append(row)\nsave(\"disp_hist\", rows, [\"c_noise.npz\", \"si_disp.pkl\"])\nsave(\"disp_summary\", [dict(population=k, label=l, n=int(len(pops[k])), median=r3(np.median(pops[k])),\n                           frac_gt_0p5=r3((pops[k] > 0.5).mean()), frac_gt_1p1=round(float((pops[k] > 1.1).mean()), 4))\n                      for k, l in [(\"C_noise\", \"C atoms (noise reference)\"), (\"Si_3f\", \"3-fold Si\"),\n                                   (\"Si_4f\", \"4-fold Si\"), (\"Si_edge\", \"Edge Si\")]], [\"c_noise.npz\", \"si_disp.pkl\"])\n\n# 6. image-space fit of the Si-C length and r0\nfe = json.load(open(\"fit_exp_r4.5.json\")); fr = json.load(open(\"fit_si_r0.json\"))\nsave(\"sic_fit\", [dict(d_proj=r3(fe[\"d_proj\"]), d_sd=r3(fe[\"d_sd\"]), d_lo=r3(fe[\"d_lo\"]), d_hi=r3(fe[\"d_hi\"]), n=fe[\"n\"],\n                      r0=r3(fr[\"d\"][\"r0_SiC\"]), r0_lo=r3(fr[\"lo\"][\"r0_SiC\"]), r0_hi=r3(fr[\"hi\"][\"r0_SiC\"]),\n                      mace_d_proj=fr[\"mace\"][\"Si_sub3\"][\"SiC_proj\"])], [\"fit_exp_r4.5.json\", \"fit_si_r0.json\"])\nrows = []\nfor f, label in [(\"fit_exp_r4.5.json\", \"Main fit: strict Si set, fit disc 4.5 \u00c5\"), (\"fit_exp_r3.json\", \"Fit disc 3.0 \u00c5\"),\n                 (\"fit_exp_loose_r4.5.json\", \"Looser Si selection, 4.5 \u00c5\"), (\"fit_exp_loose_r3.json\", \"Looser Si selection, 3.0 \u00c5\"),\n                 (\"fit_exp_ev_r4.5.json\", \"Even frames only\"), (\"fit_exp_od_r4.5.json\", \"Odd frames only\"),\n                 (\"fit_exp_tr_r4.5.json\", \"Frames 0-39 only\"),\n                 (\"fit_exp_synth_mace_r4.5.json\", \"Control: synthetic MACE image (truth 1.582 \u00c5)\"),\n                 (\"fit_exp_synth_flat_r4.5.json\", \"Control: synthetic flat image (truth 1.599 \u00c5)\")]:\n    j = json.load(open(f)); rows.append(dict(file=f, variant=label, d_proj=r3(j[\"d_proj\"]), d_sd=r3(j[\"d_sd\"]), n=j[\"n\"]))\nsave(\"fit_variants\", rows, [r[\"file\"] for r in rows])\nc0 = min(fe[\"chi2\"])\nsave(\"chi2_profile\", [dict(family=f, d_proj=r3(d), rel_chi2_pct=round((c / c0 - 1) * 100, 3))\n                      for f, ds, cs in [(\"buckled\", fe[\"ds\"], fe[\"chi2\"]), (\"flat\", fe[\"ds_flat\"], fe[\"chi2_flat\"])]\n                      for d, c in zip(ds, cs)], [\"fit_exp_r4.5.json\"])\nsave(\"geometry\", [dict(model=m, SiC_3D=g[\"Si_sub3\"][\"SiC_3D\"], SiC_proj=g[\"Si_sub3\"][\"SiC_proj\"], height=g[\"Si_sub3\"][\"height\"])\n                  for m, g in [(\"Fitted law (r0 low)\", fr[\"lo\"]), (\"Fitted law (r0 best)\", fr[\"d\"]),\n                               (\"Fitted law (r0 high)\", fr[\"hi\"]), (\"MACE-MP-0\", fr[\"mace\"])]], [\"fit_si_r0.json\"])\n\n# 7. Morse pair terms\npm = json.load(open(\"params_mace.json\"))[\"mace_vff\"]\nsave(\"morse\", [dict(pair=\"C-C\", D=r3(pm[\"D_CC\"]), a=r3(pm[\"a_CC\"]), r0=r3(pm[\"r0_CC\"]), r0_lo=r3(pm[\"r0_CC\"]), r0_hi=r3(pm[\"r0_CC\"]),\n                    source=\"params_mace.json (force-matched to MACE)\"),\n               dict(pair=\"Si-C\", D=r3(pm[\"D_SiC\"]), a=r3(pm[\"a_SiC\"]), r0=r3(fr[\"d\"][\"r0_SiC\"]), r0_lo=r3(fr[\"lo\"][\"r0_SiC\"]),\n                    r0_hi=r3(fr[\"hi\"][\"r0_SiC\"]), source=\"D, a: params_mace.json; r0: fit_si_r0.json (image fit)\")],\n     [\"params_mace.json\", \"fit_si_r0.json\"])\n\n# 12. angle-resolved MD thresholds (Curta array) and the predicted jump probability (ed_angle.py)\nang = []\nfor f in sorted(pathlib.Path(\"curta_out\").glob(\"md_thr_si_nb_[pm]*.json\")):\n    j = json.load(open(f)); lo, hi = j[\"threshold\"]; s = \"+z\" if j[\"dir\"] > 0 else \"-z\"\n    t, p = j.get(\"theta\", 0.0), j.get(\"phi\", 0.0)\n    toward = {0: \"toward Si\", 90: \"sideways\", 180: \"away from Si\"}.get(int(p), f\"phi {p:g}\") if t > 0 else \"straight\"\n    ang.append(dict(key=f\"{s} t{t:g} f{p:g}\", side=s, theta=t, phi=p, direction=toward, E_lo=r3(lo),\n                    E_hi=None if hi is None else r3(hi), E_mid=r3(lo if hi is None else (lo + hi) / 2), open=hi is None,\n                    E_max_cos2=r3(emax(1e5, 12.011) * np.cos(np.radians(t)) ** 2)))\nang.sort(key=lambda r: (r[\"side\"] != \"+z\", r[\"theta\"], r[\"phi\"]))\nsave(\"angles\", ang, [\"curta_out/md_thr_si_nb_[pm]*.json\"])\npred = []\nfor fn, model in [(\"curta_out/ed_angle_si_nb.json\", \"MACE raw\"), (\"curta_out/ed_angle_si_nb_off2.57.json\", \"MACE + 2.57 eV\")]:\n    if not pathlib.Path(fn).exists(): continue\n    for kicks, v in json.load(open(fn))[\"prediction\"].items():\n        k = \"straight kicks only\" if kicks.startswith(\"theta=0\") else \"angle-resolved\"\n        pred.append(dict(key=f\"{model}: {k}\", model=model, kicks=k, sigma_C_b=r3(v[\"sigma_C_mean_b\"]),\n                         p_pred=r3(v[\"p_jump_pred\"])))\nsave(\"angle_pred\", pred, [\"curta_out/ed_angle_si_nb.json\", \"curta_out/ed_angle_si_nb_off2.57.json\"])\n",
+   "type": "code",
+   "lang": "python"
+  },
+  {
+   "label": "Input",
+   "value": "c_noise.npz, si_disp.pkl"
+  }
+ ]
+}

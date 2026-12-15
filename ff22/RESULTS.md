@@ -128,4 +128,35 @@ NVE, 160 atoms, 0.25 fs, 120 fs, float32, 0 K start; bisection to 0.44 eV. Kick 
   So MACE-MP-0 thresholds are low by ~2.6 eV here. A constant shift (rough calibration, assumes the same error at
   the Si site; to be checked by DFT) gives +z ≈ 17.2 eV, −z ≈ 18.9 eV.
 - Image-derived E_d (16.4-17.1 eV) sits between the raw MACE si_nb values and close to the shifted +z value.
-  Angle-resolved E_d(θ, φ) and the resulting jump probability: pending (Curta array 27025074, ed_angle.py).
+  Angle-resolved E_d(θ, φ) and the resulting jump probability: see below.
+
+### Angle-resolved thresholds (Curta GPU array 27025074, 21 tasks, 0.5–5 min each on one GPU; ed_angle.py)
+θ = tilt from the surface normal; φ = 0 toward the Si, 90 sideways, 180 away. Raw MACE values (eV).
+
+| side | θ | toward Si (φ 0) | sideways (φ 90) | away (φ 180) | E_max cos²θ |
+|---|---|---|---|---|---|
+| +z | 0 | 14.38-14.82 | | | 20.06 |
+| +z | 10 | 15.55-15.97 | 11.36-11.78 | 13.46-13.88 | 19.45 |
+| +z | 20 | 17.72-18.08 | 11.24-11.60 | 14.12-14.48 | 17.71 |
+| +z | 30 | > 16.57 (nothing) | 11.21-11.48 | 14.43-14.70 | 15.04 |
+| −z | 0 | 16.12-16.56 | | | 20.06 |
+| −z | 10 | 16.39-16.81 | 14.71-15.13 | 16.39-16.81 | 19.45 |
+| −z | 20 | 16.28-16.64 | 14.12-14.48 | 16.28-16.64 | 17.71 |
+| −z | 30 | 15.77-16.04 | 14.16-14.43 | 16.04-16.30 | 15.04 |
+
+- Sideways kicks (perpendicular to the C–Si line) are the easiest: ~11.2-11.8 eV for +z, ~14.1-15.1 eV for −z.
+- Predicted jump-or-loss probability per frame of a 3-fold Si (McKinley–Feshbach, 300 K, 3 C neighbours, +z/−z 50/50,
+  dose 6.33e5 e/Å² per frame):
+
+| thresholds | straight kicks only | angle-resolved |
+|---|---|---|
+| raw MACE | 0.256 (σ_C 15.6 b) | 0.337 (21.6 b) |
+| MACE + 2.57 eV (pristine calibration, EOFFSET=2.57) | 0.105 (5.8 b) | **0.165** (9.5 b) |
+| observed, jump or loss > 1.1 Å | 0.192 (0.162-0.223) | |
+| observed, clear jump 1.1-2.9 Å | 0.151 (0.127-0.174) | |
+
+- Raw MACE over-predicts (too soft). With the shift taken from pristine graphene alone and tilted kicks, the prediction
+  (0.165) lies inside the observed 68 % range: an independent check of the calibrated thresholds, not a fit.
+- Straight kicks alone under-predict (0.105), so tilted (mainly sideways) kicks carry a large part of the cross-section.
+- Caveats: one MD run per direction (no thermal seeds), 10 directions per side, interpolated in θ and φ; the constant shift
+  is an assumption that DFT should check.
