@@ -3,7 +3,9 @@ classify the outcome. Bisection in E. Usage: md_threshold.py <case> <dir +1/-1> 
 cases: pristine (any C), si_nb (C neighbour of 3-fold Si in Si_sub3; the Si bulges to +z).
 Angle-resolved kicks: THETA (deg, polar angle from the ±z axis) and PHI (deg, azimuth; 0 = in-plane direction from the
 kicked C to the Si for si_nb, to one C neighbour for pristine; 180 = away from it). For THETA > 0 the upper bracket Ehi
-is tested first: if nothing happens there the direction is inactive (choose Ehi = E_max cos^2(THETA) + thermal margin)."""
+is tested first: if nothing happens there the direction is inactive (choose Ehi = E_max cos^2(THETA) + thermal margin).
+QUENCH=1 minimises (FIRE) the structure after the MD and classifies the relaxed basin instead of the last MD frame
+(a near-threshold run can be caught mid-motion at TFS). Output names get _q / _T<TFS> suffixes for non-default settings."""
 import sys, json, time, numpy as np
 from ase.io import read
 from ase.md.verlet import VelocityVerlet
@@ -16,6 +18,7 @@ case, sgn = sys.argv[1], int(sys.argv[2]); Elo, Ehi = (float(sys.argv[3]), float
 TFS, DT = (float(__import__("os").environ.get("TFS", 120.0)), 0.25)
 DEVICE = __import__("os").environ.get("DEVICE", "cpu")  # "cuda" on a GPU (Colab/Modal)
 THETA, PHI = (float(__import__("os").environ.get(k, 0.0)) for k in ("THETA", "PHI"))
+QUENCH = __import__("os").environ.get("QUENCH", "0") == "1"
 calc = mace_mp(model="medium", default_dtype="float32", device=DEVICE)
 base = read("models/pristine.extxyz" if case == "pristine" else "models/Si_sub3.extxyz")
 sym = np.array(base.get_chemical_symbols())
@@ -29,7 +32,20 @@ ref = base.get_distance(k, si if si is not None else int(np.argsort(base.get_dis
 e1 = np.r_[ref[:2], 0] / np.hypot(*ref[:2]); e2 = np.cross([0, 0, 1], e1)
 th, ph = np.radians(THETA), np.radians(PHI)
 NHAT = np.sin(th) * (np.cos(ph) * e1 + np.sin(ph) * e2) + np.r_[0, 0, sgn * np.cos(th)]  # unit kick direction
-TAG = f"{case}_{'p' if sgn > 0 else 'm'}" + (f"_t{THETA:g}_f{PHI:g}" if THETA > 0 else "")
+TAG = f"{case}_{'p' if sgn > 0 else 'm'}" + (f"_t{THETA:g}_f{PHI:g}" if THETA > 0 else "") \
+    + (f"_T{TFS:g}" if TFS != 120.0 else "") + ("_q" if QUENCH else "")
+Z0SI = None if si is None else np.sign(base.positions[si, 2] - np.median(base.positions[:, 2]))
+def classify(a, p0):
+    zc = np.median(a.positions[:, 2]); dk = a.positions[k] - p0[k]
+    out = dict(dz_k=float(a.positions[k, 2] - zc), dxy_k=float(np.hypot(*dk[:2])))
+    nb = a.get_distances(k, [i for i in range(len(a)) if i != k], mic=True); out["k_nbonds"] = int((nb < 2.0).sum())
+    if si is not None:
+        ds = a.positions[si] - p0[si]; out["dxy_si"] = float(np.hypot(*ds[:2])); out["dz_si"] = float(a.positions[si, 2] - zc)
+        nbs = a.get_distances(si, [i for i in range(len(a)) if i != si], mic=True); out["si_nbonds"] = int((nbs < 2.2).sum())
+    sput = abs(out["dz_k"]) > 4.0 and out["k_nbonds"] == 0
+    moved = out["dxy_k"] > 0.8 or (si is not None and (out["dxy_si"] > 0.8 or np.sign(out["dz_si"]) != Z0SI))
+    out["event"] = "sputter" if sput else ("rearranged" if moved else "none")
+    return out
 def run(E):
     a = base.copy(); a.calc = calc; a.set_velocities(np.zeros((len(a), 3)))
     v = a.get_velocities(); m = a.get_masses()[k]
@@ -40,19 +56,18 @@ def run(E):
         from ase.io import Trajectory
         tr = Trajectory(f"traj_{TAG}_{E:.2f}eV.traj", "w", a); md.attach(tr.write, interval=4)
     md.run(int(TFS / DT))
-    zc = np.median(a.positions[:, 2]); dk = a.positions[k] - p0[k]
-    out = dict(E=E, dz_k=float(a.positions[k, 2] - zc), dxy_k=float(np.hypot(*dk[:2])))
-    nb = a.get_distances(k, [i for i in range(len(a)) if i != k], mic=True); out["k_nbonds"] = int((nb < 2.0).sum())
-    if si is not None:
-        ds = a.positions[si] - p0[si]; out["dxy_si"] = float(np.hypot(*ds[:2])); out["dz_si"] = float(a.positions[si, 2] - zc)
-        nbs = a.get_distances(si, [i for i in range(len(a)) if i != si], mic=True); out["si_nbonds"] = int((nbs < 2.2).sum())
-    sput = abs(out["dz_k"]) > 4.0 and out["k_nbonds"] == 0
-    moved = out["dxy_k"] > 0.8 or (si is not None and out["dxy_si"] > 0.8) or (si is not None and np.sign(out["dz_si"]) != np.sign(p0[si, 2] - np.median(p0[:, 2])))
-    out["event"] = "sputter" if sput else ("rearranged" if moved else "none")
+    out = dict(E=E, **classify(a, p0))
+    if QUENCH:  # classify the basin the system relaxes into
+        from ase.optimize import FIRE
+        a.set_velocities(np.zeros((len(a), 3))); opt = FIRE(a, logfile=None); opt.run(fmax=0.05, steps=600)
+        q = classify(a, p0); out["event_md"] = out["event"]; out.update({f"{key}_q": val for key, val in q.items()})
+        out["event"] = q["event"]; out["quench_steps"] = opt.nsteps
     return out
 if __name__ == "__main__":
     if Elo == Ehi:  # single test
-        t = time.time(); print(run(Elo), "%.0f s" % (time.time() - t)); sys.exit()
+        t = time.time(); r = run(Elo); print(r, "%.0f s" % (time.time() - t))
+        json.dump(dict(case=case, dir=sgn, theta=THETA, phi=PHI, tfs=TFS, quench=QUENCH, run=r), open(f"md_one_{TAG}_{Elo:g}.json", "w"), indent=1)
+        sys.exit()
     log = []; lo, hi = Elo, Ehi
     if THETA > 0:  # is the direction active at all below Ehi?
         r = run(hi); log.append(r); print(r, flush=True)
@@ -61,5 +76,6 @@ if __name__ == "__main__":
         mid = round((lo + hi) / 2, 2); r = run(mid); log.append(r); print(r, flush=True)
         if r["event"] == "none": lo = mid
         else: hi = mid
-    json.dump(dict(case=case, dir=sgn, theta=THETA, phi=PHI, threshold=[lo, hi], runs=log), open(f"md_thr_{TAG}.json", "w"), indent=1)
+    json.dump(dict(case=case, dir=sgn, theta=THETA, phi=PHI, tfs=TFS, quench=QUENCH, threshold=[lo, hi], runs=log),
+              open(f"md_thr_{TAG}.json", "w"), indent=1)
     print("threshold between", lo, "and", hi, "eV" if hi is not None else "eV (inactive: nothing at Ehi)")

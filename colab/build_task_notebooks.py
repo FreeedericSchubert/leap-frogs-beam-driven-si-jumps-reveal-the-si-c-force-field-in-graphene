@@ -127,7 +127,8 @@ C/Si labels (public challenge data). For every Si we measured how far it moved b
 **Question.** Small displacements are noise: localisation (σ ≈ 0.08 Å per coordinate in a single frame) plus
 frame-to-frame registration error; a real jump (bond inversion) moves the Si by ~1–2.9 Å.
 **Noise reference** (`ff22/c_noise.npz`): the same measurement on C atoms far from any Si, which do not jump at 100 kV.
-Their frame-to-frame scatter is about σ ≈ 0.29 Å per coordinate (Rayleigh-like; none move > 1.1 Å). C is dimmer than
+Their frame-to-frame scatter is σ ≈ 0.30 Å per coordinate (n = 7173 C over 48 frame pairs; Rayleigh-like, median 0.33 Å;
+0.3 % move > 1.1 Å, so the noise tail barely reaches the jump bin). C is dimmer than
 Si, so this is an upper bound for the Si noise. Fit a **mixture model** (noise + jump + far/lost) and get the jump probability
 per frame with an honest confidence interval. That number becomes a cross-section and then E_d.
 Currently we use hard bins (jump = 1.1–2.9 Å) → p = 0.151 (68 % CI 0.127–0.174) for 3-fold Si.
@@ -169,7 +170,7 @@ for n in (1, 2, 3, 4):
 """), md("""
 ## Your tasks
 1. **Physically motivated mixture** instead of free Gaussians: noise = Rayleigh distribution (fit σ; the C reference
-   gives ≈0.29 Å as an upper bound, or use the C histogram directly as the noise shape), jump = Gaussian near the
+   gives ≈0.30 Å as an upper bound, or use the C histogram directly as the noise shape), jump = Gaussian near the
    expected jump length (~1.4–2.5 Å), outlier = broad.
    Fit by maximum likelihood (`scipy.optimize.minimize`).
 2. **Uncertainty:** block bootstrap over frames (resample blocks of 5 consecutive frames, refit, 1000×,

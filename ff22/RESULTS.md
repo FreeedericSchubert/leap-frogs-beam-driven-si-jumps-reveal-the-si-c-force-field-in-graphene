@@ -109,6 +109,23 @@ reconstruction are not explored yet (one model only).
 - Cross-section per 3-fold Si: 26-34 b. McKinley-Feshbach (100 kV, C, thermal 300 K classical) with knock-on of one of the
   3 C neighbours: **E_d(C next to Si) ≈ 16.4-17.1 eV** (13.6 eV if all > 0.5 Å moves are real).
   E_max(C, 100 kV) = 20.06 eV < pristine E_d ≈ 21 eV: pristine lattice stable, Si sites active, as observed.
-- Next: MACE MD threshold (md_threshold.py; cases pristine, si_nb ±z; ~30 min each at 4 threads; tested: 18 eV +z sputters
-  the C neighbour). Pristine run calibrates MACE against the experimental ~21 eV. VFF cannot do this (fixed topology).
-  Then: bond-order model, literature check (Susi 2014 PRL, Meyer 2012 PRL, Ramasse 2013).
+- Noise reference (c_noise.py, c_noise.npz; 2026-12-15): the same pipeline on pristine-like C (3 C neighbours, > 5 Å from
+  any Si; n = 7173 over 48 frame pairs) gives σ = 0.30 Å per coordinate, median displacement 0.33 Å, 23.6 % > 0.5 Å and
+  0.33 % > 1.1 Å. So the 0.5-1.1 Å band is mostly registration/localisation noise, and the 1.1 Å jump cut leaks < 1 %.
+  C is dimmer than Si, so this is an upper bound for the Si noise. si_refine.py refactor checked: si_disp.pkl identical.
+
+## 7a. MACE-MP-0 displacement thresholds (md_threshold.py, 2026-12-15)
+NVE, 160 atoms, 0.25 fs, 120 fs, float32, 0 K start; bisection to 0.44 eV. Kick along the beam axis (θ = 0).
+
+| case | threshold (eV) | outcome above threshold |
+|---|---|---|
+| pristine C, +z | 18.31-18.75 | C sputtered (laptop CPU) |
+| C next to 3-fold Si, +z (toward the Si bulge) | 14.38-14.82 | C sputtered; Si relaxes into the vacancy, 4-fold SiC4 (Curta) |
+| C next to 3-fold Si, −z | 16.12-16.56 | rearranged: Si flips to −z, C stays bonded (bond inversion) (Curta) |
+
+- MACE puts pristine graphene at 18.3-18.75 eV, ~2.6 eV below the experimental 21.1 eV (Meyer 2012). Taken at face value,
+  MACE would let 100 kV electrons (E_max 20.06 eV, 22.1 eV with +2 v_rms) sputter pristine graphene, which is not seen.
+  So MACE-MP-0 thresholds are low by ~2.6 eV here. A constant shift (rough calibration, assumes the same error at
+  the Si site; to be checked by DFT) gives +z ≈ 17.2 eV, −z ≈ 18.9 eV.
+- Image-derived E_d (16.4-17.1 eV) sits between the raw MACE si_nb values and close to the shifted +z value.
+  Angle-resolved E_d(θ, φ) and the resulting jump probability: pending (Curta array 27025074, ed_angle.py).
