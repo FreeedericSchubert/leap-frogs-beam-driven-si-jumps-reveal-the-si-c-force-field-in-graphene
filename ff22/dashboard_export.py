@@ -31,11 +31,21 @@ for key, path, label in [("mace_sinb_p", "curta_out/md_thr_si_nb_p.json", "MACE:
                          ("mace_pristine", "md_thr_pristine_p.json", "MACE: pristine graphene C (+z)")]:
     (lo, hi), _ = md(path)
     thr.append((key, label, "mace", lo, hi, (lo + hi) / 2, f"{path} (md_threshold.py, MACE-MP-0 medium, 0 K NVE)"))
+for key, path, label, grp, how in [
+        ("gfn2_pristine", "md_thr_gfn2_pristine_p.json", "GFN2-xTB: pristine graphene C (+z)", "xtb", "md_threshold.py CALC=gfn2, tblite, 0 K NVE"),
+        ("dft_pristine", "dft_out/md_thr_dft_pristine_p_ot.json", "DFT (PBE): pristine graphene C (+z)", "dft", "dft_threshold.py SCF=ot, CP2K PBE, 0 K NVE"),
+        ("dft_sinb_p", "dft_out/md_thr_dft_si_nb_p_ot.json", "DFT (PBE): C next to Si, toward Si side (+z)", "dft", "dft_threshold.py SCF=ot, CP2K PBE"),
+        ("dft_sinb_m", "dft_out/md_thr_dft_si_nb_m_ot.json", "DFT (PBE): C next to Si, away from Si (-z)", "dft", "dft_threshold.py SCF=ot, CP2K PBE")]:
+    if not pathlib.Path(path).exists(): continue
+    (lo, hi), _ = md(path)
+    if hi is None: continue
+    thr.append((key, label, grp, lo, hi, (lo + hi) / 2, f"{path} ({how})"))
 thr.append(("exp_pristine", "Experiment: pristine graphene C", "literature", 21.1, 21.1, 21.1,
             "Meyer et al., PRL 108, 196102 (2012)"))
 save("thresholds", [dict(id=k, label=l, group=g, E_lo=r3(a), E_hi=r3(b), E_mid=r3(m), source=s)
                     for k, l, g, a, b, m, s in thr],
-     ["dynamics.json", "curta_out/md_thr_si_nb_p.json", "curta_out/md_thr_si_nb_m.json", "md_thr_pristine_p.json"])
+     ["dynamics.json", "curta_out/md_thr_si_nb_p.json", "curta_out/md_thr_si_nb_m.json", "md_thr_pristine_p.json",
+      "md_thr_gfn2_pristine_p.json", "dft_out/md_thr_dft_*_ot.json (when done)"])
 
 # 2. beam and dose constants
 vrms = np.sqrt(8.617e-5 * 300 * 1.602e-19 / (12.011 * 1.6605e-27))
@@ -147,3 +157,36 @@ for f in sorted(pathlib.Path("curta_out").glob("md_thr_*_T200_q.json")):
                      shift=r3(mid(j2["threshold"]) - mid(j1["threshold"])), open=j2["threshold"][1] is None))
 conv.sort(key=lambda r: (r["case"] != "pristine", r["side"] != "+z", r["theta"], r["direction"]))
 save("convergence", conv, ["curta_out/md_thr_*_T200_q.json", "curta_out/md_thr_*.json"])
+
+# 14. Bayesian inversion: posterior of the Si-site offset delta_Si (eV) added to the MACE angle map (120 fs set)
+bo = json.load(open("bayes_offset.json")); grid = bo["grid"]; RULES = [("jump or loss >1.1 Å", "jump or loss"), ("clear jump 1.1-2.9 Å", "clear jump")]
+post, summ = [], []
+for set_name, sfx in [("120 fs", ""), ("200 fs + relax", " (200 fs + relax)")]:
+    st = bo["sets"][set_name]
+    for key, rule in RULES:
+        r = st[key]
+        summ.append(dict(key=rule + sfx, rule=rule, md_run=set_name, median=r3(r["delta_Si_median"]),
+                         lo68=r3(r["delta_Si_68"][0]), hi68=r3(r["delta_Si_68"][1]),
+                         lo95=r3(r["delta_Si_95"][0]), hi95=r3(r["delta_Si_95"][1]), delta_C=r3(st["delta_C"]),
+                         p_obs=r3(r["obs"]["p"]), n=r["obs"]["n"]))
+        if set_name != "120 fs": continue
+        pr = np.array(r["post"]); pr = pr / (pr.sum() * (grid[1] - grid[0]))
+        post += [dict(delta=r3(g), rule=rule, density=round(float(v), 4)) for g, v in zip(grid, pr) if round(g / 0.04, 6) % 1 == 0]
+save("bayes_post", post, ["bayes_offset.json (bayes_offset.py)"])
+save("bayes_summary", summ, ["bayes_offset.json (bayes_offset.py)"])
+
+# 15. 60 kV check: Si-jump cross-section vs offset delta, MACE angle map + phonon velocity spread, vs Susi 2014
+if pathlib.Path("kv60_scan.json").exists():
+    k6 = json.load(open("kv60_scan.json"))
+    save("kv60_scan", [dict(delta=r["delta"], sigma_Si_b=round(r["sigma_Si_60kV_b"], 5)) for r in k6["rows"]], ["kv60_scan.json (kv60_scan.py)"])
+    m6, dn = k6["measured"], k6["delta_needed"]
+    save("kv60_needed", [dict(voltage="60 kV (Susi 2014, 38 events)", key="60kV", median=r3(dn["mid"]), lo95=r3(dn["lo"]), hi95=r3(dn["hi"]),
+                              sigma_meas_b=m6["sigma"], sigma_lo95=m6["lo95"], sigma_hi95=m6["hi95"])],
+         ["kv60_scan.json (kv60_scan.py)"])
+
+# 16. vibration speed out of the plane as an effective temperature (MACE phonons, quantum, 300 K)
+ph = json.load(open("phonon_vz.json"))
+vib = [("pristine C", ph["pristine"]["C (all) T_eff quantum (K) x,y,z"]),
+       ("C next to Si", ph["si_nb"]["C next to Si T_eff quantum (K) x,y,z"]),
+       ("Si", ph["si_nb"]["Si T_eff quantum (K) x,y,z"])]
+save("vibration", [dict(atom=a, T_inplane=round(t[0], 1), T_z=round(t[2], 1), T_classical=300.0) for a, t in vib], ["phonon_vz.json (phonon_vz.py)"])

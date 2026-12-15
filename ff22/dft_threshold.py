@@ -3,7 +3,8 @@ Purpose: check whether the +2.57 eV MACE offset (fitted on pristine graphene) is
 Usage: dft_threshold.py <pristine|si_nb> <dir +1/-1> <Elo> <Ehi>      (bisection, 0.5 eV resolution, resumable)
        dft_threshold.py <case> <dir> <E> <E>                          (one run; with STEPS=20 a timing test)
 Env: NP (MPI ranks, default $SLURM_NTASKS), TFS (fs, default 120), DT (fs, 0.25), STEPS (overrides TFS/DT),
-     WORK (scratch root, default /dev/shm/$USER), CP2K (command, default cp2k.psmp).
+     WORK (scratch root, default /dev/shm/$USER), CP2K (command, default cp2k.psmp),
+     SCF (diag = diagonalisation + smearing, default; ot = orbital transformation, faster, needs a gap).
 Straight kicks only (THETA = 0). The end state is classified from the last MD frame with md_threshold's rules, so
 compare with the MACE 120 fs runs without QUENCH. PBE, spin-restricted, DZVP-MOLOPT-SR-GTH, 400 Ry, Gamma point,
 Fermi-Dirac smearing (graphene is a semimetal). Spin restriction raises the energy of a sputtered C atom: the
@@ -26,7 +27,7 @@ if case == "pristine":  # same atom choice as md_threshold.py
 else:
     si = int(np.where(sym == "Si")[0][0]); d = base.get_distances(si, range(len(base)), mic=True); d[si] = 9
     k = int(np.argmin(d))
-TAG = f"dft_{case}_{'p' if sgn > 0 else 'm'}"
+TAG = f"dft_{case}_{'p' if sgn > 0 else 'm'}" + ("_ot" if os.environ.get("SCF") == "ot" else "")
 Z0SI = None if si is None else np.sign(base.positions[si, 2] - np.median(base.positions[:, 2]))
 
 
@@ -43,6 +44,51 @@ def classify(a, p0):  # copy of md_threshold.classify
     return out
 
 
+SCF_DIAG = """    &SCF
+      SCF_GUESS ATOMIC
+      EPS_SCF 1.0E-6
+      MAX_SCF 60
+      ADDED_MOS 80
+      &DIAGONALIZATION
+        ALGORITHM STANDARD
+      &END DIAGONALIZATION
+      &SMEAR ON
+        METHOD FERMI_DIRAC
+        ELECTRONIC_TEMPERATURE [K] 500
+      &END SMEAR
+      &MIXING
+        METHOD BROYDEN_MIXING
+        ALPHA 0.2
+        NBROYDEN 8
+      &END MIXING
+      &PRINT
+        &RESTART OFF
+        &END RESTART
+      &END PRINT
+    &END SCF
+"""
+SCF_OT = """    &SCF
+      SCF_GUESS ATOMIC
+      EPS_SCF 1.0E-6
+      MAX_SCF 30
+      &OT
+        MINIMIZER DIIS
+        PRECONDITIONER FULL_SINGLE_INVERSE
+        ENERGY_GAP 0.05
+      &END OT
+      &OUTER_SCF
+        MAX_SCF 10
+        EPS_SCF 1.0E-6
+      &END OUTER_SCF
+      &PRINT
+        &RESTART OFF
+        &END RESTART
+      &END PRINT
+    &END SCF
+"""
+SCF = os.environ.get("SCF", "diag")  # diag: diagonalisation + Fermi-Dirac smearing; ot: orbital transformation (needs a gap)
+
+
 def cp2k_input(E):
     v = np.zeros((len(base), 3))  # kick: ASE velocity (A per ASE time unit) -> A/fs -> bohr per atomic time unit
     v[k] = np.r_[0, 0, sgn] * np.sqrt(2 * E / base.get_masses()[k]) * units.fs / units.Bohr * 0.02418884326
@@ -51,6 +97,7 @@ def cp2k_input(E):
     vel = "\n".join(f"      {x:.10e} {y:.10e} {z:.10e}" for x, y, z in v)
     kinds = "\n".join(f"    &KIND {e}\n      BASIS_SET DZVP-MOLOPT-SR-GTH\n      POTENTIAL GTH-PBE\n    &END KIND"
                       for e in sorted(set(sym)))
+    scf = SCF_OT if SCF == "ot" else SCF_DIAG
     return f"""&GLOBAL
   PROJECT md
   RUN_TYPE MD
@@ -92,29 +139,7 @@ def cp2k_input(E):
       EXTRAPOLATION ASPC
       EXTRAPOLATION_ORDER 3
     &END QS
-    &SCF
-      SCF_GUESS ATOMIC
-      EPS_SCF 1.0E-6
-      MAX_SCF 60
-      ADDED_MOS 80
-      &DIAGONALIZATION
-        ALGORITHM STANDARD
-      &END DIAGONALIZATION
-      &SMEAR ON
-        METHOD FERMI_DIRAC
-        ELECTRONIC_TEMPERATURE [K] 500
-      &END SMEAR
-      &MIXING
-        METHOD BROYDEN_MIXING
-        ALPHA 0.2
-        NBROYDEN 8
-      &END MIXING
-      &PRINT
-        &RESTART OFF
-        &END RESTART
-      &END PRINT
-    &END SCF
-    &XC
+{scf}    &XC
       &XC_FUNCTIONAL PBE
       &END XC_FUNCTIONAL
     &END XC

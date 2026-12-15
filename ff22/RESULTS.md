@@ -203,3 +203,40 @@ Files: `bayes_offset.json`, `bayes_offset.png`. σ(δ) checked against ed_angle.
 - Link to DFT: the CP2K kicks (dft_threshold.py) give the true MACE error at the Si, δ_DFT. Then ε = δ_DFT − δ_Si is the
   extra lowering of E_d by non-knock-on effects (electronic excitation; Chirita et al. PRB 2022 needed a strong one for
   N dopants). Without DFT, assuming δ_true = δ_C: ε < ~2.1 eV (95 %, jump or loss), i.e. a weak bound.
+
+### External check at 60 kV (kv60_check.py, phonon_vz.py; 2026-12-15)
+Susi et al. PRL 113, 115501 (2014) measured Si jumps at 60 kV: σ = 0.389 b per Si (95 %: 0.244–0.629; 38 events,
+scanning, Si-centred dose). At 60 kV E_max(C) = 11.6 eV, below every threshold, so the rate is set by the out-of-plane
+vibration velocity of the C next to Si and is exponentially sensitive to E_d. Velocity spread: MACE finite-difference
+Hessian of the 160-atom cells, quantum statistics (zero-point included): T_eff,z = 410 K for the C next to Si
+(392 K pristine C; in-plane 675 K) vs 300 K classical in mf.py and 531 K for a Debye model with θ_D = 1287 K.
+
+| thresholds (angle-resolved MACE map, 120 fs) | 60 kV σ per Si (b), T_eff 410 K | 100 kV σ per C (b) |
+|---|---|---|
+| MACE, no offset | 0.91 (measured 0.39, 0.24–0.63) | 21.6 (movie needs ~11) |
+| MACE + 2.04 eV (δ_Si, jump or loss) | 0.0018 | 11.6 |
+| MACE + 2.57 eV (pristine offset) | 0.00012 | 9.5 |
+| MACE + 2.75 eV (δ_Si, clear jump) | 0.00004 | 8.8 |
+| isotropic 14.5 eV (Susi 2014 DFT jump threshold) | 0.0043 | 20.1 |
+
+- No single threshold set fits both voltages in our MF + Gaussian-velocity model: thresholds that give the 60 kV rate
+  predict about twice the 100 kV jump rate of our movie; the offset fitted to the movie underpredicts 60 kV by
+  10^2–10^4. The 300 K / 531 K vibration models change the 60 kV numbers by up to 10^2 but not this conclusion.
+- In the MACE map the 60 kV rate comes from the sideways-tilted +z kick (φ = 90°, E_d ≈ 11.4 eV).
+- Why Susi 2014's own theory gives 0.3–0.6 b for a 14.6 eV threshold: their velocity spread is ~3.5× too wide in
+  variance. Our mf.py reproduces each paper's published cross-sections from its own threshold when fed that paper's
+  velocity model: Susi 2016 (Nat. Commun. 7, 13040; DFT phonon DOS, <v_z^2> = 3.17e5 m^2/s^2 = T_eff 457 K): 100 kV
+  12C 0.315 b vs their 0.340, 13C 0.015 vs 0.018. Meyer 2012 (Debye 1287 K, Eq. 10 is the 3D <v^2>, used in
+  exp(-v^2/<v^2>) = T_eff 796 K): 100 kV 0.22 b vs ~0.2. Susi 2014 (60 kV 0.494 / 0.022 b) is only approached with
+  Meyer's 3D <v^2> taken as the 1D variance (T_eff 1592 K: 0.33 / 0.007 b). So the 2014 theory numbers are inflated;
+  the corrected model (Susi 2016, ≈ our MACE phonons: 392 K pristine, 410 K next to Si) is the one to use.
+- With the corrected vibrations the measured 0.39 b at 60 kV needs an isotropic jump threshold ≈ 13.0 eV, i.e. Susi's
+  DFT value (14.6 eV) is ~1.5 eV too high as well; with the MACE map it needs δ_Si ≈ +0.3 to +0.7 eV (0.29–0.35 b at
+  δ = 0.5). Our 100 kV movie gives δ_Si = 2.0 [95 %: 0.45, 3.3] (jump or loss) or 2.75 [1.4, 3.9] (clear jump).
+  The two voltages overlap only in the lower tail: a ~1.5 eV (≈ 2σ) tension, not a clear contradiction.
+- Side note: E_d = 21.14 eV (pristine) is Susi 2016's fit with their 457 K velocity model. mf.py uses 300 K classical,
+  which gives half their 100 kV pristine cross-section for the same E_d. At the Si site (E_d well below E_max at
+  100 kV) the vibration model hardly matters: σ_C changes 11.5 → 11.6 b from 300 K to 410 K at δ = 2.04.
+- Candidate explanations for the remaining tension: (1) an extra, voltage-dependent lowering of E_d by electronic excitation (ionisation cross-
+  section ∝ 1/β², 1.4× larger at 60 kV than at 100 kV); (2) our 100 kV dose is ~2× too high (outside the 20 % prior);
+  (3) different event counting (Susi: Si-centred scan dose; ours: 33.5 s frames).

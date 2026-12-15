@@ -10,7 +10,7 @@
 #SBATCH --qos=standard
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=24
-#SBATCH --mem=48G
+#SBATCH --mem=16G
 #SBATCH --time=24:00:00
 #SBATCH --output=logs/%x_%A_%a.out
 module load CP2K/2023.1-foss-2023a
