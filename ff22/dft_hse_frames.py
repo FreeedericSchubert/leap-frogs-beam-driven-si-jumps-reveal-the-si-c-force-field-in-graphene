@@ -1,4 +1,5 @@
-"""HSE06 vs PBE along the DFT-MD kick trajectories: how would a hybrid functional move the displacement thresholds?
+"""Hybrid (PBE0 truncated Coulomb, default; or HSE06) vs PBE along the DFT-MD kick trajectories: how would a hybrid
+functional move the displacement thresholds?
 For frames of a PBE DFT-MD kick just below threshold (dft_out/<name>_pos.xyz, 1 frame per fs), single points with
 PBE (CP2K, DZVP-MOLOPT-SR-GTH, 400 Ry, Gamma, spin-restricted; SCF by diagonalisation + 500 K smearing for both,
 because OT diverged with HSE06 on graphene; env SCFM=ot restores OT) and with HSE06
@@ -74,6 +75,46 @@ XC_PBE = """    &XC
       &END XC_FUNCTIONAL
     &END XC
 """
+FUNC = os.environ.get("FUNC", "pbe0tc")  # pbe0tc (default) | hse06. HSE06's short-range exchange needs a 14.3 Å cutoff
+# in CP2K here, more than half our 20 Å cell (CP2K warns of unphysical energies, and we got them: -279265 Ha). PBE0 with a
+# truncated Coulomb potential (R_c 9.0 Å < half the cell) plus its long-range correction is CP2K's periodic hybrid.
+RC = float(os.environ.get("RC", 9.0))
+TCG = os.environ.get("TCG", "/trinity/shared/easybuild/software/CP2K/2023.1-foss-2023a/data/t_c_g.dat")
+XC_PBE0TC = f"""    &AUXILIARY_DENSITY_MATRIX_METHOD
+      METHOD BASIS_PROJECTION
+      ADMM_PURIFICATION_METHOD NONE
+      EXCH_CORRECTION_FUNC BECKE88X
+      EXCH_SCALING_MODEL NONE
+    &END AUXILIARY_DENSITY_MATRIX_METHOD
+    &XC
+      &XC_FUNCTIONAL
+        &PBE
+          SCALE_X 0.75
+          SCALE_C 1.0
+        &END PBE
+        &PBE_HOLE_T_C_LR
+          CUTOFF_RADIUS {RC}
+          SCALE_X 0.25
+        &END PBE_HOLE_T_C_LR
+      &END XC_FUNCTIONAL
+      &HF
+        FRACTION 0.25
+        &SCREENING
+          EPS_SCHWARZ 1.0E-6
+          SCREEN_ON_INITIAL_P FALSE
+        &END SCREENING
+        &INTERACTION_POTENTIAL
+          POTENTIAL_TYPE TRUNCATED
+          CUTOFF_RADIUS {RC}
+          T_C_G_DATA {TCG}
+        &END INTERACTION_POTENTIAL
+        &MEMORY
+          MAX_MEMORY {HFMEM}
+          EPS_STORAGE_SCALING 0.1
+        &END MEMORY
+      &END HF
+    &END XC
+"""
 XC_HSE = f"""    &AUXILIARY_DENSITY_MATRIX_METHOD
       METHOD BASIS_PROJECTION
       ADMM_PURIFICATION_METHOD {'MO_DIAG' if SCFM == 'ot' else 'NONE'}
@@ -131,8 +172,8 @@ def inp(a, hse):
     &END MGRID
     &QS
       EPS_DEFAULT 1.0E-12
-    &END QS
-{scf}{XC_HSE if hse else XC_PBE}  &END DFT
+{"      EPS_PGF_ORB 1.0E-14" + chr(10) + "      EPS_FILTER_MATRIX 0.0" + chr(10) if hse else ""}    &END QS
+{scf}{(XC_PBE0TC if FUNC == "pbe0tc" else XC_HSE) if hse else XC_PBE}  &END DFT
   &SUBSYS
     &CELL
       ABC {c[0]:.8f} {c[1]:.8f} {c[2]:.8f}
@@ -174,11 +215,11 @@ def one(i):
 
 
 if __name__ == "__main__":
-    out = os.path.join(HERE, "dft_out", f"hse_{name}_{task}.json")
+    out = os.path.join(HERE, "dft_out", f"{FUNC}_{name}_{task}.json")
     rows = json.load(open(out))["rows"] if os.path.exists(out) else []
     done = {r["frame"] for r in rows if r.get("conv_hse")}
     for i in idx[:1] if os.environ.get("ONE") else idx:
         if i in done: continue
         rows = [r for r in rows if r["frame"] != i] + [one(i)]
-        json.dump(dict(name=name, task=task, ntasks=ntasks, functional="HSE06 (ADMM cFIT3) vs PBE", rows=sorted(rows, key=lambda r: r["frame"])),
+        json.dump(dict(name=name, task=task, ntasks=ntasks, functional=("PBE0-TC-LRC, R_c %g Å" % RC if FUNC == "pbe0tc" else "HSE06") + " (ADMM cFIT3) vs PBE", rows=sorted(rows, key=lambda r: r["frame"])),
                   open(out, "w"), indent=1)

@@ -47,7 +47,7 @@ ref = base.get_distance(k, si if si is not None else int(np.argsort(base.get_dis
 e1 = np.r_[ref[:2], 0] / np.hypot(*ref[:2]); e2 = np.cross([0, 0, 1], e1)
 th, ph = np.radians(THETA), np.radians(PHI)
 NHAT = np.sin(th) * (np.cos(ph) * e1 + np.sin(ph) * e2) + np.r_[0, 0, sgn * np.cos(th)]  # unit kick direction
-TAG = {"mace": "", "mace_ft": "ft_"}.get(CALC, CALC + "_") + f"{case}_{'p' if sgn > 0 else 'm'}" + (f"_t{THETA:g}_f{PHI:g}" if THETA > 0 else "") \
+TAG = {"mace": "", "mace_ft": __import__("os").environ.get("FTTAG", "ft_")}.get(CALC, CALC + "_")  # FTTAG=ft2_ for fine-tune v2 + f"{case}_{'p' if sgn > 0 else 'm'}" + (f"_t{THETA:g}_f{PHI:g}" if THETA > 0 else "") \
     + (f"_T{TFS:g}" if TFS != 120.0 else "") + ("_q" if QUENCH else "") \
     + (f"_eT{float(__import__('os').environ.get('ETEMP', 500)):g}" if CALC.startswith("gfn") and float(__import__("os").environ.get("ETEMP", 500)) != 500 else "")
 Z0SI = None if si is None else np.sign(base.positions[si, 2] - np.median(base.positions[:, 2]))
