@@ -813,3 +813,42 @@ ft_v2_eval.py (energy rms along each trajectory relative to its first frame, eV 
 - v2 cuts the force error on held-out directions 2-3×; energies along the kicks improve less (≈ 10-45 %). The sideways
   30° direction stays the hardest (0.31 eV/Å, 0.74 eV), the one where DFT says v1 is ≈ 2 eV too soft.
 - v2 thresholds (27035517), its spread (27035718) and 4-fold map (27035717) are running; they decide the no-fit rate.
+- Decision (team, 2026-12-16): no fine-tune round 3. If v2's thresholds miss the held-out DFT brackets, the summary
+  states it as a limitation (v2's training frames come from v1 kicks, which were too soft in the sideways directions).
+
+## Fine-tune v2 thresholds, spread and no-fit rate (Curta 27035517, 27035718; 2026-12-16)
+v2 threshold map (curta_out/md_thr_ft2_*.json) against the held-out DFT kicks (eV):
+
+| direction | DFT | v1 | v2 |
+|---|---|---|---|
+| +z straight | 15.43-15.75 | 14.50-15.00 | 14.50-15.00 |
+| +z 10°/180° | 14.75-15.75 | 13.88-14.30 | 13.88-14.30 |
+| +z 30°/90° | > 16.5 | 14.16-14.43 | 16.04-16.30 |
+| −z straight | 18.80-19.12 | 18.50-19.00 | 19.00-19.50 |
+| pristine +z | 23.19-23.5 | 23.5-24.0 | 23.0-23.5 |
+
+- v2 removes the false sideways channel (30°/90°: 16.0-16.3, near DFT's > 16.5) but stays ≈ 0.8-1 eV too soft in the
+  straight and 10°/180° +z kicks, and two tilts not checked by DFT became softer (20°/180° 14.12-14.48, 30°/180°
+  14.16-14.43 vs v1 16.28-16.64 / > 16.57). Limitation, no round 3 (team decision): v2's training frames come from v1
+  kicks, so regions v1 never visited near the true thresholds are thin.
+- **No-fit rate: v2 map, raw, 0.170 per frame** (angle-resolved; straight kicks only 0.182) vs observed 0.192
+  (0.162-0.223). Given the ≈ 1 eV softness in two +z directions this is, if anything, an upper estimate.
+- v2 threshold spread from 300 K snapshots (md_spread_ft2.json): sd 0.64 (+z straight), 1.49 (+z 20°/90°), 0.70 (−z
+  30°/90°), pooled 1.02 eV, the same as MACE-MP-0's 1.09 eV: the spread is not a model artefact.
+- PBE0 (truncated Coulomb) first-order shift at the turning point: +1.56 eV (+z, PBE0 ≈ 16.99-17.31, inside the movie
+  band 14.91-17.89) and +1.78 eV (−z, PBE0 ≈ 20.58-20.90, above the band 16.65-19.63); pristine turning point not
+  converged. The hybrid makes the Si-site bond stiffer, not closer to the movie overall.
+
+## No-fit prediction at three voltages with fine-tune v2 (kv_nofit.py; 2026-12-16)
+v2 map + v2 spread (1.02 eV) + MACE phonons (410 K), no offset, nothing fitted to any of the data below:
+
+| | no spread | spread 1.02 eV | measured |
+|---|---|---|---|
+| 100 kV, jump or loss per 3-fold Si per frame (this movie) | 0.172 | **0.183** | 0.192 (0.162-0.223) |
+| σ(60 kV)/σ(55 kV), stationary probe (Tripathi 2018) | ∞ (55 kV: 0) | **9.8** | 9.9 ± 1.5 |
+| 60 kV σ per Si (Susi 2014) | 0.0007 b | 0.055 b | 0.389 b (0.244-0.629) |
+
+- The DFT-trained model with its own thermal threshold spread reproduces the 100 kV movie rate and the probe-free
+  energy dependence between 55 and 60 kV without any fitted parameter. The absolute 60 kV cross-section stays ≈ 7×
+  (≥ 4.4× at the 95 % bound) low, ≈ 1 eV of threshold: Susi 2014's Si-centred dose definition, or a small inelastic
+  contribution (inside the static excitation bounds). Caveat: v2 is ≈ 1 eV too soft in two +z directions (held-out DFT).

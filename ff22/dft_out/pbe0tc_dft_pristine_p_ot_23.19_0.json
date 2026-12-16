@@ -17,12 +17,12 @@
   {
    "frame": 40,
    "t_fs": 40.0,
-   "E_pbe": -24778.709144801072,
+   "E_pbe": -24778.70746117655,
    "conv_pbe": true,
-   "wall_pbe_s": 99,
-   "E_hse": -24750.48050696999,
+   "wall_pbe_s": 141,
+   "E_hse": -24759.959833232977,
    "conv_hse": false,
-   "wall_hse_s": 3009
+   "wall_hse_s": 7380
   }
  ]
 }

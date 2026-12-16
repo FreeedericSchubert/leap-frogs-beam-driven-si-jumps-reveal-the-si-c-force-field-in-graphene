@@ -87,11 +87,7 @@ fitted to 38 averaged, Si-centred image patches of 3-fold Si with an incoherent 
 (Fig.~\ref{fig:law}c). Projected Si--C $=\A{1.62 \pm 0.05}$ (bootstrap), giving $r_0(\text{Si--C})=\A{1.91}$
 (1.77--2.09); on simulated images with known truth the method returns \A{1.578} for \A{1.582}. One projection cannot
 measure the Si height, so the buckling ($\approx\A{0.9}$) comes from the angle terms, not from the data. Bond lengths
-transfer to 4-fold and edge Si within \qty{2}{\percent}; the out-of-plane behaviour does not. A smooth,
-coordination-dependent Si term $\tfrac12 k(N)\,h^2/(1+h^2/w(N)^2)$ ($N$ a smooth coordination number, $h$ the
-height above the local sheet) fixes the 3-fold buckling energy (\eV{-0.99} vs MACE \eV{-0.94}; one Si angle term:
-\eV{-1.55}), keeps 4-fold and edge Si flat and relaxes 3-fold Si to a projected \A{1.62}. Limit: a flat 3-fold Si is
-metastable in it (in MACE it is not).
+transfer to 4-fold and edge Si within \qty{2}{\percent}; the out-of-plane behaviour does not. A smooth, coordination-dependent Si term fixes the 3-fold buckling energy (\eV{-0.99} vs MACE \eV{-0.94}) and keeps 4-fold and edge Si flat.
 
 \begin{figure}[!b]
 \centering
@@ -123,44 +119,46 @@ gives the MACE error at each site: $\dC=\eV{+2.45}$ (2.05--2.86), $\dSi=\eV{+1.9
 \begin{itemize}
 \item \textbf{MACE-MP-0 is too soft} at both sites; \textbf{DFT and the fine-tune are too stiff for pristine C}
   (+2.3--\eV{2.8}; spin polarisation explains about \eV{1.2} of it), yet sit \textbf{inside the movie's band at the Si
-  site}. GFN2-xTB is closest overall.
-\item \textbf{Rate prediction without fitting to the movie} (20 kick directions, $\theta\le\ang{30}$, both beam sides):
-  MACE-MP-0 raw 0.337 per frame; shifted by its pristine error 0.165--0.209; the fine-tuned model with no correction
-  0.226; observed 0.192 (0.162--0.223). Held-out DFT kicks, however, show the fine-tune too soft in the dominant tilted
-  directions (no event up to \eV{14.75} where it predicts \eV{14.2}), so 0.226 is an upper estimate. Shifting the fine-tune by its pristine error gives 0.37--0.44, so a uniform
-  offset is MACE-specific, not a general calibration. \tbd{fine-tune v2 (active learning over all kick directions,
-  held-out DFT-MD kicks at the dominant tilted direction): rate and held-out error}.
-\item \tbd{HSE06 vs PBE along the below-threshold DFT kicks: first-order threshold shift, pristine and Si site}.
+  site}. GFN2-xTB is closest overall. A hybrid (PBE0, truncated Coulomb; HSE06 does not fit our cell) stiffens the Si
+  site by 1.6--\eV{1.8} to first order, so it does not move DFT closer to experiment.
+\item \textbf{Held-out DFT kicks} in the directions that carry the rate expose a false channel: MACE-MP-0's easiest
+  kick (\ang{30} sideways, \eV{11.3}) needs more than \eV{16.5} in DFT. Shifted MACE-MP-0 matched the movie (0.165--0.209)
+  partly through it; a uniform offset is not a calibration.
+\item \textbf{Fine-tune v2} (active learning over all 20 kick directions, 721 new DFT frames) cuts the force error on
+  directions it never saw 2--3$\times$ and removes the false channel; it stays $\approx\eV{1}$ too soft in two $+z$
+  directions (a limitation; a further learning round was not run). \textbf{Without fitting anything to the movie it
+  predicts 0.170 jumps per Si per frame} (observed 0.192, 68\,\%: 0.162--0.223).
 \end{itemize}
 
 \begin{figure}[!t]
 \centering
-\includegraphics[height=5.4cm]{ladder_paper.pdf}\hfill
-\includegraphics[height=5.4cm]{excite_scan_paper.pdf}
+\includegraphics[height=4.9cm]{ladder_paper.pdf}\hfill
+\includegraphics[height=4.9cm]{excite_scan_paper.pdf}
 \caption{\textbf{(a) Threshold ladder.} 0\,K kick thresholds (bisection brackets) from four methods against
 experiment (grey, 95\,\%). \textbf{(b) Excitation, static bound.} CP2K energy to pull the kicked C out of the frozen
 sheet in the ground state, with two electrons removed (holes spread over the cell) and with hot electrons.}
 \label{fig:ladder}
 \end{figure}
 
-\section{Si jumps at 60\,kV: a threshold spread, not (mainly) excitation}
-At 60\,kV a C can receive at most \eV{11.6}, so Si jumps live entirely in the vibrational tail. With our phonon
-velocities and one threshold per direction, the published 60\,kV cross-section~\ref{r:susi14} needs a Si-site offset of
-only 0.3--\eV{0.7} (an isotropic \eV{13.0}, matching the \eV{13.04} that Tripathi et al.\ fitted to 55/60\,kV
-data~\ref{r:trip}), against \eV{2.0} from our 100\,kV movie; a wider velocity spread (all directions at the in-plane
-\qty{675}{\kelvin}) leaves 60\,kV $18\times$ short, as a full 3D vibration model does at dopant sites~\ref{r:chirita}. But the threshold itself varies with the thermal lattice: kicks from
-eight 300\,K snapshots per direction (positions only) give a spread of 0.6--\eV{1.3}, \eV{1.09} pooled. With this spread
-the 60\,kV data need $\dSi=\eV{1.39}$ (95\,\%: 1.10--1.65) and our movie \eV{2.23} (68\,\%: 1.81--2.69): the gap
-shrinks from $\approx\eV{1.7}$ to $\approx\eV{0.8}$, the size of our dose systematic. A small inelastic channel is not
-excluded; static DFT bounds its size (Fig.~\ref{fig:ladder}b): holes spread over the cell lower the escape energy at
-the Si site by \eV{0.4}, a hot electron gas (5000--\qty{10000}{\kelvin}) by 1.8--\eV{4.1}.
+\section{Three voltages, no fitted parameter: a threshold spread, not (mainly) excitation}
+At 60\,kV a C can receive at most \eV{11.6}, so Si jumps happen only in the vibrational tail, where one threshold per
+direction fails: the published 60\,kV cross-section~\ref{r:susi14} would need a threshold \eV{1.5}--2 below our 100\,kV
+value (Tripathi et al.\ fitted \eV{13.04} vs \eV{14.8} from DFT~\ref{r:trip}), and wider velocity distributions do not
+help (as with a full 3D vibration model at dopant sites~\ref{r:chirita}). But the threshold itself varies with the
+thermal lattice: kicks from eight 300\,K snapshots per direction give a spread of 0.6--\eV{1.5}, \eV{1.02} pooled for v2
+(\eV{1.09} for MACE-MP-0). \textbf{With v2 and its own spread, and no offset}, the model gives 0.183 jumps per frame at
+100\,kV (observed 0.192) and $\sigma(60)/\sigma(55\,\mathrm{kV})=9.8$, against $9.9\pm1.5$ from Tripathi's stationary-probe
+data, which does not depend on the probe; without the spread this ratio is infinite. Only the absolute 60\,kV cross-section stays
+$\approx7\times$ low (0.055 vs 0.389\,b), $\approx\eV{1}$ of threshold: Susi's Si-centred dose definition or a small
+inelastic channel. Static DFT bounds the latter (Fig.~\ref{fig:ladder}b): holes spread over the cell lower the escape
+energy at the Si site by \eV{0.4}, a hot electron gas by 1.8--\eV{4.1}. \tbd{TDDFT on a Si-doped flake: excited-state escape}.
 
 \section{What we claim, and what we do not}
 \textbf{Claims:} a Si--C law with an image-fitted length and quantified error; a Si--C breaking energy from the movie
-that DFT, xTB and a DFT-trained model reproduce without fitting; a rate prediction validated on held-out data.
+that DFT, xTB and a DFT-trained model reproduce; jump rates at 100\,kV and the 55--60\,kV energy dependence predicted with no fitted parameter, validated on held-out frames and held-out DFT kicks.
 \textbf{Not claimed:} the Si height (one projection cannot see it); an absolute dose (the beam current is nominal,
 $\pm\qty{30}{\percent}$ moves \Ed\ by $-0.9/{+0.6}$\,eV); excited-state thresholds (bounded, not computed dynamically); dynamics of edge and
-4-fold Si. A Markov model of the Si class mix failed (the mix drifts with hole growth, which it does not contain).
+4-fold Si.
 
 \textbf{AI use.} Code, analyses and this draft were produced with AI assistance (Claude, Anthropic) under the team's
 direction; the team checked every number against the repository. \tbd{final check by the team before submission}.

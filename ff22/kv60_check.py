@@ -18,7 +18,8 @@ def sig(E0, fn, d, vr, nv=41, nT=600, nph=36):
     return out
 import os, json; Td = debye_Teff(); PH = json.load(open("phonon_vz.json"))["si_nb"]["C next to Si T_eff quantum (K) x,y,z"][2]
 VIB = [(l, t) for l, t in [("300K cl", 300.0), ("phonon", PH), ("Debye", Td)] if l in os.environ.get("VIB", "300K cl,phonon,Debye").split(",")]; print(f"E_max at 60 kV, v=0: {float(emax(6e4, M)):.2f} eV; Debye effective T {Td:.0f} K (vrms x{np.sqrt(Td/300):.2f})")
-files = [f for f in glob.glob("curta_out/md_thr_si_nb_*.json") if "_T" not in f]  # MACE-MP-0 map only (not ft_/dft_/gfn)
+MAP = os.environ.get("MAP", "")  # "" = MACE-MP-0 map; "ft2_" = fine-tune v2
+files = [f for f in glob.glob(f"curta_out/md_thr_{MAP}si_nb_*.json") if "_T" not in f]
 tab = load_tab(files); fns = [make_fn(tab, s) for s in (1, -1)]
 iso = lambda e: (lambda a, p: e)
 print(f"{'thresholds':38s} {'vib':8s} {'60 kV sigma/Si (b)':>18s} {'100 kV sigma/C (b)':>18s}")

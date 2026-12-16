@@ -292,9 +292,15 @@ def _(COLORS, J, alt, mo, os, pd, pending, section, table, take):
                 [[f"+z, tilt {r['theta']}°, azimuth {r['phi']}°", f"{r['E']:.2f}", r["relaxed"], "yes" if r["event"] else "no"]
                  for r in _v["runs"]], num=(1,))
     _thr = _v["thresholds"]
-    _tt = table(["direction", "DFT", "fine-tune v1", "MACE-MP-0"],
-                [["tilt 10°, away from Si", "14.75–15.75", "13.88–14.30", "13.46–13.88"],
-                 ["tilt 30°, sideways", "> 16.5", "14.16–14.43", "11.21–11.48"]], num=(1, 2, 3))
+    _tt = table(["direction", "DFT", "fine-tune v2", "fine-tune v1", "MACE-MP-0"],
+                [["+z straight", "15.43–15.75", "14.50–15.00", "14.50–15.00", "14.38–14.82"],
+                 ["+z tilt 10°, away from Si", "14.75–15.75", "13.88–14.30", "13.88–14.30", "13.46–13.88"],
+                 ["+z tilt 30°, sideways", "> 16.5", "16.04–16.30", "14.16–14.43", "11.21–11.48"],
+                 ["−z straight", "18.80–19.12", "19.00–19.50", "18.50–19.00", "16.12–16.56"]], num=(1, 2, 3, 4))
+    _ev = J("ft_v2_eval.json")
+    _et = table(["held-out kicks", "v1 force error", "v2 force error"],
+                [[k.replace("traj_ft_si_nb_", "").replace("dft_si_nb_p_ot", "DFT-MD +z straight").replace("p_t", "+z t").replace("_f", "°/φ ").replace("_", " ") or "+z straight",
+                  f"{v['F_active_rmse']:.2f} eV/Å", f"{_ev['v2'][k]['F_active_rmse']:.2f} eV/Å"] for k, v in _ev["v1"].items()], num=(1, 2)) if _ev else ""
     _v2 = J("curta_out/ed_angle_ft2_si_nb.json")
     mo.vstack([
         section("5 · Predicting the jump rate", "From kick thresholds to the movie's jump rate, without fitting to the movie",
@@ -309,9 +315,13 @@ def _(COLORS, J, alt, mo, os, pd, pending, section, table, take):
                    mo.Html("<b>Thresholds in eV</b>" + _tt)], justify="start", gap=2),
         take("The sideways 30° kick, MACE-MP-0's easiest channel at ≈ 11.3 eV, does not happen in DFT below 16.5 eV, more "
              "than a 100 kV electron can give at that angle. Shifted MACE-MP-0 matched the movie partly through a wrong "
-             "channel, and fine-tune v1 is ≈ 1 eV too soft in both tested directions, so its 0.226 is an upper estimate. "
-             "Fine-tune v2, trained on every kick direction except these, decides.", warn=True),
-        mo.md("") if _v2 else pending("fine-tune v2 (active learning over all kick directions), its direction map and rate"),
+             "channel, and fine-tune v1 is ≈ 1 eV too soft in both tested directions.", warn=True),
+        mo.Html("<b>Fine-tune v2 on kick directions it never trained on</b> (force error on atoms with large DFT forces)" + _et) if _ev else pending("v2 evaluation"),
+        take(f"Fine-tune v2 (active learning over all 20 kick directions, 721 new DFT frames) cuts the force error 2–3× and "
+             f"removes the false sideways channel. <b>Without fitting anything to the movie it predicts "
+             f"{_v2['prediction']['angle-resolved']['p_jump_pred']:.3f} jumps per Si per frame</b> (observed 0.192). It stays ≈ 1 eV "
+             "too soft in two +z directions; a further learning round was not run (limitation).") if _v2 else
+        pending("fine-tune v2 (active learning over all kick directions), its direction map and rate"),
     ])
     return
 
@@ -345,13 +355,17 @@ def _(COLORS, J, alt, mo, pd, pending, section, table, take):
                    f"{_r['measured_ratio'][0]:.1f} ± {_r['measured_ratio'][1]:.1f}"] for x in _r["rows"]], num=(1, 2, 3))
            if _r else "")
     mo.vstack([
-        section("6 · A second data set: Si jumps at 60 kV", "The 60 kV puzzle is mostly a threshold spread, not excitation",
+        section("6 · Three voltages", "Three voltages, no fitted parameter: a threshold spread, not (mainly) excitation",
                 "At 60 kV a C at rest can receive at most 11.6 eV, so Si jumps happen only in the vibrational tail. With one "
                 "threshold per direction, Susi et al.'s 60 kV cross-section needs a Si-site offset of only 0.3–0.7 eV, against "
                 "2.0 eV from our 100 kV movie (Tripathi et al. 2018 found the same: 13.04 eV fitted vs 14.8 eV from DFT). But "
                 "the threshold itself varies with the thermal lattice."),
         mo.Html("<b>Threshold spread at the Si site</b> (MACE-MP-0, kicks from eight 300 K snapshots per direction, "
                 "positions only)" + _st),
+        mo.Html(f"<b>The same with fine-tune v2</b>" + table(["kick direction", "0 K (eV)", "300 K snapshots: mean ± sd (eV)"],
+                [[k.replace("ft2_si_nb_", "").replace("p_t20_f90", "+z, tilt 20° sideways").replace("m_t30_f90", "−z, tilt 30° sideways").replace("p", "+z, straight"),
+                  f"{v['zero_K']:.2f}", f"{v['mean']:.2f} ± {v['sd']:.2f}"] for k, v in J("md_spread_ft2.json")["directions"].items()], num=(1, 2))
+                + f"<p>Pooled: {J('md_spread_ft2.json')['pooled_sd']:.2f} eV (MACE-MP-0: {_sp['pooled_sd']:.2f} eV). The spread is not a model artefact.</p>") if J("md_spread_ft2.json") else mo.md(""),
         mo.hstack([_c60, _c100], justify="start", gap=2),
         take(f"With the measured spread ({_jt['s_E']:.2f} eV) the 60 kV data need δ_Si = <b>{_jt['delta_60kV']['mid']:.2f} eV</b> "
              f"({_jt['delta_60kV']['lo']:.2f}–{_jt['delta_60kV']['hi']:.2f}, 95 %) and our movie <b>{_jt['delta_100kV']['mid']:.2f} eV</b> "
@@ -359,8 +373,17 @@ def _(COLORS, J, alt, mo, pd, pending, section, table, take):
              "≈ 1.7 to ≈ 0.8 eV, the size of our dose uncertainty. Wider velocity distributions alone cannot do this: even "
              "675 K in every direction leaves 60 kV 18× short."),
         mo.Html("<b>Probe-free test: 60 vs 55 kV</b>" + _rt) if _r else pending("the 55 vs 60 kV ratio test"),
-        take("Caveat: these use the MACE-MP-0 direction map, whose easiest channel DFT does not confirm (section 5). The "
-             "same analysis with fine-tune v2 (map and spread) is running.", warn=True),
+        (mo.vstack([mo.Html("<b>No fitted parameter: fine-tune v2 map + its own spread, no offset</b>" + table(
+            ["", "no spread", f"spread {J('kv_nofit.json')['s_E']:.2f} eV", "measured"],
+            [["100 kV, jumps per Si per frame", f"{J('kv_nofit.json')['results']['no spread']['p100']:.3f}",
+              f"{list(J('kv_nofit.json')['results'].values())[1]['p100']:.3f}", "0.192 (0.162–0.223)"],
+             ["σ(60 kV) / σ(55 kV)", "∞", f"{list(J('kv_nofit.json')['results'].values())[1]['ratio_60_55']:.1f}", "9.9 ± 1.5 (Tripathi)"],
+             ["60 kV σ per Si (barn)", f"{J('kv_nofit.json')['results']['no spread']['sigma60_Si_b']:.4f}",
+              f"{list(J('kv_nofit.json')['results'].values())[1]['sigma60_Si_b']:.3f}", "0.389 (0.244–0.629, Susi 2014)"]], num=(1, 2, 3))),
+            take("A DFT-trained force field with its own thermal threshold spread predicts the 100 kV rate and the 55–60 kV energy "
+                 "dependence with nothing fitted. Only the absolute 60 kV cross-section stays ≈ 7× low (≈ 1 eV of threshold): Susi's "
+                 "Si-centred dose definition, or a small inelastic channel (section 7).")])
+         if J("kv_nofit.json") else pending("the no-fit prediction with fine-tune v2")),
     ])
     return
 
