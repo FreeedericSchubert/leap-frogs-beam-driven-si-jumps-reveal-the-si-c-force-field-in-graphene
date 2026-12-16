@@ -532,7 +532,7 @@ F act = force RMSE on atoms with |F_DFT| > 1 eV/Å):
   the DFT thresholds themselves stay the reference. (The frame table mixes training and validation frames for the trained
   groups; only the +z group is a clean test.)
 - xTB is better than MACE-MP-0 on energies along kicks but worse on forces near Si (GFN2 F act 0.7-1.2 eV/Å).
-  Smearing (T_el 3000 K) helps the pristine energy profile, not the Si site. xTB Si-site kick thresholds (27031515_24-31): +z no event at 14.5 eV (15.5-17.5 still running at 1:51 of a 2 h limit; > 14.5 only so far); −z no event at 17.5 and 18.5, sputter at 20.5 eV (19.5 still running), so 18.5-20.5, the same as DFT 18.8-19.1.
+  Smearing (T_el 3000 K) helps the pristine energy profile, not the Si site. xTB Si-site kick thresholds (27031515_24-31): +z no event at 14.5 eV, rearranged at 15.5 and 16.5 (17.5 timed out at 2 h), so 14.5-15.5, the same as DFT 15.4-15.8; −z no event at 17.5 and 18.5, sputter at 20.5 eV (19.5 timed out), so 18.5-20.5, the same as DFT 18.8-19.1.
 
 ## Robustness checks after an external critique (bayes2d.py, cn_confusion.py, relabel_jumps.py; 2026-12-16)
 **1. Dose vs Si-site correction** (bayes2d.py "dose_ridge", plot bayes_dose.png; T_eff 410/392 K). δ_Si given a fixed

@@ -9,11 +9,11 @@ CASES = ["pristine C\n(+z)", "C next to Si\n(+z, toward Si)", "C next to Si\n(�
 METHODS = [
     ("MACE-MP-0", "#257de0", "o", [(18.31, 18.75), (14.38, 14.82), (16.12, 16.56)]),
     ("MACE fine-tuned on DFT", "#f47230", "s", [(23.5, 24.0), (14.5, 15.0), (18.5, 19.0)]),
-    ("GFN2-xTB", "#00b894", "D", [(21.5, 21.88), None, (18.5, 20.5)]),  # −z: none at 18.5, sputter at 20.5 (19.5 pending)
+    ("GFN2-xTB", "#00b894", "D", [(21.5, 21.88), (14.5, 15.5), (18.5, 20.5)]),  # +z: none 14.5, rearranged 15.5/16.5; −z: none 18.5, sputter 20.5 (17.5 +z, 19.5 −z timed out)
     ("DFT (PBE)", "#6a4ce2", "^", [(23.19, 23.5), (15.43, 15.75), (18.80, 19.12)]),
 ]
-# xTB Si-site: no event at the highest finished kick (lower bounds); update when 27031515 tasks finish
-XTB_LB = {1: 14.5}
+# xTB Si-site lower bounds (none left: Curta array 27031515 finished)
+XTB_LB = {}
 for f, i in (("md_thr_gfn2_si_nb_p.json", 1), ("md_thr_gfn2_si_nb_m.json", 2)):
     if os.path.exists(f):
         lo, hi = json.load(open(f))["threshold"]; METHODS[2][3][i] = (lo, hi); XTB_LB.pop(i, None)
@@ -52,3 +52,17 @@ ax.legend(fontsize=7.5, frameon=False, loc="upper right", ncol=1)
 ax.set_title("MACE-MP-0 is too soft; DFT overshoots pristine C; the movie sits in between", fontsize=9.5, color=ink, loc="left")
 fig.tight_layout(); fig.savefig("ladder.png", dpi=170)
 print("ladder.png")
+
+# same numbers as JSON for the dashboard (dashboard_export.py reads ladder.json)
+rows = []
+for name, col, mk, vals in METHODS:
+    for c, v in enumerate(vals):
+        if v is None:
+            if c in XTB_LB and name.startswith("GFN2"):
+                rows.append(dict(method=name, case=c, E_lo=XTB_LB[c], E_hi=None, E_mid=XTB_LB[c], bound=True))
+            continue
+        rows.append(dict(method=name, case=c, E_lo=v[0], E_hi=v[1], E_mid=round(0.5 * (v[0] + v[1]), 3), bound=False))
+for c, (lo, hi, mid, lab) in EXP.items():
+    rows.append(dict(method="Experiment", case=c, E_lo=round(lo, 3), E_hi=round(hi, 3), E_mid=round(mid, 3), bound=False, note=lab))
+json.dump(dict(cases=[s.replace("\n", " ") for s in CASES], rows=rows), open("ladder.json", "w"), indent=1)
+print("ladder.json", len(rows), "rows")

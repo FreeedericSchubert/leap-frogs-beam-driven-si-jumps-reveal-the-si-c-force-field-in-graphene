@@ -209,3 +209,41 @@ vib = [("pristine C", ph["pristine"]["C (all) T_eff quantum (K) x,y,z"]),
        ("C next to Si", ph["si_nb"]["C next to Si T_eff quantum (K) x,y,z"]),
        ("Si", ph["si_nb"]["Si T_eff quantum (K) x,y,z"])]
 save("vibration", [dict(atom=a, T_inplane=round(t[0], 1), T_z=round(t[2], 1), T_classical=300.0) for a, t in vib], ["phonon_vz.json (phonon_vz.py)"])
+
+# 17. threshold ladder: every method on one axis (ladder.py -> ladder.json)
+ld = json.load(open("ladder.json"))
+save("ladder", [dict(key=f"{r['method']} | {ld['cases'][r['case']]}", method=r["method"], case=ld["cases"][r["case"]], case_i=r["case"],
+                     E_lo=r3(r["E_lo"]), E_hi=None if r["E_hi"] is None else r3(r["E_hi"]), E_mid=r3(r["E_mid"]), bound=r["bound"],
+                     note=r.get("note", "lower bound: no event up to this kick" if r["bound"] else ""))
+                for r in ld["rows"]], ["ladder.json (ladder.py; numbers from RESULTS.md)"])
+
+# 18. held-out dynamics: class rates from frame pairs 0-23 predict pairs 24-48 (dynamics_heldout.py)
+dh = json.load(open("dynamics_heldout.json"))
+QN = {"jump": "jump", "lost": "lost", "to_edge": "→ edge", "to_4f+": "→ 4-fold+", "to_3f": "→ 3-fold"}
+CN = {"3f": "3-fold", "edge": "edge", "4f+": "4-fold+"}
+rows = []
+for k, v in dh["checks"].items():
+    c, q = k.split(" ", 1)
+    rows.append(dict(key=k, si_class=CN[c], quantity=QN[q], label=f"{CN[c]} Si, {QN[q]}", train_p=r3(dh["train"][c][q]), n=v["n"],
+                     observed=v["obs"], predicted=round(v["pred"], 1), band_lo=v["band"][0], band_hi=v["band"][1],
+                     inside="yes" if v["inside"] else "no"))
+save("heldout", rows, ["dynamics_heldout.json (dynamics_heldout.py, split after frame pair 23, 90 % band)"])
+P, T = dh["population"], np.array(dh["total"])
+rows = []
+for b in range(0, 50, 10):
+    t = T[b:b + 10].sum()
+    rows.append(dict(key=f"{b}-{b + 9}", frames=f"{b}–{b + 9}", si_frames=int(t),
+                     frac_3f=r3(sum(P["3f"][b:b + 10]) / t), frac_edge=r3(sum(P["edge"][b:b + 10]) / t),
+                     frac_4f=r3(sum(P["4f+"][b:b + 10]) / t), frac_3f_open=r3(sum(P["3f_open"][b:b + 10]) / t)))
+save("si_population", rows, ["dynamics_heldout.json (dynamics_heldout.py)"])
+
+# 19. strain field as a buckling probe (strain_buckle.py): buckled minus planar projected shell radii (dropped test)
+sb = json.load(open("strain_buckle.json"))
+v59 = sb["vff_matched_1.59"]; v62 = sb["vff_matched_1.62"]
+rows = []
+for i, m in enumerate(sb["mace"]):
+    rows.append(dict(key=f"shell {i + 1}", shell=i + 1, r=r3(m["r"]), n=m["n"], mace_diff=r3(m["buckled"] - m["planar"]),
+                     vff159_diff=r3(v59["buckled"]["shells"][i][2] - v59["planar"]["shells"][i][2]),
+                     vff162_diff=r3(v62["buckled"]["shells"][i][2] - v62["planar"]["shells"][i][2]),
+                     cal_err=r3(0.007 * m["r"])))
+save("strain_buckle", rows, ["strain_buckle.json (strain_buckle.py); cal_err = 0.7 % scale-calibration error × r"])
