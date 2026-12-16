@@ -532,7 +532,7 @@ F act = force RMSE on atoms with |F_DFT| > 1 eV/Å):
   the DFT thresholds themselves stay the reference. (The frame table mixes training and validation frames for the trained
   groups; only the +z group is a clean test.)
 - xTB is better than MACE-MP-0 on energies along kicks but worse on forces near Si (GFN2 F act 0.7-1.2 eV/Å).
-  Smearing (T_el 3000 K) helps the pristine energy profile, not the Si site. xTB Si-site kick thresholds: pending (27031515_24-31).
+  Smearing (T_el 3000 K) helps the pristine energy profile, not the Si site. xTB Si-site kick thresholds (27031515_24-31): +z no event at 14.5 eV (15.5-17.5 still running at 1:51 of a 2 h limit; > 14.5 only so far); −z no event at 17.5 and 18.5, sputter at 20.5 eV (19.5 still running), so 18.5-20.5, the same as DFT 18.8-19.1.
 
 ## Robustness checks after an external critique (bayes2d.py, cn_confusion.py, relabel_jumps.py; 2026-12-16)
 **1. Dose vs Si-site correction** (bayes2d.py "dose_ridge", plot bayes_dose.png; T_eff 410/392 K). δ_Si given a fixed
@@ -586,3 +586,45 @@ noise, finder-like starts; fitted CN = C within 2.15 Å after the multi-peak fit
   lost-C Si are counted as 3-fold (≈ −0.6 eV on δ_Si, inside its 95 % interval). The Bayes inputs stand; the clear-jump
   definition is the label-robust one.
 - The remaining "edge" Si (no extra intensity at the third site) are the most mobile class (clear jump 0.31 per frame).
+
+## Threshold ladder, strain-field test, held-out dynamics (ladder.py, strain_buckle.py, dynamics_heldout.py; 2026-12-16)
+
+**Threshold ladder (`ladder.png`).** All thresholds on one axis: pristine C (+z), C next to 3-fold Si (+z, −z); MACE-MP-0,
+fine-tuned MACE, GFN2-xTB, DFT (PBE, spin-restricted), and experiment (pristine: Susi 2016 data refitted, 20.95 eV;
+Si site: MACE + δ_Si from this movie, 1.95 [0.31, 3.29] eV, 20 % dose prior). Message: MACE-MP-0 is ~2.5 eV too soft at
+pristine C; DFT and the fine-tune are ~2.3 eV too stiff there (PBE, no spin, static lattice); at the Si site DFT, the
+fine-tune and xTB all lie inside the movie's band, and MACE-MP-0 sits at its lower edge.
+
+**A7, strain field as a buckling probe: dropped.** Planar (Si held at h = 0) vs buckled (free, h ≈ 0.85 Å) Si_sub3.
+- MACE, as relaxed: the buckled Si pulls all shells in: first shell −0.096 Å (projected), 2nd −0.048, 3rd −0.053,
+  4th-6th −0.03 Å.
+- But the first-shell projected Si-C is what we measure, and a planar Si with a shorter Si-C gives the same first shell.
+  VFF with r0_SiC tuned so that planar and buckled both give the measured 1.59 (or 1.62) Å: the outer shells then differ
+  by −0.035 (−0.044) Å at 2.63 Å, −0.041 (−0.051) Å at 3.81 Å, −0.03 Å at 4.3 Å.
+- That is the size of the scale-calibration error (±0.7 % = ±0.018 Å at 2.6 Å, ±0.027 Å at 3.8 Å) and needs a shell
+  average over many Si-frames at σ ≈ 0.08 Å, plus a calibration known better than 0.5 %. The probe would rest on the
+  calibration, not on physics. Not pursued; the projected first-shell distance stays the buckling evidence.
+
+**A4, held-out dynamics.** Class rates (finder labels, same events as si_refine.py) estimated on frame pairs 0-23,
+predicted for frame pairs 24-48 (block bootstrap of the training half + binomial spread of the test half, 90 % band).
+
+| class | quantity | train p | test n | observed | predicted [90 %] |
+|---|---|---|---|---|---|
+| 3f | jump | 0.146 | 95 | 15 | 13.9 [7, 22] |
+| 3f | lost | 0.049 | 95 | 3 | 4.6 [1, 10] |
+| 3f | → edge / → 4f+ | 0.204 / 0.124 | 92 | 22 / 6 | 18.8 / 11.4 |
+| edge | jump | 0.184 | 157 | **47** | 28.8 [19, 39] |
+| edge | lost | 0.197 | 157 | **14** | 31.0 [22, 41] |
+| edge | → 3f / → 4f+ | 0.229 / 0.076 | 143 | 35 / 6 | 32.7 / 10.9 |
+| 4f+ | jump / lost | 0.167 / 0.056 | 21 | 5 / 2 | 3.5 / 1.2 |
+| 4f+ | → 3f / → edge | 0.471 / 0.235 | 19 | 9 / 8 | 8.9 / 4.5 |
+
+- 10 of 12 inside the band. **The 3-fold rates, the ones the force field is fitted to, transfer from the first to the
+  second half** (jump 15 vs 13.9; jump or loss 18 vs 18.5).
+- The two misses are one effect: edge Si "jump or loss" is stable (61 observed vs 59.8 predicted, p 0.389 vs 0.381),
+  but in the second half more edge events end at a Si within 2.9 Å (jump) and fewer leave no Si nearby (loss). Possibly a
+  change in the surroundings (more Si near edges late in the movie, so a lost Si is more often matched to a neighbour),
+  not a change in the per-atom rate (not tested). Edge Si are not used in the fit.
+- **The structure is not stationary**: the edge fraction of Si rises from 0.41 (frames 0-9) to 0.56 (frames 40-49),
+  3-fold falls from 0.40 to 0.28 (the beam opens holes, and Si ends up at their edges). Rates per class are stable;
+  populations are not, so a prediction of the late movie needs the class transitions, not one mean rate.
