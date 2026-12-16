@@ -1,6 +1,7 @@
 """Displacement threshold by MACE MD: give one atom a kick along ±z (beam direction) with kinetic energy E, run NVE,
 classify the outcome. Bisection in E. Usage: md_threshold.py <case> <dir +1/-1> [Elo Ehi]
-cases: pristine (any C), si_nb (C neighbour of 3-fold Si in Si_sub3; the Si bulges to +z).
+cases: pristine (any C), si_nb (C neighbour of 3-fold Si in Si_sub3; the Si bulges to +z), si4_nb (C neighbour of the
+flat 4-fold Si in Si_DV4; Si counts as moved if it leaves the plane by > 0.8 Å).
 Angle-resolved kicks: THETA (deg, polar angle from the ±z axis) and PHI (deg, azimuth; 0 = in-plane direction from the
 kicked C to the Si for si_nb, to one C neighbour for pristine; 180 = away from it). For THETA > 0 the upper bracket Ehi
 is tested first: if nothing happens there the direction is inactive (choose Ehi = E_max cos^2(THETA) + thermal margin).
@@ -32,7 +33,7 @@ else:
     from tblite.ase import TBLite
     calc = TBLite(method={"gfn1": "GFN1-xTB", "gfn2": "GFN2-xTB"}[CALC], electronic_temperature=float(__import__("os").environ.get("ETEMP", 500)), verbosity=0)
 MSUF = "_" + CALC if CALC.startswith("gfn") else ""  # xTB runs start from structures relaxed with that method (cell too)
-base = read(f"models/pristine{MSUF}.extxyz" if case == "pristine" else f"models/Si_sub3{MSUF}.extxyz")
+base = read(f"models/pristine{MSUF}.extxyz" if case == "pristine" else ("models/Si_DV4.extxyz" if case == "si4_nb" else f"models/Si_sub3{MSUF}.extxyz"))
 if CALC == "mace_ft":  # relax positions with the fine-tuned model (cell kept), so the kick starts from its minimum
     from ase.optimize import FIRE
     base.calc = calc; FIRE(base, logfile=None).run(fmax=0.01, steps=500); base.calc = None
@@ -47,10 +48,12 @@ ref = base.get_distance(k, si if si is not None else int(np.argsort(base.get_dis
 e1 = np.r_[ref[:2], 0] / np.hypot(*ref[:2]); e2 = np.cross([0, 0, 1], e1)
 th, ph = np.radians(THETA), np.radians(PHI)
 NHAT = np.sin(th) * (np.cos(ph) * e1 + np.sin(ph) * e2) + np.r_[0, 0, sgn * np.cos(th)]  # unit kick direction
-TAG = {"mace": "", "mace_ft": __import__("os").environ.get("FTTAG", "ft_")}.get(CALC, CALC + "_")  # FTTAG=ft2_ for fine-tune v2 + f"{case}_{'p' if sgn > 0 else 'm'}" + (f"_t{THETA:g}_f{PHI:g}" if THETA > 0 else "") \
+# FTTAG (default ft_) prefixes the fine-tuned model's outputs, e.g. FTTAG=ft2_ for fine-tune v2
+TAG = {"mace": "", "mace_ft": __import__("os").environ.get("FTTAG", "ft_")}.get(CALC, CALC + "_") + f"{case}_{'p' if sgn > 0 else 'm'}" + (f"_t{THETA:g}_f{PHI:g}" if THETA > 0 else "") \
     + (f"_T{TFS:g}" if TFS != 120.0 else "") + ("_q" if QUENCH else "") \
     + (f"_eT{float(__import__('os').environ.get('ETEMP', 500)):g}" if CALC.startswith("gfn") and float(__import__("os").environ.get("ETEMP", 500)) != 500 else "")
 Z0SI = None if si is None else np.sign(base.positions[si, 2] - np.median(base.positions[:, 2]))
+if si is not None and abs(base.positions[si, 2] - np.median(base.positions[:, 2])) < 0.3: Z0SI = None  # flat Si (si4_nb): no flip test
 SNAP = __import__("os").environ.get("SNAP", "")  # thermal-snapshot start: threshold spread from lattice configurations
 if SNAP:  # positions from a SNAPT (default 300 K) Langevin run with this model, own seed per snapshot; velocities stay
     import os  # zero (the kick is given to one atom), so the vibration velocity is not counted twice: MF averaging has it
@@ -58,7 +61,7 @@ if SNAP:  # positions from a SNAPT (default 300 K) Langevin run with this model,
     from ase.md.langevin import Langevin
     from ase.md.velocitydistribution import MaxwellBoltzmannDistribution
     Ts, isn = float(os.environ.get("SNAPT", 300)), int(SNAP)
-    fsn = f"models/snap_{CALC}_{case}_{Ts:g}K_{isn}.extxyz"
+    fsn = f"models/snap_{CALC}{('_' + os.environ.get('FTTAG', 'ft_').strip('_')) if CALC == 'mace_ft' else ''}_{case}_{Ts:g}K_{isn}.extxyz"
     if os.path.exists(fsn): sn = read(fsn)
     else:
         sn = base.copy(); sn.calc = calc; rng = np.random.default_rng(1000 + isn)
@@ -75,7 +78,7 @@ def classify(a, p0):
         ds = a.positions[si] - p0[si]; out["dxy_si"] = float(np.hypot(*ds[:2])); out["dz_si"] = float(a.positions[si, 2] - zc)
         nbs = a.get_distances(si, [i for i in range(len(a)) if i != si], mic=True); out["si_nbonds"] = int((nbs < 2.2).sum())
     sput = abs(out["dz_k"]) > 4.0 and out["k_nbonds"] == 0
-    moved = out["dxy_k"] > 0.8 or (si is not None and (out["dxy_si"] > 0.8 or np.sign(out["dz_si"]) != Z0SI))
+    moved = out["dxy_k"] > 0.8 or (si is not None and (out["dxy_si"] > 0.8 or (np.sign(out["dz_si"]) != Z0SI if Z0SI is not None else abs(out["dz_si"]) > 0.8)))
     out["event"] = "sputter" if sput else ("rearranged" if moved else "none")
     return out
 def run(E):

@@ -735,7 +735,21 @@ bonds and Si with 4 at 120 fs, but both relax back to the start basin):
 - DFT has no event up to 14.75 eV in both directions, where v1 predicts one: v1 is too soft exactly in the directions
   that carry the 100 kV rate (consistent with its 0.45 eV/Å force error on held-out +z kicks), so its raw rate
   prediction 0.226 is an overestimate. At θ = 30° a C at rest can receive at most 15.05 eV at 100 kV.
-- Bracketing runs at 15.5 / 16.5 (30°/90°) and 15.75 / 16.75 eV (10°/180°) submitted (27033725).
+- Bracketing runs (27033725), end states relaxed the same way:
+
+| direction | E (eV) | label at 120 fs | relaxed end state |
+|---|---|---|---|
+| θ 30°, φ 90° | 15.50 | none | start basin |
+| θ 30°, φ 90° | 16.50 | none | start basin |
+| θ 10°, φ 180° | 15.75 | rearranged (dxy 2.7 Å) | C moved 1.76 Å to a new site, 3 bonds again (event) |
+| θ 10°, φ 180° | 16.75 | rearranged | same new configuration (event) |
+
+- **DFT thresholds: θ 10°/φ 180° 14.75-15.75 eV (v1 13.88-14.30, MACE-MP-0 13.46-13.88); θ 30°/φ 90° > 16.5 eV
+  (v1 14.16-14.43, MACE-MP-0 11.21-11.48).** The sideways-tilted +z kick, MACE-MP-0's easiest channel (≈ 11.3 eV,
+  which dominates its 100 kV rate and all of its 60 kV rate), does not exist at this energy in DFT: there it needs more
+  than 16.5 eV, above the 15.05 eV a 100 kV electron can give a C at rest at 30°. So the agreement of the shifted
+  MACE-MP-0 map with the movie (0.165-0.209) rests partly on a wrong channel; the 60 kV and spread analyses built on the
+  MACE map inherit this. The v2 map (these directions held out of its training) is the test that decides.
 
 ## Threshold spread at the Si site from 300 K lattice snapshots (md_spread.py; Curta 27033112; 2026-12-16)
 MACE-MP-0, md_threshold.py SNAP=0..7 (positions from independent 800 fs Langevin runs at 300 K, velocities zero so the
@@ -767,3 +781,35 @@ MACE angle map + δ + ε, ε ~ N(0, 1.09 eV) (pooled Si-site spread above), T_ef
   channel is no longer needed to reconcile the two data sets, though a small one (≲ 0.8 eV, inside the static
   bound of dft_excite_scan.py) is not excluded. Caveats: spread from MACE-MP-0, 8 snapshots per direction, pooled
   over three directions and applied uniformly; Tripathi's 13.04 eV fit has no spread term either.
+
+## Probe-free 55 vs 60 kV test of the threshold spread (kv55_ratio.py; 2026-12-16)
+Tripathi et al. 2018: (8.9 ± 0.9) × 10^8 electrons per Si jump at 60 kV, (8.8 ± 1.0) × 10^9 at 55 kV (stationary probe),
+so σ(60)/σ(55) = 9.9 ± 1.5, independent of probe size and current. Model: MACE map + δ + ε, ε ~ N(0, s_E), 410 K:
+
+| s_E (eV) | δ = 1.0 | δ = 1.39 | δ = 2.0 |
+|---|---|---|---|
+| 0 | 45 | 99 | ∞ (55 kV σ = 0) |
+| 0.5 | 17 | 26 | 53 |
+| 1.09 | 4.9 | 5.6 | 7.1 |
+
+- Without a spread the rate falls 5-10× too steeply between 60 and 55 kV; the measured ratio sits between s_E 0.5 and
+  1.09 eV, i.e. it asks for ≈ 0.8-0.9 eV, consistent with the 1.09 ± ~0.27 eV measured from snapshots. An independent,
+  probe-free confirmation that a ≈ 1 eV threshold spread is needed (still on the MACE-MP-0 map; repeat with v2).
+
+## Fine-tune v2: active learning over all kick directions (Curta 27032369 SP, 27034711 collect, 27034712 train; 2026-12-16)
+736 frames from v1-model kick trajectories (every Si-site direction just below and above its v1 threshold, pristine at
+22.5/24.5 eV), recomputed with CP2K PBE (721 converged); training 802 + validation 89 frames (v1 set + v2 set). Held out:
+three whole +z directions (straight, 30°/90°, 10°/180°) plus the straight +z DFT-MD trajectories (203 frames).
+ft_v2_eval.py (energy rms along each trajectory relative to its first frame, eV / force RMSE on atoms with |F_DFT| > 1 eV/Å
+/ force RMSE all atoms, eV/Å):
+
+| held-out group | n | v1 | v2 |
+|---|---|---|---|
+| DFT-MD straight +z kicks | 111 | 0.45 / 0.45 / 0.14 | 0.39 / 0.18 / 0.07 |
+| v1-MD straight +z | 31 | 0.74 / 0.39 / 0.13 | 0.67 / 0.13 / 0.06 |
+| v1-MD tilt 10°, φ 180° | 30 | 0.62 / 0.37 / 0.12 | 0.34 / 0.12 / 0.05 |
+| v1-MD tilt 30°, φ 90° | 31 | 0.84 / 0.57 / 0.19 | 0.74 / 0.31 / 0.11 |
+
+- v2 cuts the force error on held-out directions 2-3×; energies along the kicks improve less (≈ 10-45 %). The sideways
+  30° direction stays the hardest (0.31 eV/Å, 0.74 eV), the one where DFT says v1 is ≈ 2 eV too soft.
+- v2 thresholds (27035517), its spread (27035718) and 4-fold map (27035717) are running; they decide the no-fit rate.

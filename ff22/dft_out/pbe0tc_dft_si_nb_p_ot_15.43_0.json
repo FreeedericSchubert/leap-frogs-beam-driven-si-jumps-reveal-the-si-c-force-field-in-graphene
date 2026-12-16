@@ -13,6 +13,16 @@
    "E_hse": -24726.8518467885,
    "conv_hse": true,
    "wall_hse_s": 1038
+  },
+  {
+   "frame": 29,
+   "t_fs": 29.0,
+   "E_pbe": -24734.339214554908,
+   "conv_pbe": true,
+   "wall_pbe_s": 97,
+   "E_hse": -24713.034793319446,
+   "conv_hse": false,
+   "wall_hse_s": 2904
   }
  ]
 }

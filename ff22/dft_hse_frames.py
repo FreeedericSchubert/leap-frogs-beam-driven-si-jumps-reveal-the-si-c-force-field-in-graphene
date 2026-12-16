@@ -49,7 +49,7 @@ SCF_OT = """    &SCF
 SCF_DIAG = """    &SCF
       SCF_GUESS {guess}
       EPS_SCF 1.0E-6
-      MAX_SCF 120
+      MAX_SCF {MAXSCF}
       ADDED_MOS 80
       &DIAGONALIZATION
         ALGORITHM STANDARD
@@ -60,8 +60,8 @@ SCF_DIAG = """    &SCF
       &END SMEAR
       &MIXING
         METHOD BROYDEN_MIXING
-        ALPHA 0.2
-        NBROYDEN 8
+        ALPHA {ALPHA}
+        NBROYDEN {NBROY}
       &END MIXING
       &PRINT
         &RESTART {restart}
@@ -156,7 +156,7 @@ def inp(a, hse):
     aux = "      BASIS_SET AUX_FIT cFIT3\n" if hse else ""
     kinds = "\n".join(f"    &KIND {e}\n      BASIS_SET DZVP-MOLOPT-SR-GTH\n{aux}      POTENTIAL GTH-PBE\n    &END KIND" for e in sorted(set(sym)))
     files = "    BASIS_SET_FILE_NAME BASIS_MOLOPT\n" + ("    BASIS_SET_FILE_NAME BASIS_ADMM\n    WFN_RESTART_FILE_NAME pbe-RESTART.wfn\n" if hse else "")
-    scf = (SCF_OT if SCFM == "ot" else SCF_DIAG).format(guess="RESTART" if hse else "ATOMIC", restart="OFF" if hse else "ON")
+    scf = (SCF_OT if SCFM == "ot" else SCF_DIAG).format(MAXSCF=os.environ.get("MAXSCF", 120), ALPHA=os.environ.get("ALPHA", 0.2), NBROY=os.environ.get("NBROY", 8), guess="RESTART" if hse else "ATOMIC", restart="OFF" if hse else "ON")
     return f"""&GLOBAL
   PROJECT {'hse' if hse else 'pbe'}
   RUN_TYPE ENERGY
