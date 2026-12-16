@@ -4,7 +4,8 @@ cases: pristine (any C), si_nb (C neighbour of 3-fold Si in Si_sub3; the Si bulg
 Angle-resolved kicks: THETA (deg, polar angle from the ±z axis) and PHI (deg, azimuth; 0 = in-plane direction from the
 kicked C to the Si for si_nb, to one C neighbour for pristine; 180 = away from it). For THETA > 0 the upper bracket Ehi
 is tested first: if nothing happens there the direction is inactive (choose Ehi = E_max cos^2(THETA) + thermal margin).
-QUENCH=1 minimises (FIRE) the structure after the MD and classifies the relaxed basin instead of the last MD frame
+SNAP=<i> starts from snapshot i of a SNAPT (300 K) Langevin run, positions only (threshold spread); RES = bisection
+resolution in eV (default 0.5). QUENCH=1 minimises (FIRE) the structure after the MD and classifies the relaxed basin instead of the last MD frame
 (a near-threshold run can be caught mid-motion at TFS). Output names get _q / _T<TFS> suffixes for non-default settings."""
 import sys, json, time, numpy as np
 from ase.io import read
@@ -50,6 +51,22 @@ TAG = {"mace": "", "mace_ft": "ft_"}.get(CALC, CALC + "_") + f"{case}_{'p' if sg
     + (f"_T{TFS:g}" if TFS != 120.0 else "") + ("_q" if QUENCH else "") \
     + (f"_eT{float(__import__('os').environ.get('ETEMP', 500)):g}" if CALC.startswith("gfn") and float(__import__("os").environ.get("ETEMP", 500)) != 500 else "")
 Z0SI = None if si is None else np.sign(base.positions[si, 2] - np.median(base.positions[:, 2]))
+SNAP = __import__("os").environ.get("SNAP", "")  # thermal-snapshot start: threshold spread from lattice configurations
+if SNAP:  # positions from a SNAPT (default 300 K) Langevin run with this model, own seed per snapshot; velocities stay
+    import os  # zero (the kick is given to one atom), so the vibration velocity is not counted twice: MF averaging has it
+    from ase.io import write
+    from ase.md.langevin import Langevin
+    from ase.md.velocitydistribution import MaxwellBoltzmannDistribution
+    Ts, isn = float(os.environ.get("SNAPT", 300)), int(SNAP)
+    fsn = f"models/snap_{CALC}_{case}_{Ts:g}K_{isn}.extxyz"
+    if os.path.exists(fsn): sn = read(fsn)
+    else:
+        sn = base.copy(); sn.calc = calc; rng = np.random.default_rng(1000 + isn)
+        MaxwellBoltzmannDistribution(sn, temperature_K=Ts, rng=rng)
+        Langevin(sn, 1.0 * units.fs, temperature_K=Ts, friction=0.02, rng=rng).run(800)
+        sn.calc = None; sn.set_velocities(np.zeros((len(sn), 3))); write(fsn + f".{os.getpid()}.tmp", sn, format="extxyz"); os.replace(fsn + f".{os.getpid()}.tmp", fsn)
+    base.positions = sn.positions.copy(); TAG += f"_s{isn}_T{Ts:g}K"
+RES = float(__import__("os").environ.get("RES", 0.5))  # bisection resolution (eV)
 def classify(a, p0):
     zc = np.median(a.positions[:, 2]); dk = a.positions[k] - p0[k]
     out = dict(dz_k=float(a.positions[k, 2] - zc), dxy_k=float(np.hypot(*dk[:2])))
@@ -87,7 +104,7 @@ if __name__ == "__main__":
     if THETA > 0:  # is the direction active at all below Ehi?
         r = run(hi); log.append(r); print(r, flush=True)
         if r["event"] == "none": lo, hi = hi, None
-    while hi is not None and hi - lo > 0.5:
+    while hi is not None and hi - lo > RES:
         mid = round((lo + hi) / 2, 2); r = run(mid); log.append(r); print(r, flush=True)
         if r["event"] == "none": lo = mid
         else: hi = mid

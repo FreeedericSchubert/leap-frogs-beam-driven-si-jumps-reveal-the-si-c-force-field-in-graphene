@@ -23,7 +23,9 @@ EXP = {0: (20.90, 21.01, 20.95, "Susi 2016 data, refitted"),
        1: (14.6 + 0.31, 14.6 + 3.29, 14.6 + 1.95, "this movie (MACE + δ_Si)"),
        2: (16.34 + 0.31, 16.34 + 3.29, 16.34 + 1.95, "this movie (MACE + δ_Si)")}
 
-fig, ax = plt.subplots(figsize=(7.2, 4.4))
+PAPER = __import__("os").environ.get("PAPER") == "1"  # PAPER=1: small version for the 2-page summary -> ladder_paper.pdf
+if PAPER: plt.rcParams.update({"font.size": 7.5})
+fig, ax = plt.subplots(figsize=(3.4, 2.6) if PAPER else (7.2, 4.4))
 ink, ink2, grid = "#1f1f1f", "#6b6b6b", "#e6e6e6"
 for c, (lo, hi, mid, lab) in EXP.items():
     ax.add_patch(plt.Rectangle((c - 0.42, lo), 0.84, hi - lo, color="#d9d9d9", lw=0, zorder=0))
@@ -38,19 +40,21 @@ for (name, col, mk, vals), dx in zip(METHODS, off):
             continue
         lo, hi = v; m = 0.5 * (lo + hi)
         ax.plot([c + dx, c + dx], [lo, hi], color=col, lw=2, solid_capstyle="round", zorder=2)
-        ax.plot(c + dx, m, mk, color=col, ms=8, mec="white", mew=1.5, zorder=3, label=name if c == 0 else None)
-ax.plot([], [], "D", color=METHODS[2][1], ms=8, mfc="white", mew=2, label="GFN2-xTB, no event yet (lower bound)")
-ax.add_patch(plt.Rectangle((0, 0), 0, 0, color="#d9d9d9", label="experiment (band = 95 %)"))
-ax.set_xticks(range(3)); ax.set_xticklabels(CASES, fontsize=9, color=ink)
+        ax.plot(c + dx, m, mk, color=col, ms=6 if PAPER else 8, mec="white", mew=1.0 if PAPER else 1.5, zorder=3, label=name if c == 0 else None)
+if XTB_LB: ax.plot([], [], "D", color=METHODS[2][1], ms=8, mfc="white", mew=2, label="GFN2-xTB, no event yet (lower bound)")
+ax.add_patch(plt.Rectangle((0, 0), 0, 0, color="#d9d9d9", label="experiment, 95 % (pristine: Susi 2016 refit;\nSi site: this movie via MACE + $\\delta_\\mathrm{Si}$)"))
+ax.set_xticks(range(3)); ax.set_xticklabels(CASES, fontsize=6.8 if PAPER else 9, color=ink)
 ax.set_xlim(-0.55, 2.7); ax.set_ylim(13.5, 25)
 ax.set_ylabel("displacement threshold (eV)", color=ink)
 ax.yaxis.grid(True, color=grid, lw=0.8); ax.set_axisbelow(True)
 for s in ("top", "right"): ax.spines[s].set_visible(False)
 for s in ("left", "bottom"): ax.spines[s].set_color("#bdbdbd")
 ax.tick_params(colors=ink2)
-ax.legend(fontsize=7.5, frameon=False, loc="upper right", ncol=1)
-ax.set_title("MACE-MP-0 is too soft; DFT overshoots pristine C; the movie sits in between", fontsize=9.5, color=ink, loc="left")
-fig.tight_layout(); fig.savefig("ladder.png", dpi=170)
+ax.legend(fontsize=5.6 if PAPER else 7.5, frameon=False, loc="upper right", ncol=1)
+ax.set_title("MACE-MP-0 too soft; DFT too stiff for pristine C" if PAPER else "MACE-MP-0 is too soft; DFT overshoots pristine C; the movie sits in between", fontsize=7.5 if PAPER else 9.5, color=ink, loc="left")
+fig.tight_layout()
+if PAPER: fig.savefig("ladder_paper.pdf"); print("ladder_paper.pdf"); raise SystemExit(0)
+fig.savefig("ladder.png", dpi=170); fig.savefig("ladder.pdf")
 print("ladder.png")
 
 # same numbers as JSON for the dashboard (dashboard_export.py reads ladder.json)

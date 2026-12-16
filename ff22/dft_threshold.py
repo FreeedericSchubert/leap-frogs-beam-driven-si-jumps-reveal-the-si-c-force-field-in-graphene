@@ -8,7 +8,7 @@ Env: NP (MPI ranks, default $SLURM_NTASKS), TFS (fs, default 120), DT (fs, 0.25)
      SPIN=1 (spin-unrestricted, UKS: a sputtered C atom is a triplet, broken bonds and the vacancy are magnetic).
      With SCF=diag the moment is free (smearing) and the kicked atom starts with a magnetization of 2 (its own kind
      Ck) so the solution can break spin symmetry; with SCF=ot the multiplicity is fixed to 3 (OT has no smearing).
-Straight kicks only (THETA = 0). The end state is classified from the last MD frame with md_threshold's rules, so
+Kick along +-z, or tilted by THETA/PHI (env, degrees; same convention as md_threshold.py). The end state is classified from the last MD frame with md_threshold's rules, so
 compare with the MACE 120 fs runs without QUENCH. PBE, spin-restricted, DZVP-MOLOPT-SR-GTH, 400 Ry, Gamma point,
 Fermi-Dirac smearing (graphene is a semimetal). Spin restriction raises the energy of a sputtered C atom: the
 absolute threshold is biased upward, the pristine/si_nb difference much less (same error in both)."""
@@ -31,7 +31,11 @@ else:
     si = int(np.where(sym == "Si")[0][0]); d = base.get_distances(si, range(len(base)), mic=True); d[si] = 9
     k = int(np.argmin(d))
 SPIN = os.environ.get("SPIN", "0") == "1"
-TAG = f"dft_{case}_{'p' if sgn > 0 else 'm'}" + ("_ot" if os.environ.get("SCF") == "ot" else "") + ("_uks" if SPIN else "")
+THETA, PHI = (float(os.environ.get(x, 0.0)) for x in ("THETA", "PHI"))  # tilted kick, same convention as md_threshold.py
+ref = base.get_distance(k, si if si is not None else int(np.argsort(base.get_distances(k, range(len(base)), mic=True))[1]), mic=True, vector=True)
+e1 = np.r_[ref[:2], 0] / np.hypot(*ref[:2]); e2 = np.cross([0, 0, 1], e1)
+NHAT = np.sin(np.radians(THETA)) * (np.cos(np.radians(PHI)) * e1 + np.sin(np.radians(PHI)) * e2) + np.r_[0, 0, sgn * np.cos(np.radians(THETA))]
+TAG = f"dft_{case}_{'p' if sgn > 0 else 'm'}" + (f"_t{THETA:g}_f{PHI:g}" if THETA > 0 else "") + ("_ot" if os.environ.get("SCF") == "ot" else "") + ("_uks" if SPIN else "")
 Z0SI = None if si is None else np.sign(base.positions[si, 2] - np.median(base.positions[:, 2]))
 
 
@@ -95,7 +99,7 @@ SCF = os.environ.get("SCF", "diag")  # diag: diagonalisation + Fermi-Dirac smear
 
 def cp2k_input(E):
     v = np.zeros((len(base), 3))  # kick: ASE velocity (A per ASE time unit) -> A/fs -> bohr per atomic time unit
-    v[k] = np.r_[0, 0, sgn] * np.sqrt(2 * E / base.get_masses()[k]) * units.fs / units.Bohr * 0.02418884326
+    v[k] = NHAT * np.sqrt(2 * E / base.get_masses()[k]) * units.fs / units.Bohr * 0.02418884326
     c = base.cell.diagonal()
     lab = [("Ck" if (SPIN and i == k) else s) for i, s in enumerate(sym)]
     coords = "\n".join(f"      {s} {x:.8f} {y:.8f} {z:.8f}" for s, (x, y, z) in zip(lab, base.positions))

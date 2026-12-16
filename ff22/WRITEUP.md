@@ -88,11 +88,13 @@ The strain beyond 3.5 Å from Si is not usable as a constraint: frames 0–39 gi
 
 - **Dose.** 4.2 × 10⁹ e per frame on 8.13 nm gives 6.3 × 10⁵ e/Å² per frame.
 - **Law.** Event rate = σ × dose, with σ from McKinley–Feshbach knock-on at 100 kV (300 K thermal velocities).
-  - The 3-fold Si jump cross-section is 26–34 b. We assume the knocked atom is one of its 3 C neighbours (the Susi 2014
+  - The 3-fold Si jump cross-section is 26–34 b per Si (≈ 9–11 b per neighbouring C). We assume the knocked atom is one of its 3 C neighbours (the Susi 2014
     mechanism).
   - This gives a displacement threshold **E_d(C next to Si) ≈ 16.4–17.1 eV**, or 13.6 eV if all moves > 0.5 Å are real.
-- **Consistency.** The most energy a 100 kV electron can transfer to C is 20.06 eV, below pristine E_d ≈ 21 eV. So the
-  pristine lattice should be stable and the Si sites active, which is what the video shows.
+- **Consistency.** The most energy a 100 kV electron can transfer to a C at rest is 20.06 eV, below pristine E_d ≈ 21 eV,
+  so only thermal motion lets the beam displace pristine C. Susi's 100 kV cross-section gives ≈ 0.3 b per pristine C,
+  about 30× less than the ≈ 10 b per C next to Si. Pristine knock-ons are rare but not absent (44 expected in our movie,
+  none seen, most likely refilled; §6), so the Si sites change far faster than the lattice.
 
 ![disp](si_disp.png)
 

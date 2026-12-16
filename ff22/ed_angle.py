@@ -5,11 +5,11 @@ upper bracket) enter with their lower bound, so a cross-section using them is an
 import glob, json, os, sys, numpy as np
 from mf import sigma_dir_thermal, sigma_thermal, emax
 kB = 8.617e-5; VRMS = np.sqrt(kB * 300 * 1.602e-19 / (12.011 * 1.6605e-27)); E0, Z, M = 1e5, 6, 12.011
-def load_tab(files, off=0.0):
-    """md_thr_*.json files -> {(sgn, theta, phi): (lo, hi or None)}, every threshold shifted by off (eV)."""
+def load_tab(files, off=0.0, scale=1.0):
+    """md_thr_*.json files -> {(sgn, theta, phi): (lo, hi or None)}, every threshold scaled by scale, then shifted by off (eV)."""
     tab = {}
     for f in files:
-        r = json.load(open(f)); tab[(r["dir"], r.get("theta", 0.0), r.get("phi", 0.0))] = tuple(None if v is None else v + off for v in r["threshold"])
+        r = json.load(open(f)); tab[(r["dir"], r.get("theta", 0.0), r.get("phi", 0.0))] = tuple(None if v is None else v * scale + off for v in r["threshold"])
     return tab
 def make_fn(tab, sgn, iso=False):
     pts = {(t, p): (lo if hi is None else 0.5 * (lo + hi)) for (s, t, p), (lo, hi) in tab.items() if s == sgn}
@@ -35,7 +35,8 @@ def make_fn(tab, sgn, iso=False):
 if __name__ == "__main__":
     case = sys.argv[1] if len(sys.argv) > 1 else "si_nb"
     OFF = float(os.environ.get("EOFFSET", 0))  # eV added to every MD threshold (e.g. measured minus MACE pristine E_d)
-    tab = load_tab(glob.glob(f"md_thr_{case}_[pm]*.json"), OFF)  # (sgn, theta, phi) -> (lo, hi or None)
+    SCALE = float(os.environ.get("ESCALE", 1))  # factor on every MD threshold (e.g. measured / model pristine E_d), applied before EOFFSET
+    tab = load_tab(glob.glob(f"md_thr_{case}_[pm]*.json"), OFF, SCALE)  # (sgn, theta, phi) -> (lo, hi or None)
     if not tab: sys.exit(f"no md_thr_{case}_*.json yet")
     print(f"{'dir':>4} {'theta':>6} {'phi':>5}  threshold (eV)   E_max cos^2(theta) at v=0")
     for (s, t, p), (lo, hi) in sorted(tab.items()):
@@ -59,5 +60,5 @@ if __name__ == "__main__":
               + ("" if iso or not fallback else f"  [no angle data for {', '.join('+z' if k > 0 else '-z' for k in fallback)}: isotropic there]"))
     for name, r in obs.items():
         print(f"  observed {name:32s} p = {r['p']:.3f} ({r['p68'][0]:.3f}-{r['p68'][1]:.3f}); sigma per C = {r['sigma_si_b'] / 3:.2f} b")
-    json.dump(dict(case=case, offset_eV=OFF, table={f"{s:+d}_t{t:g}_f{p:g}": v for (s, t, p), v in tab.items()}, prediction=out),
-              open(f"ed_angle_{case}" + (f"_off{OFF:g}" if OFF else "") + ".json", "w"), indent=1)
+    json.dump(dict(case=case, offset_eV=OFF, scale=SCALE, table={f"{s:+d}_t{t:g}_f{p:g}": v for (s, t, p), v in tab.items()}, prediction=out),
+              open(f"ed_angle_{case}" + (f"_off{OFF:g}" if OFF else "") + (f"_x{SCALE:g}" if SCALE != 1 else "") + ".json", "w"), indent=1)

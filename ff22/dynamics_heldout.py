@@ -32,6 +32,7 @@ for t in range(NT - 1):
         dd, j = tb.query(np.array([x, y]) + sh)
         o = "stay" if dd <= 1.1 else ("jump" if dd <= 2.9 else "lost")
         EV.append((t, c, o, SI[t + 1][j][2] if o != "lost" else None))
+json.dump(dict(events=EV, si=[[p[2] for p in pos] for pos in SI]), open("dynamics_events.json", "w"))  # for markov_forecast.py
 C = ["3f", "edge", "4f+"]; O = ["stay", "jump", "lost"]
 def rates(ev):
     out = {}

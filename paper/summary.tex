@@ -1,0 +1,182 @@
+% ML for Microscopy Hackathon 3, challenge 2.2 -- 2-page summary, FIRST DRAFT (16 Dec 2026).
+% Written with AI assistance (Claude) from the team repository (ff22/RESULTS.md, ff22/WRITEUP.md and the scripts named
+% there); every number traces to a file in ff22/. Red [TBD: ...] marks what is still running or missing.
+% Layout adapted from the SACred preprint draft. Compile: pdflatex twice (references are inline, no bibtex).
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.7cm,top=1.9cm,bottom=1.7cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\captionsetup{font=footnotesize,labelfont=bf,justification=raggedright,singlelinecheck=false,skip=3pt}
+\usepackage[version=4]{mhchem}
+\usepackage{siunitx}
+\usepackage{multicol}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{draftwatermark}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\SetWatermarkText{DRAFT}
+\SetWatermarkScale{1.1}
+\SetWatermarkColor[gray]{0.94}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize ML for Microscopy Hackathon 3 -- Challenge 2.2, Graphene force-field discovery}
+\fancyhead[R]{\footnotesize\textcolor{red}{DRAFT (AI-assisted), \today}}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{12pt}
+
+\sisetup{range-phrase={--}, range-units=single, retain-explicit-plus, separate-uncertainty=true}
+\graphicspath{{../ff22/}}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{0pt}
+\setlist{nosep,leftmargin=1.2em}
+
+\newcommand{\tbd}[1]{\textcolor{red}{[TBD: #1]}}
+\newcommand{\Ed}{\ensuremath{E_\mathrm{d}}}
+\newcommand{\dSi}{\ensuremath{\delta_\mathrm{Si}}}
+\newcommand{\dC}{\ensuremath{\delta_\mathrm{C}}}
+\newcommand{\eV}[1]{\qty{#1}{\electronvolt}}
+\newcommand{\A}[1]{\qty{#1}{\angstrom}}
+
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-1.1ex plus -.3ex}{0.5ex}{\normalfont\normalsize\bfseries}}
+\makeatother
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries From a STEM movie to a Si--C force field: image-space fitting, beam-driven dynamics,\\
+and displacement thresholds from MACE, xTB and DFT}\\[3pt]
+{\small \tbd{team name and members} \quad Code and data: \tbd{public GitHub URL}}
+\end{center}
+\vspace{-4pt}
+
+\noindent\textbf{Summary.} From the 50-frame HAADF-STEM movie of Si-doped graphene (100\,kV, \qty{33.5}{\second}
+per frame)~\ref{r:valleti} we derive (i)~an interpretable Si--C/C--C force field whose Si--C length is fitted to
+the images, not to atom positions, and (ii)~the Si--C bond-breaking energy, the displacement threshold \Ed\ of the C
+next to a Si, from the beam-driven Si jumps. We then ask which atomistic model reproduces both the movie and an
+independent pristine-graphene data set, and test the predictions on data the fits never saw: the second half of the
+movie, held-out kick directions, and published Si dynamics at 60\,kV.
+
+\section{Two traps in the data, and how we avoid them}
+\begin{itemize}
+\item \textbf{Positions carry no thermal information.} A frame lasts \qty{33.5}{\second}, so atom positions are time
+  averages; the bond-length spread is localisation noise (\A{0.082} per coordinate; C--C sd \A{0.125} vs \A{0.117} from
+  noise alone). Boltzmann inversion of bond-length histograms is therefore invalid, and the beam keeps the system
+  out of equilibrium. We fit equilibrium geometry with a forward model instead.
+\item \textbf{The atom finder is biased next to Si.} The bright Si pulls its C neighbours' centroids inwards. On an
+  abTEM~\ref{r:abtem} simulation of a known structure the Si--C/C--C ratio drops from 1.110 (truth) to 1.02--1.06
+  (centroids). We therefore fit Si geometry directly in image space.
+\end{itemize}
+
+\section{The interaction law}
+A Keating-type valence force field: Morse bond stretch, angle bend and an out-of-plane term. C--C terms are
+force-matched to MACE-MP-0~\ref{r:mace} (force RMSE \qty{0.31}{\electronvolt\per\angstrom}; $r_0=\A{1.423}$,
+$D=\eV{2.31}$); Si--C stiffness and angles also come from MACE ($D=\eV{4.06}$, $\theta_0=\ang{115}$). The Si--C length is
+fitted to 38 averaged, Si-centred image patches of 3-fold Si with an incoherent HAADF model of relaxed structures
+(Fig.~\ref{fig:law}c). Projected Si--C $=\A{1.62 \pm 0.05}$ (bootstrap), giving $r_0(\text{Si--C})=\A{1.91}$
+(1.77--2.09); on simulated images with known truth the method returns \A{1.578} for \A{1.582}. One projection cannot
+measure the Si height, so the buckling ($\approx\A{0.9}$) comes from the angle terms, not from the data. Bond lengths
+transfer to 4-fold and edge Si within \qty{2}{\percent}; the out-of-plane behaviour does not. A smooth,
+coordination-dependent Si term $\tfrac12 k(N)\,h^2/(1+h^2/w(N)^2)$ ($N$ a smooth coordination number, $h$ the
+height above the local sheet) fixes the 3-fold buckling energy (\eV{-0.99} vs MACE \eV{-0.94}; one Si angle term:
+\eV{-1.55}), keeps 4-fold and edge Si flat and relaxes 3-fold Si to a projected \A{1.62}. Limit: a flat 3-fold Si is
+metastable in it (in MACE it is not).
+
+\begin{figure}[!b]
+\centering
+\includegraphics[width=\linewidth]{final_laws.png}
+\caption{\textbf{The fitted law} (panels a--c from left to right). (a,b) Bond-stretch energy and force of C--C (MACE force-matched) and Si--C
+($r_0$ from the image fit; dotted: 68\,\% band). (c) Image-space fit of 38 averaged 3-fold Si sites: $\chi^2$
+against the projected Si--C length for buckled and flat model families; shaded: bootstrap 68\,\%; dashed: MACE.}
+\label{fig:law}
+\end{figure}
+
+\section{Beam-driven dynamics and the Si--C breaking energy}
+We register the frames, track every Si (Gaussian refinement on the raw image) and count jumps. A 3-fold Si jumps or is
+lost with probability 0.192 per frame (68\,\%: 0.162--0.223; 239 Si-frames; clear 1.1--2.9\,\AA\ jumps alone 0.151);
+noise alone moves only \qty{0.3}{\percent} of distant C atoms beyond \A{1.1}. With the dose of
+$\qty{6.3e5}{e\per\angstrom\squared}$ per frame, McKinley--Feshbach knock-on cross-sections~\ref{r:mf} with thermal vibration (MACE phonons:
+effective out-of-plane temperature \qty{410}{\kelvin}), this gives
+$\Ed(\text{C next to Si})\approx\eV{16.4}$--\eV{17.1}. Pristine C needs $\approx\eV{21}$, above the \eV{20.1} a 100\,kV
+electron can give a C at rest, so pristine C is displaced about $30\times$ more slowly per atom; the 44 pristine
+vacancies this predicts for our movie are not seen, most likely because they refill within a frame.
+\textbf{Held-out test:} class rates from frames 0--24 predict 10 of 12 event counts in frames 24--49 inside the 90\,\%
+band; both misses are edge Si, whose share grows from 41 to \qty{56}{\percent} as holes open.
+
+\section{Which atomistic model is right? A threshold ladder}
+We bisected 0\,K kick thresholds of the C next to Si (and of a pristine C) with MACE-MP-0,
+MACE fine-tuned on \textasciitilde370 DFT frames, GFN2-xTB~\ref{r:gfn2} and DFT (CP2K~\ref{r:cp2k}, PBE, 160 atoms;
+Fig.~\ref{fig:ladder}a). Pristine experiment: Susi et al.'s 344 knock-on events~\ref{r:susi16}, refitted with our
+code (\eV{20.95}; their own model reproduced to \eV{21.16} vs \eV{21.14}). A joint Bayesian fit of both data sets
+gives the MACE error at each site: $\dC=\eV{+2.45}$ (2.05--2.86), $\dSi=\eV{+1.95}$ (0.31--3.29).
+\begin{itemize}
+\item \textbf{MACE-MP-0 is too soft} at both sites; \textbf{DFT and the fine-tune are too stiff for pristine C}
+  (+2.3--\eV{2.8}; spin polarisation explains about \eV{1.2} of it), yet sit \textbf{inside the movie's band at the Si
+  site}. GFN2-xTB is closest overall.
+\item \textbf{Rate prediction without fitting to the movie} (20 kick directions, $\theta\le\ang{30}$, both beam sides):
+  MACE-MP-0 raw 0.337 per frame; shifted by its pristine error 0.165--0.209; the fine-tuned model with no correction
+  0.226; observed 0.192 (0.162--0.223). Shifting the fine-tune by its pristine error gives 0.37--0.44, so a uniform
+  offset is MACE-specific, not a general calibration. \tbd{fine-tune v2 (active learning over all kick directions,
+  held-out DFT-MD kicks at the dominant tilted direction): rate and held-out error}.
+\item \tbd{HSE06 vs PBE along the below-threshold DFT kicks: first-order threshold shift, pristine and Si site}.
+\end{itemize}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[height=5.4cm]{ladder_paper.pdf}\hfill
+\includegraphics[height=5.4cm]{excite_scan_paper.pdf}
+\caption{\textbf{(a) Threshold ladder.} 0\,K kick thresholds (bisection brackets) from four methods against
+experiment (grey, 95\,\%). \textbf{(b) Excitation, static bound.} CP2K energy to pull the kicked C out of the frozen
+sheet in the ground state, with two electrons removed (holes spread over the cell) and with hot electrons.}
+\label{fig:ladder}
+\end{figure}
+
+\section{Where ground-state models stop: Si jumps at 60\,kV}
+At 60\,kV a C can receive at most \eV{11.6}, so Si jumps live entirely in the vibrational tail. With our phonon
+velocities the published 60\,kV cross-section~\ref{r:susi14} needs an isotropic threshold of $\approx\eV{13.0}$,
+matching the \eV{13.04} that Tripathi et al.\ fitted to their 55/60\,kV data~\ref{r:trip}, while our 100\,kV
+movie and DFT give 15.4--\eV{17}. Even an upper-bound velocity spread (all directions at the in-plane \qty{675}{\kelvin})
+leaves 60\,kV $18\times$ short, and a full 3D vibration model fails at dopant sites too~\ref{r:chirita}. We read
+this as an inelastic channel that matters only where the elastic route is tail-limited. Static DFT bounds its size
+(Fig.~\ref{fig:ladder}b): holes spread over the cell lower the escape energy at the Si site by only \eV{0.4}, a hot
+electron gas (5000--\qty{10000}{\kelvin}) by 1.8--\eV{4.1}; the 60\,kV excess (1.5--\eV{1.8}) lies in between.
+Quantifying it needs time-dependent DFT, which we leave open.
+
+\section{What we claim, and what we do not}
+\textbf{Claims:} a Si--C law with an image-fitted length and quantified error; a Si--C breaking energy from the movie
+that DFT, xTB and a DFT-trained model reproduce without fitting; a rate prediction validated on held-out data.
+\textbf{Not claimed:} the Si height (one projection cannot see it); an absolute dose (the beam current is nominal,
+$\pm\qty{30}{\percent}$ moves \Ed\ by $-0.9/{+0.6}$\,eV); thermal or excited-state thresholds; dynamics of edge and
+4-fold Si. A Markov model of the Si class mix failed (the mix drifts with hole growth, which it does not contain).
+
+\textbf{AI use.} Code, analyses and this draft were produced with AI assistance (Claude, Anthropic) under the team's
+direction; the team checked every number against the repository. \tbd{final check by the team before submission}.
+
+\vspace{-2pt}
+{\scriptsize\textbf{References.}\par\vspace{-4pt}
+\begin{multicols}{2}\raggedright
+\begin{enumerate}[label={[\arabic*]},leftmargin=1.6em,itemsep=0pt]
+\item\label{r:valleti} M.~Valleti, M.~Ziatdinov, S.\,V.~Kalinin, Sci.\ Adv.\ \textbf{7}, eabd5084 (2021).
+\item\label{r:abtem} J.~Madsen, T.~Susi, Open Res.\ Eur.\ \textbf{1}, 24 (2021) (abTEM).
+\item\label{r:mace} I.~Batatia et al., arXiv:2401.00096 (2023) (MACE-MP-0).
+\item\label{r:mf} W.\,A.~McKinley, H.~Feshbach, Phys.\ Rev.\ \textbf{74}, 1759 (1948).
+\item\label{r:gfn2} C.~Bannwarth, S.~Ehlert, S.~Grimme, J.\ Chem.\ Theory Comput.\ \textbf{15}, 1652 (2019).
+\item\label{r:cp2k} T.\,D.~K\"uhne et al., J.\ Chem.\ Phys.\ \textbf{152}, 194103 (2020).
+\item\label{r:susi16} T.~Susi et al., Nat.\ Commun.\ \textbf{7}, 13040 (2016).
+\item\label{r:susi14} T.~Susi et al., Phys.\ Rev.\ Lett.\ \textbf{113}, 115501 (2014).
+\item\label{r:trip} M.~Tripathi et al., Nano Lett.\ \textbf{18}, 5319 (2018).
+\item\label{r:chirita} A.~Chirita et al., Phys.\ Rev.\ B \textbf{105}, 235419 (2022).
+\end{enumerate}
+\end{multicols}}
+\end{document}

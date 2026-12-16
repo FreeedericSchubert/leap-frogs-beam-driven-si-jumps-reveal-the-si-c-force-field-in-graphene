@@ -628,3 +628,94 @@ predicted for frame pairs 24-48 (block bootstrap of the training half + binomial
 - **The structure is not stationary**: the edge fraction of Si rises from 0.41 (frames 0-9) to 0.56 (frames 40-49),
   3-fold falls from 0.40 to 0.28 (the beam opens holes, and Si ends up at their edges). Rates per class are stable;
   populations are not, so a prediction of the late movie needs the class transitions, not one mean rate.
+
+## Markov forecast of the Si class mix (markov_forecast.py; 2026-12-16) — null result
+Per-frame transition matrix between Si classes (3f, 3f next to an open site, edge, 4f+), fitted on frame pairs 0-23
+(Si that stay or jump; dynamics_events.json from dynamics_heldout.py), applied from the mix of frames 20-24 to forecast
+frames 25-49. Weighted RMSE of the class fractions: Markov 0.19, persistence (mix of frame 24 kept) 0.14, training mean
+0.13. The chain mixes within ~1 frame (about 40 % of Si change class between frames, mostly labelling noise at the
+2.0 Å neighbour cut) and relaxes to 3f 0.43 / edge 0.33, while the movie drifts slowly to 3f 0.28 / edge 0.56.
+So the class drift is not a first-order Markov process of the Si labels; it follows the slow growth of holes, which this
+model does not contain. Not used further; the held-out rate test (per class) stands.
+
+## Model dependence of the rate prediction (Curta 27031931, fine-tuned MACE angle map; 2026-12-16)
+Same 20-direction kick map (θ = 0, 10, 20, 30°; φ = 0, 90, 180°; both beam sides; 120 fs) with the MACE model
+fine-tuned on DFT (curta_out/md_thr_ft_si_nb_*.json), pushed through ed_angle.py like the MACE map. Predicted
+p(jump or loss) per frame per 3-fold Si; observed 0.192 (68 %: 0.162-0.223).
+
+| thresholds | calibration | predicted p |
+|---|---|---|
+| MACE-MP-0 | none | 0.337 |
+| MACE-MP-0 | + 2.57 eV (pristine 21.1) | 0.165 |
+| MACE-MP-0 | + 2.42 eV (pristine 20.95, Susi refit) | 0.174 |
+| MACE-MP-0 | × 1.131 (20.95 / 18.53) | 0.209 |
+| **MACE fine-tuned on DFT** | **none** | **0.226** |
+| MACE fine-tuned on DFT | − 2.8 eV (pristine 20.95) | 0.438 |
+| MACE fine-tuned on DFT | × 0.882 (20.95 / 23.75) | 0.367 |
+
+- The uniform pristine calibration works for MACE-MP-0 only. Applied to the fine-tuned (DFT-quality) model it
+  overpredicts the rate 2×, because that model's pristine error (+2.8 eV) does not carry over to the Si site.
+- The fine-tuned model **without any calibration** predicts 0.226, at the upper edge of the observed range: a
+  DFT-quality potential gets the Si jump rate within ~20 % with no parameter fitted to the movie.
+- So the claim "pristine-calibrated MACE predicts the rate, an independent check" is weakened to "MACE-consistent".
+  The model-robust statement is: MACE (calibrated) and the fine-tuned model (raw) give 0.165-0.226 vs 0.192 observed.
+  The pristine thresholds of DFT and the fine-tune (2.3-2.8 eV too high) are a pristine-specific error.
+
+## 60 kV: can a wider velocity spread remove the tension? (2026-12-16) — no
+The energy transfer depends on the atom's velocity along the recoil direction, and in-plane vibrations are hotter
+(675 K) than out-of-plane (410 K). Upper bound: the whole velocity model at 675 K. With the movie's δ_Si = 2.04 eV the
+60 kV σ rises from 0.0018 to 0.021 b per Si, still 18× below the measured 0.39 b; 476 K (30° tilt mix) gives 0.004 b.
+The 60 kV value is met at δ ≈ +0.5 eV (0.29-0.38 b), which needs 18.9 b per C at 100 kV, i.e. the movie's dose would
+be ≈ 0.6× nominal (≈ 12 pA instead of 20 pA). Remaining explanations: a lower true dose, or electronic excitation.
+
+## Literature cross-checks for the 60 kV tension (2026-12-16; deep-research report, key numbers checked in the source)
+- **Tripathi et al., Nano Lett. 18, 5319 (2018), doi:10.1021/acs.nanolett.8b02406 (arXiv:1712.08755), checked:** fitting
+  their 55/60 kV Si dose-per-event data with DFPT phonons (Bose-Einstein, 300 K; pristine C <v_z^2> ≈ 3.2e5 m^2/s^2)
+  gives **13.04 eV for the Si-C exchange** (DFT 14.8 eV) and 14.44 eV for knock-on (DFT 16.9 eV). Our independent
+  reanalysis of the Susi 2014 60 kV cross-section with MACE phonons needs an isotropic threshold ≈ 13.0 eV (section
+  "External check at 60 kV"). So low-voltage data sit ~1.8 eV below DFT in both analyses, while our 100 kV movie
+  (16.4-17.1 eV; raw DFT and fine-tuned MACE thresholds inside the movie band) does not.
+- **Chirita et al., PRB 105, 235419 (2022), doi:10.1103/PhysRevB.105.235419 (arXiv:2111.14498), abstract checked:**
+  a full 3D vibration model reproduces pristine graphene with the out-of-plane approximation, but cannot explain the
+  measured rates at impurity sites; the authors point to stronger inelastic effects at defects than in pristine graphene.
+- Wider velocity spread does not close the gap (section above: 675 K upper bound still 18× short).
+- Reading: the 60 kV / 100 kV difference is the known low-voltage excess at dopant sites, most likely an inelastic
+  (electronic-excitation) channel that matters where the elastic route is tail-limited (60 kV) and is negligible
+  where it is not (100 kV). Not modelled here; dft_excite_scan.py gives a static bound (Curta 27032017).
+
+## Electronic excitation, static bound (dft_excite_scan.py, excite_plot.py; Curta 27032017; 2026-12-16)
+CP2K PBE (same settings as the DFT kicks, spin-restricted, Fermi-Dirac smearing), kicked C pulled out rigidly along +z
+(rest frozen); energy at d = 6 Å above the start, i.e. a static escape energy (not a kick threshold):
+
+| electronic state | pristine C (eV) | C next to 3-fold Si (eV) |
+|---|---|---|
+| ground state, T_el 500 K | 18.47 | 14.29 |
+| 2 electrons removed (holes spread over the 160-atom cell) | 17.85 (−0.63) | 13.91 (−0.38) |
+| hot electrons, T_el 5000 K | 15.92 (−2.56) | 12.45 (−1.84) |
+| hot electrons, T_el 10 000 K | 13.08 (−5.40) | 10.24 (−4.05) |
+
+- Delocalised holes change little (≈ −0.2 to −0.3 eV per hole): in a metal a single hole spreads out and does not weaken
+  one bond. A hot electron gas lowers the escape energy by 2-5 eV (free energy at fixed T_el; partly electronic entropy
+  of the dangling-bond states). Both excited states are held for the whole path, whereas in graphene they relax within
+  femtoseconds, so these are bounds on the size of the effect, not a predicted lowering.
+- The 60 kV excess (≈ 1.5-1.8 eV at the Si site, previous section) lies between the two limits: a transient, partly
+  localised excitation at the Si site of this size is plausible, a delocalised hole is not enough. Quantifying it needs
+  constrained or time-dependent DFT (Ehrenfest), out of scope here. Figure: excite_scan.png.
+
+## 60 kV vs a spread of the threshold (kv60_spread.py; 2026-12-16)
+Every threshold of the MACE angle map shifted by δ + ε, ε ~ N(0, s_E) (Gauss-Hermite, 5 nodes), T_eff,z 410 K.
+(A first run was discarded: kv60_check.py also read the fine-tuned md_thr_ft_* files once they were in curta_out; its
+file filter is now MACE-MP-0 only. Earlier 60 kV results predate those files and are unaffected.)
+
+| s_E (eV) | δ (eV) | 60 kV σ per Si (b; measured 0.39, 0.24-0.63) | 100 kV σ per C (b; movie ≈ 11.3) |
+|---|---|---|---|
+| 0 | 0.5 / 1.0 / 2.04 | 0.29 / 0.073 / 0.0018 | 18.8 / 16.3 / 11.6 |
+| 0.5 | 1.0 / 2.04 | 0.16 / 0.0086 | 16.4 / 11.7 |
+| 1.0 | 1.0 / 2.04 | 0.60 / 0.084 | 16.7 / 12.0 |
+
+- A threshold spread raises the tail-limited 60 kV rate strongly and leaves 100 kV almost unchanged. With s_E = 1.0 eV
+  (upper end of the 0.5-1.0 eV reported for pristine graphene from finite-temperature lattice configurations) the
+  60 kV gap at the movie's δ_Si shrinks from ≈ 220× to ≈ 5× (≈ 0.3-0.5 eV left for an inelastic channel); with 0.5 eV
+  it stays ≈ 45×. So the size of the spread at the Si site decides how much of the 60 kV tension is elastic.
+- Not yet measured for the Si site: thresholds from 300 K lattice snapshots (positions only, zero velocities, so the
+  vibration velocity is not counted twice) would give s_E directly.

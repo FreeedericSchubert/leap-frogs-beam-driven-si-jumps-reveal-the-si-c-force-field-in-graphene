@@ -1,4 +1,5 @@
-"""DFT energies and forces (CP2K, PBE) for the fine-tuning frames in ft/frames.extxyz (ft_data.py select).
+"""DFT energies and forces (CP2K, PBE) for the fine-tuning frames in ft/frames.extxyz (ft_data.py select; env FRAMES picks
+another file in ft/, e.g. frames_v2.extxyz from ft_data.py select_v2).
 Usage: dft_singlepoint.py <task> <ntasks>    frames fid % ntasks == task, one CP2K ENERGY_FORCE run each (resumable)
        dft_singlepoint.py <task> <ntasks> 1  only the first frame of this task (timing and parser test)
 Same level of theory as dft_threshold.py with SCF=ot (PBE, DZVP-MOLOPT-SR-GTH, 400 Ry, Gamma point, spin-restricted,
@@ -126,7 +127,7 @@ def run(a):
 if __name__ == "__main__":
     task, ntasks = int(sys.argv[1]), int(sys.argv[2]); one = len(sys.argv) > 3
     os.makedirs(SP, exist_ok=True)
-    frames = [a for a in read(os.path.join(HERE, "ft", "frames.extxyz"), ":") if a.info["fid"] % ntasks == task]
+    frames = [a for a in read(os.path.join(HERE, "ft", os.environ.get("FRAMES", "frames.extxyz")), ":") if a.info["fid"] % ntasks == task]
     todo = [a for a in frames if not done(a)]  # missing or not converged
     print(f"task {task}/{ntasks}: {len(frames)} frames, {len(todo)} to do", flush=True)
     for a in todo[:1] if one else todo:

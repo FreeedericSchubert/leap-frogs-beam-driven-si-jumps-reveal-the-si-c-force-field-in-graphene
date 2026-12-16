@@ -2,7 +2,11 @@
 E = sum_bonds U_t(r) + sum_angles 1/2 k_th,c (cos th - cos th0,c)^2 + sum_C(CN3) 1/2 k_oop h^2
 U_t(r) = D_t (1 - exp(-a_t (r - r0_t)))^2  (Morse; near r0 harmonic with k = 2 D a^2)
 h = signed distance of a 3-coordinated C from the plane of its 3 neighbours (pi-bond flatness).
-Topology (bonds) is fixed from the starting structure."""
+Topology (bonds) is fixed from the starting structure.
+Optional smooth Si term (params ksm_2..4, wsm_2..4; si_smooth fit in coord_study.py):
+E_Si = 1/2 k(N) h^2 / (1 + h^2 / w(N)^2), N = sum_j fc(r_ij; 2.1, 2.4 Å) smooth coordination, h = distance of the Si
+from the local sheet plane (weighted centroid + smallest-variance axis of the atoms within fc(r; 3.3, 3.7 Å)),
+k(N), w(N) = Gaussian-weighted blend of the values at N = 2, 3, 4 (width 0.25). Rotation-invariant; replaces koop_Si4/2."""
 import numpy as np, torch
 from ase.neighborlist import neighbor_list
 from scipy.optimize import minimize
@@ -48,6 +52,8 @@ class Topology:
         self.acls = torch.tensor(cls); self.atrans = torch.tensor(np.array(trans) & (cls == 2))  # trans pairs of 4-fold Si
         self.oc = torch.tensor(O[:, 0]); self.on = torch.tensor(O[:, 1:4]); self.oS = torch.tensor(O[:, 4:].reshape(-1, 3, 3), dtype=torch.float64)
         self.otype = torch.tensor(self.isSi[O[:, 0]].astype(int))
+        i2, j2, S2 = neighbor_list("ijS", atoms, 3.8)  # candidates for the smooth Si term (coordination + local sheet)
+        self.sm = [(int(c), torch.tensor(j2[i2 == c]), torch.tensor(S2[i2 == c], dtype=torch.float64)) for c in np.where(self.isSi)[0]]
 
 
 def energy(x, T, p):
@@ -62,6 +68,8 @@ def energy(x, T, p):
         kt = torch.stack([g("kth_C"), g("kth_Si"), g("kth_Si4"), g("kth_Si2")])[T.acls]
         c0 = torch.stack([g("cos0_C"), g("cos0_Si"), g("cos0_Si4"), g("cos0_Si2")])[T.acls]
         E = E + (0.5 * kt * (cos - c0) ** 2 * (~T.atrans)).sum()
+        if "ksm_3" in p:
+            E = E + si_smooth(x, T, p)
         for c, k, ref in T.so:  # Si planarity, only when koop_Si4 / koop_Si2 are given
             kk = p.get(f"koop_Si{k}", 0.0)
             if (torch.is_tensor(kk) and kk.requires_grad) or kk: E = E + 0.5 * g(f"koop_Si{k}") * (x[c, 2] - x[ref, 2].mean()) ** 2
@@ -72,6 +80,29 @@ def energy(x, T, p):
         n = torch.cross(v[:, 1] - v[:, 0], v[:, 2] - v[:, 0], dim=1); h = (v[:, 0] * n).sum(1) / n.norm(dim=1)
         E = E + (0.5 * st("koop_C", "koop_Si")[T.otype] * h ** 2).sum()
     return E
+
+
+def fc(r, r1, r2):
+    """Smooth cutoff: 1 below r1, 0 above r2, cosine in between."""
+    t = ((r - r1) / (r2 - r1)).clamp(0, 1); return 0.5 * (1 + torch.cos(np.pi * t))
+
+
+def si_smooth(x, T, p, parts=False):
+    """Smooth, rotation-invariant Si out-of-plane term (see module docstring). parts=True returns [(N, h, E)] per Si."""
+    g = lambda k: torch.as_tensor(p[k]) if not torch.is_tensor(p[k]) else p[k]
+    kk = torch.stack([g("ksm_2"), g("ksm_3"), g("ksm_4")]); ww = torch.stack([g("wsm_2"), g("wsm_3"), g("wsm_4")])
+    E = torch.zeros(()); out = []
+    for c, j, S in T.sm:
+        v = x[j] + S @ T.cell - x[c]; r = v.norm(dim=1)
+        N = fc(r, 2.1, 2.4).sum(); ws = fc(r, 3.3, 3.7)
+        cen = (ws[:, None] * v).sum(0) / ws.sum(); d = v - cen
+        C = (ws[:, None, None] * d[:, :, None] * d[:, None, :]).sum(0) / ws.sum()
+        n = torch.linalg.eigh(C)[1][:, 0]  # smallest-variance axis = local sheet normal
+        h = -(cen * n).sum()  # Si position (origin) relative to the local centroid, along the normal
+        b = torch.exp(-0.5 * ((N - torch.tensor([2.0, 3.0, 4.0])) / 0.25) ** 2); b = b / b.sum()
+        k, w = (b * kk).sum(), (b * ww).sum()
+        e = 0.5 * k * h ** 2 / (1 + h ** 2 / w ** 2); E = E + e; out.append((float(N), float(h), float(e)))
+    return out if parts else E
 
 
 def forces(atoms, T, p):

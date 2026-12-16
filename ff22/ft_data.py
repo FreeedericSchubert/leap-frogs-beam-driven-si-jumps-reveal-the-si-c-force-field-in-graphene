@@ -1,6 +1,8 @@
 """Training data for fine-tuning MACE-MP-0 medium on DFT (PBE, CP2K): the regime of the kick tests, where MACE is soft.
   ft_data.py select [--dft-out dft_out] [--hold-out dft_si_nb_p_]  -> ft/frames.extxyz (structures to recompute)
   ft_data.py collect                                                -> ft/train.extxyz, ft/test.extxyz, ft/e0s.txt
+  ft_data.py select_v2                                              -> ft/frames_v2.extxyz (v1-model kick trajectories)
+  FRAMES=frames.extxyz,frames_v2.extxyz SUF=_v2 ft_data.py collect  -> ft/train_v2.extxyz, ft/test_v2.extxyz, ft/e0s_v2.txt
 select: frames from the DFT-MD kick trajectories (CP2K, SCF=ot, 1 frame per fs): every 2 fs in the first 30 fs (the
 collision, bonds stretched and broken) and every 8 fs after that, plus thermal frames from MACE Langevin MD at 300 K and
 1200 K (normal graphene, so the model does not forget it). Trajectories whose name starts with the hold-out prefix
@@ -68,9 +70,35 @@ def select(args):
     print(f"ft/frames.extxyz: {len(out)} frames ({n_kick} kick, {len(out) - n_kick} thermal)")
 
 
+V2_HOLD = ("traj_ft_si_nb_p_", "traj_ft_si_nb_p_t30_f90_", "traj_ft_si_nb_p_t10_f180_")  # whole directions kept for testing
+
+
+def select_v2(args):
+    """Active-learning frames for fine-tune v2: kick trajectories of the v1 model (md_threshold.py TRAJ=1, CALC=mace_ft;
+    curta/tasks_v2traj.txt: every Si-site direction just below and just above its v1 threshold, pristine at 22.5 / 24.5 eV).
+    Frames every 3 fs up to 30 fs (bonds stretch and break) and every 15 fs after. Directions in V2_HOLD (straight +z,
+    and the two tilted +z directions of the DFT-MD validation kicks) go to the test set only. -> ft/frames_v2.extxyz"""
+    out = []
+    for f in sorted(glob.glob(os.path.join(HERE, "traj_ft_*.traj"))):
+        name = os.path.basename(f)[:-len(".traj")]
+        held = any(name.startswith(h) and (h != "traj_ft_si_nb_p_" or name[len(h):][0].isdigit()) for h in V2_HOLD)
+        case = "pristine" if "_pristine_" in name else "si_nb"
+        base = read(os.path.join(HERE, BASES[case])); fr = read(f, ":")
+        keep = [i for i in range(len(fr)) if (0 < i <= 30 and i % 3 == 0) or (i > 30 and i % 15 == 0)]
+        for i in keep:
+            a = fr[i].copy(); a.calc = None; a.cell = base.cell; a.pbc = True
+            a.info = dict(src=name, t_fs=float(i), kind="holdout" if held else "kick")
+            out.append(a)
+        print(f"{name}: {len(keep)} frames" + (" (hold-out)" if held else ""))
+    for i, a in enumerate(out): a.info["fid"] = i
+    write(os.path.join(FT, "frames_v2.extxyz"), out)
+    print(f"ft/frames_v2.extxyz: {len(out)} frames, {sum(a.info['kind'] == 'holdout' for a in out)} hold-out")
+
+
 def collect(args):
     from ase.calculators.singlepoint import SinglePointCalculator
-    fr = read(os.path.join(FT, "frames.extxyz"), ":")
+    fr = [a for fn in os.environ.get("FRAMES", "frames.extxyz").split(",") for a in read(os.path.join(FT, fn), ":")]
+    SUF = os.environ.get("SUF", "")  # e.g. _v2: writes train_v2 / test_v2 / e0s_v2
     done, bad = [], []
     for a in fr:
         f = os.path.join(FT, "sp", f"{a.info['src']}_{a.info['t_fs']:g}.extxyz")
@@ -92,7 +120,7 @@ def collect(args):
     d, *_ = np.linalg.lstsq(X, y, rcond=None)
     res = y - X @ d
     e0s = {z: float(e0[z] + dz) for z, dz in zip(els, d)}
-    open(os.path.join(FT, "e0s.txt"), "w").write(repr(e0s) + "\n")
+    open(os.path.join(FT, f"e0s{SUF}.txt"), "w").write(repr(e0s) + "\n")
     print("E0s", e0s, f"| MACE-MP-0 vs DFT after the shift: energy RMS {np.sqrt(np.mean(res ** 2)):.3f} eV per frame")
     fm = np.concatenate([a.arrays["REF_forces"] for a in done])
     fp = []
@@ -103,16 +131,16 @@ def collect(args):
         for k in ("dft_energy",): a.info.pop(k, None)
         a.arrays.pop("dft_forces", None)
     test = [a for a in done if a.info.get("kind") == "holdout"]; train = [a for a in done if a.info.get("kind") != "holdout"]
-    write(os.path.join(FT, "train.extxyz"), train)
-    if test: write(os.path.join(FT, "test.extxyz"), test)
-    print(f"ft/train.extxyz: {len(train)} frames; ft/test.extxyz (hold-out): {len(test)} frames")
+    write(os.path.join(FT, f"train{SUF}.extxyz"), train)
+    if test: write(os.path.join(FT, f"test{SUF}.extxyz"), test)
+    print(f"ft/train{SUF}.extxyz: {len(train)} frames; ft/test{SUF}.extxyz (hold-out): {len(test)} frames")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["select", "collect"])
+    ap.add_argument("mode", choices=["select", "select_v2", "collect"])
     ap.add_argument("--dft-out", default=os.path.join(HERE, "dft_out"))
     ap.add_argument("--hold-out", default="dft_si_nb_p_")
     ap.add_argument("--ntherm", type=int, default=int(os.environ.get("NTHERM", 10)))
     a = ap.parse_args()
-    {"select": select, "collect": collect}[a.mode](a)
+    {"select": select, "select_v2": select_v2, "collect": collect}[a.mode](a)

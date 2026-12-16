@@ -23,12 +23,13 @@ cd "$HOME/mh3_ff22"
 export OMP_NUM_THREADS=4
 set -e
 nvidia-smi -L
-python ft_train.py --name=mh3_ft --seed=${SEED:-0} \
+SUF=${SUF:-}; MD=ft/models${SUF}  # v2: sbatch --export=ALL,SUF=_v2 curta/ft_train.sbatch  (data from FRAMES=...,frames_v2.extxyz SUF=_v2 ft_data.py collect)
+python ft_train.py --name=mh3_ft${SUF} --seed=${SEED:-0} \
     --foundation_model=medium --multiheads_finetuning=False \
-    --train_file=ft/train.extxyz --valid_fraction=0.1 $( [ -f ft/test.extxyz ] && echo --test_file=ft/test.extxyz ) \
-    --energy_key=REF_energy --forces_key=REF_forces --E0s="$(cat ft/e0s.txt)" \
+    --train_file=ft/train${SUF}.extxyz --valid_fraction=0.1 $( [ -f ft/test${SUF}.extxyz ] && echo --test_file=ft/test${SUF}.extxyz ) \
+    --energy_key=REF_energy --forces_key=REF_forces --E0s="$(cat ft/e0s${SUF}.txt)" \
     --loss=weighted --energy_weight=10.0 --forces_weight=100.0 \
     --lr=0.005 --batch_size=4 --valid_batch_size=8 --max_num_epochs=200 --patience=30 \
     --ema --ema_decay=0.99 --amsgrad --default_dtype=float32 --device=cuda \
-    --model_dir=ft/models --checkpoints_dir=ft/models/ckpt --results_dir=ft/models/results --log_dir=ft/models/logs \
+    --model_dir=$MD --checkpoints_dir=$MD/ckpt --results_dir=$MD/results --log_dir=$MD/logs \
     --restart_latest --save_cpu

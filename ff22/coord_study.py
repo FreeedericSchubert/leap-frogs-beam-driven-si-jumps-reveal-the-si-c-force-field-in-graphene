@@ -58,7 +58,7 @@ def relax(calc_name, models=MODELS, starts=("flat", "up"), fmax=0.02):
     return out
 
 
-HS = [0.0, 0.4, 0.8, 1.2]
+HS = [0.0, 0.1, 0.2, 0.4, 0.8, 1.2]
 
 
 def scan_start(m, h):
@@ -170,6 +170,35 @@ def fit_oop():
     p_all = json.load(open("params_mace.json")); p_all["coord_vff"] = p_new; json.dump(p_all, open("params_mace.json", "w"), indent=1)
 
 
+def fit_smooth():
+    """Fit the smooth Si term (vff.si_smooth: k(N), w(N) at N = 2, 3, 4) to the MACE height scans of all three models at once,
+    on top of the coord_vff bond and angle terms (z-based koop_Si4/2 switched off). Then free relaxations from both starts."""
+    from scipy.optimize import minimize
+    ref = json.load(open("coord_scan_mace.json")); p0 = dict(json.load(open("params_mace.json"))["coord_vff"], koop_Si4=0.0, koop_Si2=0.0)
+    E_ = lambda v: v["E"] if isinstance(v, dict) else v
+    rel = lambda e, m: np.array([E_(e[f"{m}_{h}"]) - E_(e[f"{m}_0.0"]) for h in HS])
+    names = ["ksm_2", "ksm_3", "ksm_4", "wsm_2", "wsm_3", "wsm_4"]
+    mk = lambda lx: dict(p0, **{n: float(np.exp(v)) for n, v in zip(names, lx)})
+    def loss(lx):
+        e = scan_vff(mk(lx)); return sum(np.sum((rel(e, m) - rel(ref, m)) ** 2) for m in MODELS)
+    x0 = np.log([6.3, 13.4, 2.3, 0.43, 0.30, 1.0])
+    r = minimize(loss, x0, method="Nelder-Mead", options=dict(xatol=0.02, fatol=1e-5, maxiter=int(os.environ.get("MAXIT", 300))))
+    p_new = mk(r.x); e_new = scan_vff(p_new); e_old = scan_vff(json.load(open("params_mace.json"))["coord_vff"])
+    print("fit:", {n: round(p_new[n], 3) for n in names}, "loss %.4f" % r.fun)
+    print("E(h) - E(0) in eV, h =", HS)
+    for m in MODELS:
+        print(f"  {m:9s} MACE   {rel(ref, m).round(3)}\n            coord  {rel(e_old, m).round(3)}\n            smooth {rel(e_new, m).round(3)}")
+    res = dict(params=p_new, loss=float(r.fun), HS=HS, mace={m: rel(ref, m).tolist() for m in MODELS},
+               coord_vff={m: rel(e_old, m).tolist() for m in MODELS}, smooth={m: rel(e_new, m).tolist() for m in MODELS})
+    from vff import Topology, relax as vrelax
+    for m in MODELS:
+        for st in ("flat", "up"):
+            a = vrelax(start(read(f"models/{m}.extxyz"), st), p_new, Topology(read(f"models/{m}.extxyz"))); g = si_geom(a)
+            res[f"relax_{m}_{st}"] = g; print(f"  smooth VFF {m:9s} {st:4s} r3d {g['r3d']} proj {g['rproj']} h_nb {g['h_nb']:+.2f}")
+    json.dump(res, open("coord_smooth.json", "w"), indent=1)
+    p_all = json.load(open("params_mace.json")); p_all["smooth_vff"] = p_new; json.dump(p_all, open("params_mace.json", "w"), indent=1)
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "relax":
         relax(sys.argv[2], models=sys.argv[3].split(",") if len(sys.argv) > 3 else MODELS,
@@ -178,5 +207,7 @@ if __name__ == "__main__":
         vff_fit()
     elif sys.argv[1] == "fit_oop":
         fit_oop()
+    elif sys.argv[1] == "fit_smooth":
+        fit_smooth()
     elif sys.argv[1] == "scan":
         scan_mace()
