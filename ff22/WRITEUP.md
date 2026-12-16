@@ -52,7 +52,9 @@ and connect it to the observed structure and dynamics.
   - MACE (1.58 Å) is within 1σ.
   - The finder-based value (~1.57 Å) is short, as the bias test predicts.
 - **Fitted bond length.** r0(Si-C) = **1.91 (1.77–2.09) Å**. The relaxed structure has a 3D Si-C of 1.85 Å and a height
-  of 0.88 Å (MACE: 1.80 Å, 0.86 Å).
+  of 0.88 Å (MACE: 1.80 Å, 0.86 Å). The image fixes the projected length only; r0 and the Si height trade off along a
+  ridge, and the MACE-fitted angle terms pick the point on it. So r0 is a model parameter of the strained defect, not a
+  measured free bond length.
 - **Limit.** One projection cannot measure the buckling. Synthetic buckled data also prefer the flat model in 71 % of
   resamples, so the height comes from the model's angle terms, not from the image.
 - **Unexplained.** The fitted Si/C amplitude is 15–22 (Z^1.7 predicts about 4). This does not move the fitted length.

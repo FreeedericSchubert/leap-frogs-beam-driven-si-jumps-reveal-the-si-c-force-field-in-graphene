@@ -105,6 +105,10 @@ def main():
                            sigma_C_at_21p1_b=float(np.interp(EXP_PRISTINE - mace_c, DC, sig_c)),
                            expected_vac_at_21p1=float(nC * np.interp(EXP_PRISTINE - mace_c, DC, sig_c) * D),
                            post_S=pS.tolist(), post_C=pC.tolist(), joint=d[::2, ::2].tolist())
+                if pname == "dose free":  # delta_Si given a fixed dose factor f (Si and C terms factorise given f)
+                    pSf = L_si / L_si.sum(0, keepdims=True)
+                    out["dose_ridge"] = dict(f=Ff[::4].tolist(), delta_Si=[[q(pSf[:, i], DS, x) for x in (0.025, 0.5, 0.975)]
+                                                                         for i in range(0, len(Ff), 4)], post_f=pF.tolist())
                 res["runs"][tag] = out
                 print(f"{tag:60s} dSi {out['delta_Si'][2]:.2f} [95 % {out['delta_Si'][0]:.2f},{out['delta_Si'][4]:.2f}]  "
                       f"dC {out['delta_C'][2]:.2f} [95 % {out['delta_C'][0]:.2f},{out['delta_C'][4]:.2f}] "
@@ -124,6 +128,16 @@ def main():
         ax.set_xlabel("δ_C pristine (eV)"); ax.set_ylabel("δ_Si, C next to Si (eV)"); ax.set_title(pname, fontsize=9)
         ax.set_xlim(-1, 6); ax.set_ylim(-1, 6)
     axs[0].legend(fontsize=7, loc="lower right"); fig.tight_layout(); fig.savefig("bayes2d.png", dpi=150)
+    # delta_Si vs the movie's dose factor (C5 check: dose and threshold trade off)
+    fig, ax = plt.subplots(figsize=(5, 3.6)); ax2 = ax.twinx()
+    for key, c in (("jump or loss >1.1 Å", "C0"), ("clear jump 1.1-2.9 Å", "C1")):
+        r = res["runs"][f"{key} | T 410/392 K | dose free"]["dose_ridge"]; f = np.array(r["f"]); d = np.array(r["delta_Si"])
+        ax.fill_between(f, d[:, 0], d[:, 2], color=c, alpha=0.2); ax.plot(f, d[:, 1], c, label=key)
+    ax2.plot(np.exp(lf), np.exp(-0.5 * (lf / F_SD) ** 2), "k--", lw=0.8, label="20 % dose prior")
+    ax2.set_ylim(0, 1.05); ax2.set_yticks([]); ax.set_xscale("log"); ax.axvline(1, color="grey", lw=0.5)
+    ax.set_xlabel("dose factor f (true / nominal 6.33e5 e/Å² per frame)"); ax.set_ylabel("δ_Si (eV), median and 95 %")
+    ax.legend(fontsize=7, loc="upper left"); ax2.legend(fontsize=7, loc="lower right")
+    fig.tight_layout(); fig.savefig("bayes_dose.png", dpi=150)
 
 
 if __name__ == "__main__":

@@ -29,7 +29,7 @@ if CALC in ("mace", "mace_ft"):
         calc = MACECalculator(model_paths=__import__("os").environ["MACE_MODEL"], default_dtype="float32", device=DEVICE)
 else:
     from tblite.ase import TBLite
-    calc = TBLite(method={"gfn1": "GFN1-xTB", "gfn2": "GFN2-xTB"}[CALC], electronic_temperature=500.0, verbosity=0)
+    calc = TBLite(method={"gfn1": "GFN1-xTB", "gfn2": "GFN2-xTB"}[CALC], electronic_temperature=float(__import__("os").environ.get("ETEMP", 500)), verbosity=0)
 MSUF = "_" + CALC if CALC.startswith("gfn") else ""  # xTB runs start from structures relaxed with that method (cell too)
 base = read(f"models/pristine{MSUF}.extxyz" if case == "pristine" else f"models/Si_sub3{MSUF}.extxyz")
 if CALC == "mace_ft":  # relax positions with the fine-tuned model (cell kept), so the kick starts from its minimum
@@ -47,7 +47,8 @@ e1 = np.r_[ref[:2], 0] / np.hypot(*ref[:2]); e2 = np.cross([0, 0, 1], e1)
 th, ph = np.radians(THETA), np.radians(PHI)
 NHAT = np.sin(th) * (np.cos(ph) * e1 + np.sin(ph) * e2) + np.r_[0, 0, sgn * np.cos(th)]  # unit kick direction
 TAG = {"mace": "", "mace_ft": "ft_"}.get(CALC, CALC + "_") + f"{case}_{'p' if sgn > 0 else 'm'}" + (f"_t{THETA:g}_f{PHI:g}" if THETA > 0 else "") \
-    + (f"_T{TFS:g}" if TFS != 120.0 else "") + ("_q" if QUENCH else "")
+    + (f"_T{TFS:g}" if TFS != 120.0 else "") + ("_q" if QUENCH else "") \
+    + (f"_eT{float(__import__('os').environ.get('ETEMP', 500)):g}" if CALC.startswith("gfn") and float(__import__("os").environ.get("ETEMP", 500)) != 500 else "")
 Z0SI = None if si is None else np.sign(base.positions[si, 2] - np.median(base.positions[:, 2]))
 def classify(a, p0):
     zc = np.median(a.positions[:, 2]); dk = a.positions[k] - p0[k]

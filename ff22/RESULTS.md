@@ -78,6 +78,9 @@ reconstruction are not explored yet (one model only).
 - Si-C law: Morse D 4.06 eV, a 1.147 1/Å (k 10.7 eV/Å²), θ0 115°, kθ 2.75 eV from MACE force matching; r0_SiC fitted to the
   image: **r0 = 1.91 (1.77-2.09) Å**. Relaxed Si_sub3: Si-C 3D 1.85 Å, h 0.88 Å (MACE 1.80, 0.86).
   So data and MACE agree within error; the data constrain r0 only to ±0.15 Å.
+  Read r0 with care: the image fixes only the *projected* Si-C (1.62 Å); r0 and the Si height lie on a ridge
+  (3D length ≈ √(1.62² + h²)), and the point on the ridge (h ≈ 0.9 Å) is set by the MACE-fitted angle terms (θ0, kθ), not by
+  the data. r0 is a parameter of the strained defect, not the equilibrium length of a free Si-C bond.
 - Transfer (structures never used in the Si fit), VFF vs MACE:
 
   | structure | Si-C 3D VFF | Si-C 3D MACE | height VFF | height MACE |
@@ -446,3 +449,140 @@ repeat with the beam current measured to 5 %: 0.37 at 80–90 kV. 100 kV (this m
 **Recommendation unchanged:** 80 kV, more frames, beam current measured; pristine damage is negligible below 90 kV
 (> 10³ Si jumps per pristine knock-on). δ_C needs no new experiment; Susi's data already pin it to ±0.2 eV.
 
+
+## Coordination-dependent Si: 2-, 3-, 4-fold (coord_study.py, multipeak.py, vff.py; 2026-12-16)
+**Models (MACE-MP-0, each relaxed from a flat start and from Si lifted +0.7 Å):**
+
+| Si | Si-C 3D (Å) | C-Si-C | Si height | projected Si-C |
+|---|---|---|---|---|
+| 2-fold (Si_edge2, hole edge) | 1.81 / 1.86 | 90.7° | flat from both starts | 1.83 |
+| 3-fold (Si_sub3) | 1.80 | 99.5° | ±0.85 Å from both starts | 1.59 |
+| 4-fold (Si_DV4, divacancy) | 1.90 | 87/93/180° | flat from both starts | 1.90 |
+
+MACE energy vs Si height (Si z held, far sheet z held, rest relaxed; E(h) − E(0), eV; h = 0, 0.4, 0.8, 1.2 Å):
+4-fold 0, +0.03, +0.14, +0.41; 2-fold 0, +0.02, +0.10, +0.23; 3-fold 0, −0.55, −0.76, −0.94.
+So 2- and 4-fold Si are flat minima, 3-fold Si buckles (soft: only 0.03 eV at 0.4 Å for 4-fold).
+**GFN2-xTB check** (relaxed from the +0.7 Å start, coord_gfn2.json): 4-fold flat (h_nb 0.003 Å, Si-C 1.92), 2-fold flat
+(0.035 Å, 1.83/1.96), 3-fold buckled (0.73 Å, Si-C 1.79, C-Si-C 104°). Same picture as MACE from an independent method.
+
+**Images: per-instance joint multi-peak fit** (multipeak.py). Si and all C within 2 Å get free positions and are fitted
+together on the raw frame (Gaussian peaks, shared widths, free amplitudes, background, disc 3 Å). This removes the
+centroid bias. Synthetic test (MACE structures rendered with the Airy⊗Gauss probe, data-like amplitudes Si 0.25, C 0.06,
+noise 0.053, finder-like start with 0.05 Å bias): recovered mean projected Si-C 1.573 / 1.884 / 1.817 for 3- / 4- / 2-fold
+(truth 1.582 / 1.902 / 1.832), per-instance sd 0.07-0.10 Å.
+
+| finder CN | n (fit keeps the CN) | data median projected Si-C [68 % block bootstrap] | flat/buckled MACE, same fit on synthetic |
+|---|---|---|---|
+| 3 | 205 of 264 | 1.586 [1.571, 1.591] | 1.573 |
+| 2 | 140 of 189 | 1.646 [1.615, 1.667] | 1.817 |
+| 4 | 27 of 73 | 1.543 [1.43, 1.58] | 1.884 |
+
+- The 3-fold value agrees with the template fit (1.62 ± 0.05) and with MACE: calibration check passed.
+- **No planar SiC4 in the data.** For 4-fold, no instance has all four fitted Si-C in 1.75-2.10 Å. The evidence is the
+  distance, not the lost neighbours: on synthetic flat SiC4 the fit also returns fewer C in 48 % of cases (cn_confusion.py),
+  but the mean Si-C stays 1.90 Å whatever CN it returns, while the data's finder-4 Si give 1.54 (fit CN 4) / 1.52 Å
+  (fit CN 3). The finder's 4-fold class is mostly not SiC4 (likely 3-fold Si next to an extra atom or contamination).
+  Planar SiC4 is reported in the literature for other samples (verify refs before citing).
+- **Edge Si projects 0.17 Å shorter than the one MACE edge model.** A buckled edge Si (h ≈ 0.8 Å) or other edge shapes would
+  do this; one edge model cannot tell.
+- Caveat: real per-instance scatter is larger than in the synthetic test (the shortest fitted Si-C of an instance is often
+  1.1-1.4 Å, unphysical: a C peak slides under the Si). Only medians are used.
+
+**Force field: coordination-dependent Si term.**
+- Old VFF (one Si angle term): 4-fold Si buckles to 0.46 Å, 2-fold to 0.92 Å; MACE keeps both flat.
+- An angle-only fix fails (negative result, coord_vff_angle.json): fitted to MACE forces on rattled DV4/edge2 the 4-fold
+  angle stiffness goes to 0 and the buckling stays. Small rattles do not probe the buckling mode; the drive is the long
+  Si-C bond compressed in the plane.
+- Fix: planarity term ½ k (z_Si − mean z_ref)² for 2-fold (ref = first + second shell) and 4-fold Si (ref = first shell),
+  plus angle terms at the MACE angles (4-fold: cis pairs only). k fitted to the MACE height scans:
+  **k_Si4 = 3.94, k_Si2 = 2.47 eV/Å²** (params_mace.json "coord_vff").
+  - 4-fold scan: VFF 0, +0.03, +0.15, +0.41 vs MACE 0, +0.03, +0.14, +0.41 eV.
+  - Relaxed: 4-fold flat, Si-C 1.91 (MACE 1.90); 2-fold flat, Si-C 1.89/1.90 (MACE 1.81/1.86); 3-fold unchanged.
+  - Left: the 2-fold scan still dips (−0.08 / −0.13 eV at 0.4 / 0.8 Å, MACE +0.02 / +0.10). 2-coordinated edge C have no
+    out-of-plane term, so the edge itself bends; the free relaxation still ends flat. The term is z-based (sheet in xy):
+    fine for relaxations and small-amplitude MD, not for rotated sheets.
+- The 3-fold buckling energy stays too large in the VFF (−1.55 vs −0.94 eV at 1.2 Å), as before (section 6).
+
+## Fine-tuned MACE and xTB vs DFT (Curta 27031393 train, 27031618/9 validation, 27031515 xTB; 2026-12-16)
+Fine-tune: MACE-MP-0 medium on ~370 CP2K PBE frames from knock-on trajectories (Si-site −z, pristine +z, Langevin);
+the Si-site **+z** trajectories are held out. Final validation RMSE 1.6 meV/atom, 71 meV/Å.
+
+Thresholds (straight kicks, eV):
+
+| case | MACE-MP-0 | fine-tuned | DFT (PBE) |
+|---|---|---|---|
+| pristine +z | 18.31-18.75 | 23.5-24 | 23.19-23.50 |
+| C next to Si, +z (held out) | 14.38-14.82 | 14.5-15 | 15.43-15.75 |
+| C next to Si, −z | 16.12-16.56 | 18.5-19 | 18.80-19.12 |
+
+Frame errors vs DFT (xtb_frames.py; dE rms = energy along the trajectory relative to its first frame, eV;
+F act = force RMSE on atoms with |F_DFT| > 1 eV/Å):
+
+| method | pristine kick dE / F act | Si-site +z dE / F act | Si-site −z dE / F act | Langevin F |
+|---|---|---|---|---|
+| MACE-MP-0 | 2.66 / 0.53 | 1.34 / 0.61 | 2.09 / 0.57 | 0.45 |
+| fine-tuned | 0.08 / 0.09 | 0.46 / 0.45 (held out) | 0.43 / 0.09 | 0.06 |
+| GFN2 (T_el 500 K) | 0.72 / 0.26 | 0.62 / 0.73 | 0.85 / 1.22 | 0.20 |
+| GFN2 (T_el 3000 K) | 0.43 / 0.31 | 0.45 / 0.73 | 1.07 / 1.24 | 0.21 |
+| GFN1 | 1.10 / 0.23 | 0.56 / 0.49 | 0.82 / 0.57 | 0.18 |
+
+- The fine-tune fixes what it was trained on (pristine and Si-site −z now within ~0.5 eV of DFT) but does **not** transfer
+  to the held-out Si-site +z kick (threshold 14.5-15 vs DFT 15.4-15.8; force error on active atoms 0.45 eV/Å vs 0.09 in
+  training-type trajectories). ~370 frames from three trajectory types are not enough to generalise across kick directions;
+  the DFT thresholds themselves stay the reference. (The frame table mixes training and validation frames for the trained
+  groups; only the +z group is a clean test.)
+- xTB is better than MACE-MP-0 on energies along kicks but worse on forces near Si (GFN2 F act 0.7-1.2 eV/Å).
+  Smearing (T_el 3000 K) helps the pristine energy profile, not the Si site. xTB Si-site kick thresholds: pending (27031515_24-31).
+
+## Robustness checks after an external critique (bayes2d.py, cn_confusion.py, relabel_jumps.py; 2026-12-16)
+**1. Dose vs Si-site correction** (bayes2d.py "dose_ridge", plot bayes_dose.png; T_eff 410/392 K). δ_Si given a fixed
+movie dose factor f (true / nominal 6.33e5 e/Å² per frame):
+
+| f | 0.50 | 0.67 | 0.78 | 0.90 | 1.05 | 1.22 | 1.42 | 1.65 |
+|---|---|---|---|---|---|---|---|---|
+| δ_Si, jump or loss (eV) | −0.13 | 0.86 | 1.34 | 1.79 | 2.22 | 2.61 | 2.98 | 3.32 |
+| δ_Si, clear jump (eV) | 0.76 | 1.71 | 2.13 | 2.53 | 2.91 | 3.25 | 3.58 | 3.89 |
+
+- About **2.3 eV per factor 2 in dose** near f = 1. δ_Si = 0 needs the true dose at ~0.5× nominal (jump or loss) or
+  ~0.4× (clear jump). With the dose left free, δ_Si = 0.80 [95 %: < −0.97 (grid edge), 4.28] eV: the movie alone does
+  not exclude a zero correction. **The quoted δ_Si = 1.95 [0.31, 3.29] eV rests on the 20 % dose prior** (beam current
+  20 pA and 33.5 s/frame from Valleti 2021, not measured by us). DFT (δ_Si ≈ 1.0 / 2.6 for +z / −z) corresponds to
+  f ≈ 0.7-1.2, i.e. consistent with the nominal dose. (The dose-free posterior of f peaks near 0.5, but that comes from the pristine k = 0 term, which
+  favours low dose, and the δ_Si grid edge at −1 eV; it is not a dose measurement.)
+- Wording for the summary: the movie gives an **effective 100 kV threshold** for the C next to Si (MACE 14.6 + δ_Si),
+  conditional on the nominal dose; it is not validated at 60 kV (section "External check at 60 kV": no single threshold
+  set fits both voltages in our model).
+
+**2. Coordination labels: confusion matrix** (cn_confusion.py; 200 synthetic renderings per class, data-like amplitudes and
+noise, finder-like starts; fitted CN = C within 2.15 Å after the multi-peak fit):
+
+| true structure | fitted CN 1 / 2 / 3 / 4 | mean projected Si-C (Å) |
+|---|---|---|
+| 3-fold Si_sub3 | 0 / 0 / 200 / 0 | 1.57 |
+| flat 4-fold Si_DV4 | 2 / 14 / 81 / 103 | 1.90 (fit CN 4), 1.90 (fit CN 3) |
+| 2-fold edge Si_edge2 | 12 / 188 / 0 / 0 | 1.82 |
+| 3-fold, one C missing from the start list | 1 / 199 / 0 / 0 | - |
+
+- 3-fold is labelled reliably. Flat 4-fold loses a C in half the cases, but keeps its distance (see coordination section:
+  data finder-4 Si give 1.52-1.54 Å, so the "no planar SiC4" conclusion holds on distance).
+- **The fit cannot recover a C the finder lost**: a 3-fold Si with a missing C looks 2-fold. Test: add a candidate C at
+  the empty third site (1.6 Å, opposite the two bonds), refit, Δχ² in noise units. Synthetic true edge: median −12,
+  95th percentile 0.3 (threshold); 3-fold with a lost C: median +21.5, 100 % above threshold.
+- **Data, finder-2 ("edge") Si:** 161 testable of 189; Δχ² median 3.0; **60 % above threshold** (58 % after correcting
+  for the 5 % false-alarm rate). The data distribution is broad (24 of 161 above +40, beyond the lost-C synthetic range),
+  so the third site holds extra intensity, a lost C or another atom/contamination, in about half of the "edge" Si. This
+  also explains why "edge" Si project short (1.65 Å vs 1.82 for the flat edge model).
+
+**3. Jump statistics with fit-based labels** (relabel_jumps.py; same events as dynamics.py; only Si that have a fit):
+
+| labels | 3-fold n | 3-fold p clear jump [68 %] | 3-fold p jump or loss | edge p clear jump |
+|---|---|---|---|---|
+| finder (as used, all Si; dynamics.json) | 239 | 0.151 | 0.192 | - |
+| finder (Si with a fit) | 181 | 0.133 [0.107, 0.156] | 0.171 | 0.241 |
+| fitted CN | 226 | 0.137 [0.117, 0.156] | 0.195 | 0.254 |
+| fitted CN + lost-C Si as 3-fold | 298 | 0.144 [0.128, 0.160] | 0.225 | 0.308 |
+
+- **The clear-jump rate of 3-fold Si does not depend on the labels** (0.133-0.151). "Jump or loss" rises to 0.225 when
+  lost-C Si are counted as 3-fold (≈ −0.6 eV on δ_Si, inside its 95 % interval). The Bayes inputs stand; the clear-jump
+  definition is the label-robust one.
+- The remaining "edge" Si (no extra intensity at the third site) are the most mobile class (clear jump 0.31 per frame).
