@@ -240,3 +240,209 @@ Hessian of the 160-atom cells, quantum statistics (zero-point included): T_eff,z
 - Candidate explanations for the remaining tension: (1) an extra, voltage-dependent lowering of E_d by electronic excitation (ionisation cross-
   section ∝ 1/β², 1.4× larger at 60 kV than at 100 kV); (2) our 100 kV dose is ~2× too high (outside the 20 % prior);
   (3) different event counting (Susi: Si-centred scan dose; ours: 33.5 s frames).
+
+### DFT check of the MACE thresholds (CP2K PBE, dft_threshold.py; Curta array 27027533, final 2026-12-16)
+Same 160-atom cell, kick along ±z, 120 fs, 0 K lattice, RKS (spin-restricted), OT. Brackets = last "none" / first event.
+
+| case | DFT E_d (eV) | event at upper edge | MACE-MP-0 (eV) | δ_DFT = DFT − MACE (midpoints) |
+|---|---|---|---|---|
+| C next to Si, +z (toward Si) | 15.43–15.75 | rearranged | 14.38–14.82 | +1.0 |
+| C next to Si, −z | 18.80–19.12 | rearranged (sputter at 20.05) | 16.12–16.56 | +2.6 |
+| pristine C, +z | 23.19–23.50 | (not reached at 23.19) | 18.31–18.75 | +4.8 |
+
+- DFT pristine (≥23.2 eV) is ~2 eV above the measured 21.1 eV. Spin restriction is one cause:
+  static scan (dft_spin_scan.py; 27029106 RKS, 27029212 UKS), kicked C pulled out rigidly by d:
+
+| d (Å) | ΔE RKS (eV) | ΔE UKS (eV) | UKS − RKS | \|spin\| (μB) |
+|---|---|---|---|---|
+| 1.5 | 12.21 | 12.27 | +0.05 | 1.2 |
+| 2.5 | 16.95 | 16.08 | −0.87 | 2.95 |
+| 4.0 | 18.38 | 17.19 | −1.19 | 4.0 |
+
+  UKS SCF not converged at d ≥ 1.5 Å (150 Broyden steps, 15 min cap; 4/5 points before the 1 h limit), so the
+  numbers are estimates. Spin correction to the sputter threshold ≈ −1.2 eV → DFT pristine ≈ 22.0–22.3 eV, still
+  ~1 eV above experiment (remaining suspects: 0 K lattice, small basis/cell, PBE itself).
+- At the Si site (+z, the jump channel) DFT and MACE differ by only ~1 eV, much less than for pristine C (+4.8 eV,
+  +3.6 eV after spin). So MACE's error is not a constant offset; it is largest for pristine sputtering.
+- Against the movie (δ_Si = 2.0–2.75 eV, inverse step above): DFT's +1.0 eV at the Si would leave ε = δ_DFT − δ_Si
+  ≈ −1 to −1.75 eV, i.e. DFT would make the Si site *easier* than the movie says. Given DFT's own +1 eV bias on
+  pristine, this is within the systematic error; no evidence for an extra non-knock-on lowering at 100 kV.
+
+### Joint fit of both corrections to the movie (pristine_sputter.py, bayes2d.py; 2026-12-16)
+**SUPERSEDED by "Joint fit v2" at the end of this file:** k = 0 measures vacancy survival, not E_d,C (Susi 2016 check).
+bayes_offset.py fixed δ_C with the literature 21.1 eV. Here δ_C (pristine) and δ_Si (C next to Si) are both free, fitted
+to the movie with one shared dose factor: Si jump rate (as before) + the count of knock-on vacancies in pristine regions.
+
+**Pristine count:** 21,116 pristine-C exposures (C with 3 all-C, 3-fold neighbours, >5 Å from Si, >4 Å from edges, ~440 per
+frame). 487 atoms vanish for ≥2 frames, but all in rows or patches that vanish together (finder/registration artifacts);
+**isolated single vacancies (3 neighbours still found, nothing else lost within 5 Å): k = 0.** At 21.1 eV our model
+gives σ_C = 0.19 b (300 K) / 0.28 b (392 K, MACE phonons), i.e. **25–37 vacancies expected, 0 seen.**
+Detection efficiency η of a real vacancy: uniform prior 0.3–1 (marginalised).
+
+| event def. | T_eff (Si/C) | dose prior | δ_Si median [95 %] | δ_C 95 % lower bound → E_d,C | log10 f [95 %] | P(δ_Si < δ_C) |
+|---|---|---|---|---|---|---|
+| jump or loss | 300/300 K | 20 % | 2.02 [0.41, 3.32] | 3.78 → ≥ 22.3 eV | −0.02 [−0.19, +0.15] | 1.00 |
+| jump or loss | 410/392 K | 20 % | 2.03 [0.41, 3.35] | 4.09 → ≥ 22.6 eV | −0.02 [−0.19, +0.15] | 1.00 |
+| jump or loss | 410/392 K | free | 1.65 [<−0.9, 4.5] | 4.01 → ≥ 22.5 eV | −0.08 [−0.46, +0.44] | 1.00 |
+| clear jump | 410/392 K | 20 % | 2.74 [1.33, 3.90] | 4.09 → ≥ 22.6 eV | −0.02 [−0.19, +0.15] | 1.00 |
+
+(δ_C has only a lower bound: once σ_C ≈ 0 any larger value fits. Plot: bayes2d.png.)
+
+- **A constant MACE offset is rejected by the movie alone** (P(δ_Si < δ_C) ≈ 1, even with the dose left free): the C
+  next to Si needs ~2 eV, pristine C needs ≥ 4 eV. The earlier "constant offset is consistent" (bayes_offset.py) only
+  held because δ_C was taken from the literature (2.57 eV).
+- **DFT lands inside:** DFT δ_Si = +1.0 (+z) / +2.6 (−z), mean 1.8 eV — inside [0.4, 3.3]; DFT δ_C = +4.8 (RKS),
+  ≈ +3.6 with the spin estimate — at or above the movie's lower bound (3.8–4.1). Same pattern, independently.
+- **Bound on non-knock-on lowering at 100 kV:** ε = δ_DFT − δ_Si ≈ −0.2 eV [95 %: −1.5, +1.4]. Electronic
+  excitation lowers the Si-site threshold by < ~1.4 eV (95 %), unlike the strong effect Chirita 2022 needed for N.
+- **Caveat, the key assumption:** k = 0 means E_d,C ≥ 22.3 eV *or* knock-on vacancies vanish before the next frame
+  (healed by mobile adatoms/contamination: the sample has many Si and edges) *or* η < 0.3. Meyer 2012 / Susi 2016 saw
+  vacancies in clean graphene at 100 kV (~0.2 b). So the honest statement is: in this sample, pristine sputtering is
+  ≥ 25× suppressed relative to the clean-graphene literature, and DFT (23.2 eV, ~22.1 with spin) is consistent with it.
+  The Si-site result (δ_Si, ε) does not depend on this caveat when the dose prior is used.
+
+### Idea 2 feasibility: 3D Si orientation from jump timing (2026-12-16)
+At δ = 2 eV, T_eff 410 K: +z side σ = 15.6 b (p = 0.26 per frame), −z side 7.9 b (p = 0.14). Telling the two apart
+for one Si needs ~65–75 frames as a 3-fold Si with fixed orientation (expected log-likelihood ratio 3). The movie has
+49 frames and ~4.9 3-fold Si per frame that change kind often (98 3f jumps total); the orientation may also flip at a
+jump. → Not feasible per Si on this movie; at most a population-level two-rate mixture. Parked.
+
+### Idea 3: planning the next experiment (design.py; 2026-12-16)
+**SUPERSEDED by "design.py v2" at the end of this file** (δ_C now from Susi 2016).
+Joint posterior of bayes2d.py (jump or loss, T_eff 410/392 K, dose 20 %) pushed through the same forward model at
+50–120 kV (velocity grid ±7σ for the thermal tail). Same e/Å² per frame as the movie. Plot: design.png.
+
+**Selectivity (Si jumps vs lattice damage), posterior 5–95 %:**
+
+| kV | Si jump σ per Si (b), median [5, 95 %] | frames per jump | pristine σ_C, 95 % upper (b) | Si jumps per pristine knock-on, per atom (5 % lower bound) |
+|---|---|---|---|---|
+| 60 | 0.002 [0.00001, 0.17] | ~7×10⁴ | 0 | no pristine damage |
+| 70 | 0.72 [0.04, 5.0] | 221 | 0 | no pristine damage |
+| 80 | 7.2 [2.1, 18] | 22 | 3×10⁻¹³ | > 10⁹ |
+| 90 | 20 [9.8, 37] | 8.5 | 1×10⁻⁶ | > 10⁷ |
+| 100 | 35 [22, 53] | 5.0 | 0.006 | > 6000 |
+| 110 | 48 [34, 65] | 3.9 | 0.39 | > 117 |
+| 120 | 56 [44, 72] | 3.4 | 2.4 | > 22 |
+
+- With ~90 pristine C per 3-fold Si in this field (440 / 4.9 per frame), pristine damage stays well below one vacancy
+  per Si jump up to 100 kV (≥ 66 jumps per vacancy, 95 %); at 110 kV it becomes comparable (≥ 1.3) and at 120 kV it can
+  dominate (≥ 0.25). **Best window for moving Si without damaging the lattice: 90–100 kV** (5–9 frames per jump).
+  Below 80 kV the jumps become rare quickly (22 → 221 → 7×10⁴ frames per jump at 80/70/60 kV).
+- Not included: damage at the Si site itself (Si loss, sputtering of the neighbouring C). The MACE map lumps it into
+  "jump or loss", so this table is about the lattice away from the dopant.
+
+**Which new movie narrows the error bars most** (preposterior, 400 simulated movies per point; same numbers of 3-fold
+Si-frames and pristine C-frames as now; now: sd δ_Si = 0.75 eV, 5 % bound δ_C = 4.30 eV):
+
+| new movie | best kV for δ_Si → expected sd (eV) | 100 kV | δ_C: 5 % bound at 110 / 120 kV |
+|---|---|---|---|
+| repeat (49 frames) | 80 kV → 0.42 | 0.53 | 5.55 / 5.81 |
+| 4× frames | 80 kV → 0.30 | 0.48 | 5.83 / 5.85 |
+| repeat, beam current measured to 5 % | 80–90 kV → 0.37–0.38 | 0.42 | 5.58 / 5.97 |
+
+- **For the Si-site correction: record at 80 kV**, not 100 kV. There the jump rate is steep in E_d (one eV changes the
+  rate several-fold), and there are still enough jumps (one per ~22 frames). A second voltage also breaks the
+  degeneracy between threshold and dose, which is why measuring the beam current helps less at 80 kV than at 100 kV.
+- **For pristine C: a short 110–120 kV movie.** It lifts the lower bound on δ_C by ~1.3–1.5 eV (E_d,C ≳ 24 eV), or,
+  if vacancies appear, turns it into a measurement. It is also the cleanest test of the healing caveat: the posterior
+  predicts up to 2.4 b at 120 kV, so seeing no vacancies at 120 kV would point to healing, not a high threshold.
+- **The 60 kV tension.** The model gives 0.002 b per Si at 60 kV, while Susi 2014 measured 0.39 b. A 70 kV movie
+  (model 0.04–5 b, 90 %) would test this directly and in the same sample.
+- This extends Tripathi 2018 (voltage choice for Si manipulation) with posterior bands from a learned force field
+  corrected by the movie, and turns it into a concrete recipe for an automated microscope: 80 kV to pin δ_Si,
+  90–100 kV to move Si without damage, and a short 120 kV check for pristine C. All of this assumes the forward model
+  (MF + Gaussian vibrations, MACE angular map + constant shift) holds across voltages; the 60 kV tension says to check
+  this first.
+
+## Check of the "0 pristine vacancies" result against Susi 2016 raw data (2026-12-16)
+Data: Susi et al., Nat. Commun. 7, 13040 (2016), figshare collection 10.6084/m9.figshare.c.3311946, set "12C graphene,
+100 kV" (78 MAADF series, 598 frames, 512×512 float TIFF without metadata; ~3 s per frame, from file time stamps;
+each series stops after the first knock-on vacancy). Stored in `external/susi2016/12C_100kV/` (not in git; licence not
+stated on figshare, so we cite it and do not redistribute it).
+- What a knock-on vacancy looks like there: in most series it grows within 1–2 frames into a dark multi-atom hole.
+  Largest dark blob (smoothed image < reference median − 4 sd, reference = 3rd-last frame): > 2000 px (0.8 % of the
+  frame) in 36 % of the series in the 2nd-last frame and in 60 % in the last frame; median 20 954 px (8 %) in the last.
+  Many vacancies grow under the beam. (Corrected below: Susi et al. also show vacancies refilled within one 2.2 s
+  frame, so growth is not the only outcome.)
+- `hole_check.py`: every pristine atom that `pristine_sputter.py` sees lost in t+1 and t+2 (487 atoms, 140 clusters
+  that the isolation filter had rejected) was checked in the image. Normalised intensity at the lost position
+  (0 = vacuum, 1 = median atom) is 0.31–1.03 (median 0.70); 0 clusters are dark in both frames; crops
+  (`hole_check.png`) show in- Consequence (revised after the Susi 2016 model check below): our movie has neither single vacancies nor holes in
+  pristine regions, but Susi's measured cross-section predicts ~44, so k = 0 means vacancies are refilled or
+  invisible, not that pristine C is hard to knock out.the δ_C bound would tighten slightly (not refit).
+
+## Susi 2016 reproduced, and our thresholds tested on it (`susi2016_check.py`, 2026-12-16)
+Data: per-series doses to the first displacement from their Supplementary Data 2 (Mathematica notebook; extracted to
+`susi2016_doses.json`; N per set = their Supplementary Table 1). The raw TIFFs carry no dose metadata, so doses could not
+be recomputed from the frames themselves. Area per atom 0.0255 nm² as in their notebook; exact exponential-waiting CIs.
+- **Measured cross-sections reproduced** (ours vs paper, mb): 12C 85/90/95/100 kV 1.16/10.9/55.5/330 vs
+  1.2/10.9/56.6/328; 13C 90/95/100 kV 1.92/2.0/12.9 vs 2.0/2.1/13.3 (≤ 4 %; they fitted binned Poisson counts).
+- **Their theory reproduced** with our mf.py and their <v_z²> (3.17e5 / 2.86e5 m²/s², T_eff 457 K) at 21.14 eV: 100 kV
+  325 vs 340 mb (12C), 14.1 vs 18.3 (13C); the low-voltage tail is lower in ours (95 kV 50 vs 59, 85 kV 0.08 vs 0.2):
+  small differences in the E_max(v) formula matter there.
+- **Fitted threshold** (maximum likelihood, 7 sets): their v² 20.97 [20.93, 21.01] eV; with a constant non-knock-on
+  background σ_bg 21.16 [21.10, 21.22] eV, matching their 21.14 (their variance-weighted fit is dominated by the large
+  cross-sections). With our MACE phonons (T_eff 392 K): 20.75 alone, **20.95 [20.90, 21.01] eV with background**.
+- **A non-knock-on floor is needed:** σ_bg = 1.4–1.5 [1.1, 1.9] mb, likelihood gain 92–119 for one parameter.
+  12C 85 kV and 13C 90 kV are 7× and 60–100× above pure knock-on (13C 90 and 95 kV have the same σ ≈ 2 mb). So about
+  1–2 mb of pristine-C loss per atom is not knock-on (e.g. beam-induced chemical etching).
+- **Our thresholds on these data** (obs/pred at 12C 100 kV, their v² / MACE v²): MACE-MP-0 18.53 eV 0.10 / 0.11 (10×
+  too much damage); CP2K PBE RKS 23.35 eV 86 / 185; PBE + spin correction 22.15 eV 5.7 / 8.6; Susi's GPAW PBE 21.88 eV
+  3.4 / 4.8. So DFT overestimates E_d,C by ~1.0–1.2 eV after the spin correction (Susi: all functionals < 1 eV high).
+- **δ_C from Susi's data: 20.95 − 18.53 = +2.4 eV** (MACE v², with background; ±0.05 statistical, ~±0.2 from the
+  velocity model). Our movie gives δ_Si = +2.0 [0.4, 3.35]. **A common MACE offset of ~+2 eV for both sites is
+  consistent**; the earlier "δ_Si < δ_C, constant offset rejected" came only from the pristine k = 0.
+- **Our movie vs Susi:** their 12C 100 kV σ (natural C ≈ 12C) predicts 44 [34, 56] pristine knock-ons in our 21 116
+  pristine C-frames at 6.33e5 e/Å² per frame; we see 0 (`pristine_sputter.py`) and no holes (`hole_check.py`). So σ_eff
+  < 22 mb (95 %): < 9 % of knock-on vacancies survive two 33.5 s frames. Susi's Fig. 1 shows a vacancy refilled within
+  one 2.2 s frame and they attribute their low 100 kV HRTEM point to refilling; with long frames and a contaminated,
+  Si-doped sample, refilling by surface C adatoms is the likely cause. The alternative, a dose overestimated by > 11×,
+  would also shift δ_Si. **Consequence:** the pristine k = 0 bound (δ_C ≥ 4.1) in bayes2d.py / design.py measures
+  vacancy survival, not E_d,C; it should be replaced by the Susi-derived δ_C ≈ +2.4 (done: "Joint fit v2" below).
+
+## Joint fit v2: δ_C from Susi 2016, pristine count as a visibility bound (bayes2d.py v2, design.py v2; 2026-12-16)
+**What changed.** δ_C is no longer fitted to our movie's k = 0. It comes from Susi's dose data (7 sets, 344 events),
+fitted inside bayes2d.py with the same MACE threshold map + δ_C, the same velocity model as for our movie (13C v² scaled
+by Susi's 2.86/3.17) and a free non-knock-on background (0–5 mb, marginalised). The likelihood is then smoothed with
+a Gaussian of sd 0.2 eV for the velocity-model systematic. Our pristine k = 0 now enters as Poisson with mean
+ε·n_C·σ_C·D·f, where ε = visible fraction of knock-on vacancies (detection × survival over two frames), prior uniform
+on [0, 1]. ε replaces the old η.
+
+| event def. | T_eff (Si/C) | dose prior | δ_Si median [95 %] | δ_C median [95 %] | δ_Si − δ_C median [95 %] | P(δ_Si < δ_C) | ε visible, 95 % upper |
+|---|---|---|---|---|---|---|---|
+| jump or loss | 300/300 K | 20 % | 1.94 [0.31, 3.26] | 2.15 [1.75, 2.56] | −0.24 [−1.92, +1.15] | 0.60 | 6.3 % |
+| jump or loss | 410/392 K | 20 % | 1.95 [0.31, 3.29] | 2.45 [2.05, 2.86] | −0.53 [−2.22, +0.87] | 0.74 | 7.7 % |
+| jump or loss | 410/392 K | free | 0.80 [−0.97, 4.28] | 2.45 [2.05, 2.86] | −1.68 [−3.54, +1.84] | 0.78 | 12.8 % |
+| clear jump | 410/392 K | 20 % | 2.67 [1.24, 3.85] | 2.45 [2.05, 2.86] | +0.19 [−1.30, +1.44] | 0.37 | 7.7 % |
+
+(δ_Si lower edge −0.97 = grid edge. log10 f = −0.03 [−0.20, +0.14] with the dose prior. Plot: bayes2d.png.)
+
+- **A constant MACE offset is now consistent** (δ_Si − δ_C contains 0 in every run). MACE-MP-0 underestimates both
+  thresholds by about the same amount: **≈ +2.0 to +2.5 eV**, i.e. E_d,C = 18.53 + 2.45 = 20.98 eV for pristine C.
+  The old "P(δ_Si < δ_C) = 1" came from reading k = 0 as a threshold, which the Susi check ruled out.
+- **DFT:** δ_C(DFT) = +4.8 (RKS) / ≈ +3.6 (spin estimate) lies 1.2–2.4 eV above the Susi-anchored 2.45 [2.05, 2.86];
+  δ_Si(DFT) = +1.8 lies inside [0.3, 3.3]. Our CP2K PBE pristine threshold is too high; the Si-site one is not
+  rejected. (Same for Susi's own GPAW PBE 21.88 eV: 0.9 eV above their fitted 21.1 with their v².)
+- **Pristine vacancies in our movie:** at most 7.7 % (95 %, dose prior) of knock-on vacancies are visible two frames
+  later. Refilling by surface C adatoms (contaminated, Si-rich sample; 33.5 s frames) is the likely reason.
+- The Si-site result barely moves from v1 (2.03 → 1.95 median): it is fixed by the Si jump rate and the dose prior.
+
+### design.py v2
+Same forward model, prior = joint posterior v2 (jump or loss, 410/392 K, dose 20 %). A new movie's pristine count
+carries no δ_C information (visibility ε), so the preposterior only tracks sd(δ_Si) (now 0.76 eV; sd(δ_C) is 0.21 eV
+from Susi). Plot: design.png.
+
+| kV | frames per Si jump | pristine σ_C median [5, 95 %] (b) | Si jumps per pristine knock-on, median [5 %] |
+|---|---|---|---|
+| 70 | 221 | ~0 | 7e8 [6e7] |
+| 80 | 22 | 1e-7 [2e-8, 9e-7] | 6e7 [7e6] |
+| 90 | 8.5 | 0.002 [0.0008, 0.007] | 9e3 [3e3] |
+| 100 | 5.0 | 0.31 [0.19, 0.56] | 113 [56] |
+| 110 | 3.9 | 2.6 [2.1, 3.3] | 19 [13] |
+| 120 | 3.4 | 5.6 [5.1, 6.4] | 10 [8] |
+
+Expected sd(δ_Si) after a new movie (now 0.76 eV): repeat movie 0.42 at 80 kV; 4× frames 0.30 at 80 kV (0.31 at 70 kV);
+repeat with the beam current measured to 5 %: 0.37 at 80–90 kV. 100 kV (this movie's voltage) gives 0.53.
+**Recommendation unchanged:** 80 kV, more frames, beam current measured; pristine damage is negligible below 90 kV
+(> 10³ Si jumps per pristine knock-on). δ_C needs no new experiment; Susi's data already pin it to ±0.2 eV.
+

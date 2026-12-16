@@ -15,18 +15,26 @@ TFS, DT = (float(__import__("os").environ.get("TFS", 120.0)), 0.25)
 DEVICE = __import__("os").environ.get("DEVICE", "cpu")  # "cuda" on a GPU (Colab/Modal)
 THETA, PHI = (float(__import__("os").environ.get(k, 0.0)) for k in ("THETA", "PHI"))
 QUENCH = __import__("os").environ.get("QUENCH", "0") == "1"
-CALC = __import__("os").environ.get("CALC", "mace")  # mace | gfn1 | gfn2 (xTB via tblite; periodic, slower)
-if CALC == "mace":
+CALC = __import__("os").environ.get("CALC", "mace")  # mace | mace_ft | gfn1 | gfn2 (xTB via tblite; periodic, slower)
+# mace_ft: a MACE model fine-tuned on DFT (ft_data.py, curta/ft_train.sbatch); MACE_MODEL = path of the .model file
+if CALC in ("mace", "mace_ft"):
     import torch
     if not hasattr(torch.compiler, "is_compiling"):  # mace-torch 0.3.16 expects torch >= 2.3; Curta CUDA module: 2.1.2
         torch.compiler.is_compiling = torch._dynamo.is_compiling
     from mace.calculators import mace_mp
-    calc = mace_mp(model="medium", default_dtype="float32", device=DEVICE)
+    if CALC == "mace":
+        calc = mace_mp(model="medium", default_dtype="float32", device=DEVICE)
+    else:
+        from mace.calculators import MACECalculator
+        calc = MACECalculator(model_paths=__import__("os").environ["MACE_MODEL"], default_dtype="float32", device=DEVICE)
 else:
     from tblite.ase import TBLite
     calc = TBLite(method={"gfn1": "GFN1-xTB", "gfn2": "GFN2-xTB"}[CALC], electronic_temperature=500.0, verbosity=0)
-MSUF = "" if CALC == "mace" else "_" + CALC  # xTB runs start from structures relaxed with that method (cell too)
+MSUF = "_" + CALC if CALC.startswith("gfn") else ""  # xTB runs start from structures relaxed with that method (cell too)
 base = read(f"models/pristine{MSUF}.extxyz" if case == "pristine" else f"models/Si_sub3{MSUF}.extxyz")
+if CALC == "mace_ft":  # relax positions with the fine-tuned model (cell kept), so the kick starts from its minimum
+    from ase.optimize import FIRE
+    base.calc = calc; FIRE(base, logfile=None).run(fmax=0.01, steps=500); base.calc = None
 sym = np.array(base.get_chemical_symbols())
 if case == "pristine":
     k = int(np.argmin(np.linalg.norm(base.positions[:, :2] - base.cell.diagonal()[:2] / 2, axis=1))); si = None
@@ -38,7 +46,7 @@ ref = base.get_distance(k, si if si is not None else int(np.argsort(base.get_dis
 e1 = np.r_[ref[:2], 0] / np.hypot(*ref[:2]); e2 = np.cross([0, 0, 1], e1)
 th, ph = np.radians(THETA), np.radians(PHI)
 NHAT = np.sin(th) * (np.cos(ph) * e1 + np.sin(ph) * e2) + np.r_[0, 0, sgn * np.cos(th)]  # unit kick direction
-TAG = ("" if CALC == "mace" else CALC + "_") + f"{case}_{'p' if sgn > 0 else 'm'}" + (f"_t{THETA:g}_f{PHI:g}" if THETA > 0 else "") \
+TAG = {"mace": "", "mace_ft": "ft_"}.get(CALC, CALC + "_") + f"{case}_{'p' if sgn > 0 else 'm'}" + (f"_t{THETA:g}_f{PHI:g}" if THETA > 0 else "") \
     + (f"_T{TFS:g}" if TFS != 120.0 else "") + ("_q" if QUENCH else "")
 Z0SI = None if si is None else np.sign(base.positions[si, 2] - np.median(base.positions[:, 2]))
 def classify(a, p0):

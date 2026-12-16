@@ -3,627 +3,252 @@
   {
    "delta": -1.0,
    "rule": "jump or loss",
-   "density": 0.0007
+   "density": 0.0016
   },
   {
-   "delta": -0.96,
+   "delta": -0.9,
    "rule": "jump or loss",
-   "density": 0.0008
-  },
-  {
-   "delta": -0.92,
-   "rule": "jump or loss",
-   "density": 0.001
-  },
-  {
-   "delta": -0.88,
-   "rule": "jump or loss",
-   "density": 0.0011
-  },
-  {
-   "delta": -0.84,
-   "rule": "jump or loss",
-   "density": 0.0013
+   "density": 0.0022
   },
   {
    "delta": -0.8,
    "rule": "jump or loss",
-   "density": 0.0015
+   "density": 0.003
   },
   {
-   "delta": -0.76,
+   "delta": -0.7,
    "rule": "jump or loss",
-   "density": 0.0018
-  },
-  {
-   "delta": -0.72,
-   "rule": "jump or loss",
-   "density": 0.0021
-  },
-  {
-   "delta": -0.68,
-   "rule": "jump or loss",
-   "density": 0.0024
-  },
-  {
-   "delta": -0.64,
-   "rule": "jump or loss",
-   "density": 0.0028
+   "density": 0.0041
   },
   {
    "delta": -0.6,
    "rule": "jump or loss",
-   "density": 0.0032
+   "density": 0.0056
   },
   {
-   "delta": -0.56,
+   "delta": -0.5,
    "rule": "jump or loss",
-   "density": 0.0037
-  },
-  {
-   "delta": -0.52,
-   "rule": "jump or loss",
-   "density": 0.0042
-  },
-  {
-   "delta": -0.48,
-   "rule": "jump or loss",
-   "density": 0.0048
-  },
-  {
-   "delta": -0.44,
-   "rule": "jump or loss",
-   "density": 0.0055
+   "density": 0.0075
   },
   {
    "delta": -0.4,
    "rule": "jump or loss",
-   "density": 0.0062
+   "density": 0.01
   },
   {
-   "delta": -0.36,
-   "rule": "jump or loss",
-   "density": 0.0071
-  },
-  {
-   "delta": -0.32,
-   "rule": "jump or loss",
-   "density": 0.0081
-  },
-  {
-   "delta": -0.28,
-   "rule": "jump or loss",
-   "density": 0.0092
-  },
-  {
-   "delta": -0.24,
-   "rule": "jump or loss",
-   "density": 0.0104
-  },
-  {
-   "delta": -0.2,
-   "rule": "jump or loss",
-   "density": 0.0117
-  },
-  {
-   "delta": -0.16,
+   "delta": -0.3,
    "rule": "jump or loss",
    "density": 0.0132
   },
   {
-   "delta": -0.12,
+   "delta": -0.2,
    "rule": "jump or loss",
-   "density": 0.0148
+   "density": 0.0174
   },
   {
-   "delta": -0.08,
+   "delta": -0.1,
    "rule": "jump or loss",
-   "density": 0.0166
-  },
-  {
-   "delta": -0.04,
-   "rule": "jump or loss",
-   "density": 0.0186
+   "density": 0.0226
   },
   {
    "delta": 0.0,
    "rule": "jump or loss",
-   "density": 0.0209
+   "density": 0.0292
   },
   {
-   "delta": 0.04,
+   "delta": 0.1,
    "rule": "jump or loss",
-   "density": 0.0233
-  },
-  {
-   "delta": 0.08,
-   "rule": "jump or loss",
-   "density": 0.026
-  },
-  {
-   "delta": 0.12,
-   "rule": "jump or loss",
-   "density": 0.0289
-  },
-  {
-   "delta": 0.16,
-   "rule": "jump or loss",
-   "density": 0.0321
+   "density": 0.0373
   },
   {
    "delta": 0.2,
    "rule": "jump or loss",
-   "density": 0.0356
+   "density": 0.0474
   },
   {
-   "delta": 0.24,
+   "delta": 0.3,
    "rule": "jump or loss",
-   "density": 0.0394
-  },
-  {
-   "delta": 0.28,
-   "rule": "jump or loss",
-   "density": 0.0435
-  },
-  {
-   "delta": 0.32,
-   "rule": "jump or loss",
-   "density": 0.0481
-  },
-  {
-   "delta": 0.36,
-   "rule": "jump or loss",
-   "density": 0.0529
+   "density": 0.0595
   },
   {
    "delta": 0.4,
    "rule": "jump or loss",
-   "density": 0.0582
+   "density": 0.0742
   },
   {
-   "delta": 0.44,
+   "delta": 0.5,
    "rule": "jump or loss",
-   "density": 0.0639
-  },
-  {
-   "delta": 0.48,
-   "rule": "jump or loss",
-   "density": 0.07
-  },
-  {
-   "delta": 0.52,
-   "rule": "jump or loss",
-   "density": 0.0765
-  },
-  {
-   "delta": 0.56,
-   "rule": "jump or loss",
-   "density": 0.0836
+   "density": 0.0915
   },
   {
    "delta": 0.6,
    "rule": "jump or loss",
-   "density": 0.0911
+   "density": 0.112
   },
   {
-   "delta": 0.64,
+   "delta": 0.7,
    "rule": "jump or loss",
-   "density": 0.099
-  },
-  {
-   "delta": 0.68,
-   "rule": "jump or loss",
-   "density": 0.1077
-  },
-  {
-   "delta": 0.72,
-   "rule": "jump or loss",
-   "density": 0.1167
-  },
-  {
-   "delta": 0.76,
-   "rule": "jump or loss",
-   "density": 0.1263
+   "density": 0.1354
   },
   {
    "delta": 0.8,
    "rule": "jump or loss",
-   "density": 0.1364
+   "density": 0.1621
   },
   {
-   "delta": 0.84,
+   "delta": 0.9,
    "rule": "jump or loss",
-   "density": 0.1471
-  },
-  {
-   "delta": 0.88,
-   "rule": "jump or loss",
-   "density": 0.1584
-  },
-  {
-   "delta": 0.92,
-   "rule": "jump or loss",
-   "density": 0.17
-  },
-  {
-   "delta": 0.96,
-   "rule": "jump or loss",
-   "density": 0.1825
+   "density": 0.1918
   },
   {
    "delta": 1.0,
    "rule": "jump or loss",
-   "density": 0.1953
+   "density": 0.2248
   },
   {
-   "delta": 1.04,
+   "delta": 1.1,
    "rule": "jump or loss",
-   "density": 0.2087
-  },
-  {
-   "delta": 1.08,
-   "rule": "jump or loss",
-   "density": 0.2226
-  },
-  {
-   "delta": 1.12,
-   "rule": "jump or loss",
-   "density": 0.2368
-  },
-  {
-   "delta": 1.16,
-   "rule": "jump or loss",
-   "density": 0.2516
+   "density": 0.2603
   },
   {
    "delta": 1.2,
    "rule": "jump or loss",
-   "density": 0.2667
+   "density": 0.2975
   },
   {
-   "delta": 1.24,
+   "delta": 1.3,
    "rule": "jump or loss",
-   "density": 0.2823
-  },
-  {
-   "delta": 1.28,
-   "rule": "jump or loss",
-   "density": 0.2979
-  },
-  {
-   "delta": 1.32,
-   "rule": "jump or loss",
-   "density": 0.3139
-  },
-  {
-   "delta": 1.36,
-   "rule": "jump or loss",
-   "density": 0.3301
+   "density": 0.3357
   },
   {
    "delta": 1.4,
    "rule": "jump or loss",
-   "density": 0.3462
+   "density": 0.3744
   },
   {
-   "delta": 1.44,
+   "delta": 1.5,
    "rule": "jump or loss",
-   "density": 0.3626
-  },
-  {
-   "delta": 1.48,
-   "rule": "jump or loss",
-   "density": 0.3785
-  },
-  {
-   "delta": 1.52,
-   "rule": "jump or loss",
-   "density": 0.3947
-  },
-  {
-   "delta": 1.56,
-   "rule": "jump or loss",
-   "density": 0.4104
+   "density": 0.4118
   },
   {
    "delta": 1.6,
    "rule": "jump or loss",
-   "density": 0.4258
+   "density": 0.4465
   },
   {
-   "delta": 1.64,
+   "delta": 1.7,
    "rule": "jump or loss",
-   "density": 0.4406
-  },
-  {
-   "delta": 1.68,
-   "rule": "jump or loss",
-   "density": 0.4549
-  },
-  {
-   "delta": 1.72,
-   "rule": "jump or loss",
-   "density": 0.4687
-  },
-  {
-   "delta": 1.76,
-   "rule": "jump or loss",
-   "density": 0.4815
+   "density": 0.477
   },
   {
    "delta": 1.8,
    "rule": "jump or loss",
-   "density": 0.4936
+   "density": 0.5021
   },
   {
-   "delta": 1.84,
+   "delta": 1.9,
    "rule": "jump or loss",
-   "density": 0.5046
-  },
-  {
-   "delta": 1.88,
-   "rule": "jump or loss",
-   "density": 0.5144
-  },
-  {
-   "delta": 1.92,
-   "rule": "jump or loss",
-   "density": 0.5232
-  },
-  {
-   "delta": 1.96,
-   "rule": "jump or loss",
-   "density": 0.5306
+   "density": 0.52
   },
   {
    "delta": 2.0,
    "rule": "jump or loss",
-   "density": 0.5367
+   "density": 0.5295
   },
   {
-   "delta": 2.04,
+   "delta": 2.1,
    "rule": "jump or loss",
-   "density": 0.5412
-  },
-  {
-   "delta": 2.08,
-   "rule": "jump or loss",
-   "density": 0.5443
-  },
-  {
-   "delta": 2.12,
-   "rule": "jump or loss",
-   "density": 0.5458
-  },
-  {
-   "delta": 2.16,
-   "rule": "jump or loss",
-   "density": 0.5457
+   "density": 0.5301
   },
   {
    "delta": 2.2,
    "rule": "jump or loss",
-   "density": 0.5439
+   "density": 0.5209
   },
   {
-   "delta": 2.24,
+   "delta": 2.3,
    "rule": "jump or loss",
-   "density": 0.5405
-  },
-  {
-   "delta": 2.28,
-   "rule": "jump or loss",
-   "density": 0.5353
-  },
-  {
-   "delta": 2.32,
-   "rule": "jump or loss",
-   "density": 0.5285
-  },
-  {
-   "delta": 2.36,
-   "rule": "jump or loss",
-   "density": 0.5201
+   "density": 0.5023
   },
   {
    "delta": 2.4,
    "rule": "jump or loss",
-   "density": 0.5101
+   "density": 0.4746
   },
   {
-   "delta": 2.44,
+   "delta": 2.5,
    "rule": "jump or loss",
-   "density": 0.4985
-  },
-  {
-   "delta": 2.48,
-   "rule": "jump or loss",
-   "density": 0.4854
-  },
-  {
-   "delta": 2.52,
-   "rule": "jump or loss",
-   "density": 0.4711
-  },
-  {
-   "delta": 2.56,
-   "rule": "jump or loss",
-   "density": 0.4554
+   "density": 0.4393
   },
   {
    "delta": 2.6,
    "rule": "jump or loss",
-   "density": 0.4386
+   "density": 0.3979
   },
   {
-   "delta": 2.64,
+   "delta": 2.7,
    "rule": "jump or loss",
-   "density": 0.4211
-  },
-  {
-   "delta": 2.68,
-   "rule": "jump or loss",
-   "density": 0.4023
-  },
-  {
-   "delta": 2.72,
-   "rule": "jump or loss",
-   "density": 0.383
-  },
-  {
-   "delta": 2.76,
-   "rule": "jump or loss",
-   "density": 0.3634
+   "density": 0.3521
   },
   {
    "delta": 2.8,
    "rule": "jump or loss",
-   "density": 0.343
+   "density": 0.3037
   },
   {
-   "delta": 2.84,
+   "delta": 2.9,
    "rule": "jump or loss",
-   "density": 0.3222
-  },
-  {
-   "delta": 2.88,
-   "rule": "jump or loss",
-   "density": 0.3017
-  },
-  {
-   "delta": 2.92,
-   "rule": "jump or loss",
-   "density": 0.2813
-  },
-  {
-   "delta": 2.96,
-   "rule": "jump or loss",
-   "density": 0.2607
+   "density": 0.2557
   },
   {
    "delta": 3.0,
    "rule": "jump or loss",
-   "density": 0.2411
+   "density": 0.2096
   },
   {
-   "delta": 3.04,
+   "delta": 3.1,
    "rule": "jump or loss",
-   "density": 0.2214
-  },
-  {
-   "delta": 3.08,
-   "rule": "jump or loss",
-   "density": 0.2025
-  },
-  {
-   "delta": 3.12,
-   "rule": "jump or loss",
-   "density": 0.1843
-  },
-  {
-   "delta": 3.16,
-   "rule": "jump or loss",
-   "density": 0.1667
+   "density": 0.1673
   },
   {
    "delta": 3.2,
    "rule": "jump or loss",
-   "density": 0.1503
+   "density": 0.1298
   },
   {
-   "delta": 3.24,
+   "delta": 3.3,
    "rule": "jump or loss",
-   "density": 0.1348
-  },
-  {
-   "delta": 3.28,
-   "rule": "jump or loss",
-   "density": 0.12
-  },
-  {
-   "delta": 3.32,
-   "rule": "jump or loss",
-   "density": 0.1065
-  },
-  {
-   "delta": 3.36,
-   "rule": "jump or loss",
-   "density": 0.0939
+   "density": 0.0975
   },
   {
    "delta": 3.4,
    "rule": "jump or loss",
-   "density": 0.0821
+   "density": 0.0711
   },
   {
-   "delta": 3.44,
+   "delta": 3.5,
    "rule": "jump or loss",
-   "density": 0.0717
-  },
-  {
-   "delta": 3.48,
-   "rule": "jump or loss",
-   "density": 0.0621
-  },
-  {
-   "delta": 3.52,
-   "rule": "jump or loss",
-   "density": 0.0535
-  },
-  {
-   "delta": 3.56,
-   "rule": "jump or loss",
-   "density": 0.0458
+   "density": 0.0502
   },
   {
    "delta": 3.6,
    "rule": "jump or loss",
-   "density": 0.0389
+   "density": 0.0343
   },
   {
-   "delta": 3.64,
+   "delta": 3.7,
    "rule": "jump or loss",
-   "density": 0.0329
-  },
-  {
-   "delta": 3.68,
-   "rule": "jump or loss",
-   "density": 0.0275
-  },
-  {
-   "delta": 3.72,
-   "rule": "jump or loss",
-   "density": 0.023
-  },
-  {
-   "delta": 3.76,
-   "rule": "jump or loss",
-   "density": 0.019
+   "density": 0.0228
   },
   {
    "delta": 3.8,
    "rule": "jump or loss",
-   "density": 0.0156
+   "density": 0.0145
   },
   {
-   "delta": 3.84,
+   "delta": 3.9,
    "rule": "jump or loss",
-   "density": 0.0128
-  },
-  {
-   "delta": 3.88,
-   "rule": "jump or loss",
-   "density": 0.0103
-  },
-  {
-   "delta": 3.92,
-   "rule": "jump or loss",
-   "density": 0.0083
-  },
-  {
-   "delta": 3.96,
-   "rule": "jump or loss",
-   "density": 0.0066
+   "density": 0.0088
   },
   {
    "delta": 4.0,
@@ -631,74 +256,29 @@
    "density": 0.0052
   },
   {
-   "delta": 4.04,
+   "delta": 4.1,
    "rule": "jump or loss",
-   "density": 0.0041
-  },
-  {
-   "delta": 4.08,
-   "rule": "jump or loss",
-   "density": 0.0032
-  },
-  {
-   "delta": 4.12,
-   "rule": "jump or loss",
-   "density": 0.0025
-  },
-  {
-   "delta": 4.16,
-   "rule": "jump or loss",
-   "density": 0.0019
+   "density": 0.003
   },
   {
    "delta": 4.2,
    "rule": "jump or loss",
-   "density": 0.0014
+   "density": 0.0016
   },
   {
-   "delta": 4.24,
+   "delta": 4.3,
    "rule": "jump or loss",
-   "density": 0.0011
-  },
-  {
-   "delta": 4.28,
-   "rule": "jump or loss",
-   "density": 0.0008
-  },
-  {
-   "delta": 4.32,
-   "rule": "jump or loss",
-   "density": 0.0006
-  },
-  {
-   "delta": 4.36,
-   "rule": "jump or loss",
-   "density": 0.0004
+   "density": 0.0009
   },
   {
    "delta": 4.4,
    "rule": "jump or loss",
-   "density": 0.0003
+   "density": 0.0004
   },
   {
-   "delta": 4.44,
+   "delta": 4.5,
    "rule": "jump or loss",
    "density": 0.0002
-  },
-  {
-   "delta": 4.48,
-   "rule": "jump or loss",
-   "density": 0.0002
-  },
-  {
-   "delta": 4.52,
-   "rule": "jump or loss",
-   "density": 0.0001
-  },
-  {
-   "delta": 4.56,
-   "rule": "jump or loss",
-   "density": 0.0001
   },
   {
    "delta": 4.6,
@@ -706,22 +286,7 @@
    "density": 0.0001
   },
   {
-   "delta": 4.64,
-   "rule": "jump or loss",
-   "density": 0.0
-  },
-  {
-   "delta": 4.68,
-   "rule": "jump or loss",
-   "density": 0.0
-  },
-  {
-   "delta": 4.72,
-   "rule": "jump or loss",
-   "density": 0.0
-  },
-  {
-   "delta": 4.76,
+   "delta": 4.7,
    "rule": "jump or loss",
    "density": 0.0
   },
@@ -731,22 +296,7 @@
    "density": 0.0
   },
   {
-   "delta": 4.84,
-   "rule": "jump or loss",
-   "density": 0.0
-  },
-  {
-   "delta": 4.88,
-   "rule": "jump or loss",
-   "density": 0.0
-  },
-  {
-   "delta": 4.92,
-   "rule": "jump or loss",
-   "density": 0.0
-  },
-  {
-   "delta": 4.96,
+   "delta": 4.9,
    "rule": "jump or loss",
    "density": 0.0
   },
@@ -756,22 +306,7 @@
    "density": 0.0
   },
   {
-   "delta": 5.04,
-   "rule": "jump or loss",
-   "density": 0.0
-  },
-  {
-   "delta": 5.08,
-   "rule": "jump or loss",
-   "density": 0.0
-  },
-  {
-   "delta": 5.12,
-   "rule": "jump or loss",
-   "density": 0.0
-  },
-  {
-   "delta": 5.16,
+   "delta": 5.1,
    "rule": "jump or loss",
    "density": 0.0
   },
@@ -781,22 +316,7 @@
    "density": 0.0
   },
   {
-   "delta": 5.24,
-   "rule": "jump or loss",
-   "density": 0.0
-  },
-  {
-   "delta": 5.28,
-   "rule": "jump or loss",
-   "density": 0.0
-  },
-  {
-   "delta": 5.32,
-   "rule": "jump or loss",
-   "density": 0.0
-  },
-  {
-   "delta": 5.36,
+   "delta": 5.3,
    "rule": "jump or loss",
    "density": 0.0
   },
@@ -806,22 +326,7 @@
    "density": 0.0
   },
   {
-   "delta": 5.44,
-   "rule": "jump or loss",
-   "density": 0.0
-  },
-  {
-   "delta": 5.48,
-   "rule": "jump or loss",
-   "density": 0.0
-  },
-  {
-   "delta": 5.52,
-   "rule": "jump or loss",
-   "density": 0.0
-  },
-  {
-   "delta": 5.56,
+   "delta": 5.5,
    "rule": "jump or loss",
    "density": 0.0
   },
@@ -831,22 +336,7 @@
    "density": 0.0
   },
   {
-   "delta": 5.64,
-   "rule": "jump or loss",
-   "density": 0.0
-  },
-  {
-   "delta": 5.68,
-   "rule": "jump or loss",
-   "density": 0.0
-  },
-  {
-   "delta": 5.72,
-   "rule": "jump or loss",
-   "density": 0.0
-  },
-  {
-   "delta": 5.76,
+   "delta": 5.7,
    "rule": "jump or loss",
    "density": 0.0
   },
@@ -856,22 +346,7 @@
    "density": 0.0
   },
   {
-   "delta": 5.84,
-   "rule": "jump or loss",
-   "density": 0.0
-  },
-  {
-   "delta": 5.88,
-   "rule": "jump or loss",
-   "density": 0.0
-  },
-  {
-   "delta": 5.92,
-   "rule": "jump or loss",
-   "density": 0.0
-  },
-  {
-   "delta": 5.96,
+   "delta": 5.9,
    "rule": "jump or loss",
    "density": 0.0
   },
@@ -882,753 +357,658 @@
   },
   {
    "delta": -1.0,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": -0.9,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": -0.8,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": -0.7,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": -0.6,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": -0.5,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": -0.4,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": -0.3,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": -0.2,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": -0.1,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 0.0,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 0.1,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 0.2,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 0.3,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 0.4,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 0.5,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 0.6,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 0.7,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 0.8,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 0.9,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 1.0,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 1.1,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 1.2,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 1.3,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 1.4,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 1.5,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 1.6,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0002
+  },
+  {
+   "delta": 1.7,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0016
+  },
+  {
+   "delta": 1.8,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0086
+  },
+  {
+   "delta": 1.9,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0378
+  },
+  {
+   "delta": 2.0,
+   "rule": "pristine \u03b4_C",
+   "density": 0.1315
+  },
+  {
+   "delta": 2.1,
+   "rule": "pristine \u03b4_C",
+   "density": 0.3572
+  },
+  {
+   "delta": 2.2,
+   "rule": "pristine \u03b4_C",
+   "density": 0.7769
+  },
+  {
+   "delta": 2.3,
+   "rule": "pristine \u03b4_C",
+   "density": 1.3232
+  },
+  {
+   "delta": 2.4,
+   "rule": "pristine \u03b4_C",
+   "density": 1.792
+  },
+  {
+   "delta": 2.5,
+   "rule": "pristine \u03b4_C",
+   "density": 1.9217
+  },
+  {
+   "delta": 2.6,
+   "rule": "pristine \u03b4_C",
+   "density": 1.6229
+  },
+  {
+   "delta": 2.7,
+   "rule": "pristine \u03b4_C",
+   "density": 1.0894
+  },
+  {
+   "delta": 2.8,
+   "rule": "pristine \u03b4_C",
+   "density": 0.5676
+  },
+  {
+   "delta": 2.9,
+   "rule": "pristine \u03b4_C",
+   "density": 0.2402
+  },
+  {
+   "delta": 3.0,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0777
+  },
+  {
+   "delta": 3.1,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0203
+  },
+  {
+   "delta": 3.2,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0042
+  },
+  {
+   "delta": 3.3,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0007
+  },
+  {
+   "delta": 3.4,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0001
+  },
+  {
+   "delta": 3.5,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 3.6,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 3.7,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 3.8,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 3.9,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 4.0,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 4.1,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 4.2,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 4.3,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 4.4,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 4.5,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 4.6,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 4.7,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 4.8,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 4.9,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 5.0,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 5.1,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 5.2,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 5.3,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 5.4,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 5.5,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 5.6,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 5.7,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 5.8,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 5.9,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": 6.0,
+   "rule": "pristine \u03b4_C",
+   "density": 0.0
+  },
+  {
+   "delta": -1.0,
    "rule": "clear jump",
    "density": 0.0
   },
   {
-   "delta": -0.96,
-   "rule": "clear jump",
-   "density": 0.0
-  },
-  {
-   "delta": -0.92,
-   "rule": "clear jump",
-   "density": 0.0
-  },
-  {
-   "delta": -0.88,
-   "rule": "clear jump",
-   "density": 0.0
-  },
-  {
-   "delta": -0.84,
+   "delta": -0.9,
    "rule": "clear jump",
    "density": 0.0
   },
   {
    "delta": -0.8,
    "rule": "clear jump",
-   "density": 0.0
+   "density": 0.0001
   },
   {
-   "delta": -0.76,
+   "delta": -0.7,
    "rule": "clear jump",
-   "density": 0.0
-  },
-  {
-   "delta": -0.72,
-   "rule": "clear jump",
-   "density": 0.0
-  },
-  {
-   "delta": -0.68,
-   "rule": "clear jump",
-   "density": 0.0
-  },
-  {
-   "delta": -0.64,
-   "rule": "clear jump",
-   "density": 0.0
+   "density": 0.0001
   },
   {
    "delta": -0.6,
    "rule": "clear jump",
-   "density": 0.0
+   "density": 0.0001
   },
   {
-   "delta": -0.56,
+   "delta": -0.5,
    "rule": "clear jump",
-   "density": 0.0
-  },
-  {
-   "delta": -0.52,
-   "rule": "clear jump",
-   "density": 0.0
-  },
-  {
-   "delta": -0.48,
-   "rule": "clear jump",
-   "density": 0.0
-  },
-  {
-   "delta": -0.44,
-   "rule": "clear jump",
-   "density": 0.0
+   "density": 0.0002
   },
   {
    "delta": -0.4,
    "rule": "clear jump",
-   "density": 0.0001
+   "density": 0.0003
   },
   {
-   "delta": -0.36,
+   "delta": -0.3,
    "rule": "clear jump",
-   "density": 0.0001
-  },
-  {
-   "delta": -0.32,
-   "rule": "clear jump",
-   "density": 0.0001
-  },
-  {
-   "delta": -0.28,
-   "rule": "clear jump",
-   "density": 0.0001
-  },
-  {
-   "delta": -0.24,
-   "rule": "clear jump",
-   "density": 0.0001
+   "density": 0.0004
   },
   {
    "delta": -0.2,
    "rule": "clear jump",
-   "density": 0.0002
-  },
-  {
-   "delta": -0.16,
-   "rule": "clear jump",
-   "density": 0.0002
-  },
-  {
-   "delta": -0.12,
-   "rule": "clear jump",
-   "density": 0.0003
-  },
-  {
-   "delta": -0.08,
-   "rule": "clear jump",
-   "density": 0.0003
-  },
-  {
-   "delta": -0.04,
-   "rule": "clear jump",
-   "density": 0.0004
-  },
-  {
-   "delta": 0.0,
-   "rule": "clear jump",
-   "density": 0.0005
-  },
-  {
-   "delta": 0.04,
-   "rule": "clear jump",
    "density": 0.0006
   },
   {
-   "delta": 0.08,
-   "rule": "clear jump",
-   "density": 0.0007
-  },
-  {
-   "delta": 0.12,
+   "delta": -0.1,
    "rule": "clear jump",
    "density": 0.0009
   },
   {
-   "delta": 0.16,
-   "rule": "clear jump",
-   "density": 0.0011
-  },
-  {
-   "delta": 0.2,
+   "delta": 0.0,
    "rule": "clear jump",
    "density": 0.0013
   },
   {
-   "delta": 0.24,
-   "rule": "clear jump",
-   "density": 0.0015
-  },
-  {
-   "delta": 0.28,
-   "rule": "clear jump",
-   "density": 0.0018
-  },
-  {
-   "delta": 0.32,
-   "rule": "clear jump",
-   "density": 0.0021
-  },
-  {
-   "delta": 0.36,
-   "rule": "clear jump",
-   "density": 0.0025
-  },
-  {
-   "delta": 0.4,
-   "rule": "clear jump",
-   "density": 0.003
-  },
-  {
-   "delta": 0.44,
-   "rule": "clear jump",
-   "density": 0.0035
-  },
-  {
-   "delta": 0.48,
-   "rule": "clear jump",
-   "density": 0.0041
-  },
-  {
-   "delta": 0.52,
-   "rule": "clear jump",
-   "density": 0.0048
-  },
-  {
-   "delta": 0.56,
-   "rule": "clear jump",
-   "density": 0.0056
-  },
-  {
-   "delta": 0.6,
-   "rule": "clear jump",
-   "density": 0.0066
-  },
-  {
-   "delta": 0.64,
-   "rule": "clear jump",
-   "density": 0.0076
-  },
-  {
-   "delta": 0.68,
-   "rule": "clear jump",
-   "density": 0.0088
-  },
-  {
-   "delta": 0.72,
-   "rule": "clear jump",
-   "density": 0.0102
-  },
-  {
-   "delta": 0.76,
-   "rule": "clear jump",
-   "density": 0.0117
-  },
-  {
-   "delta": 0.8,
-   "rule": "clear jump",
-   "density": 0.0135
-  },
-  {
-   "delta": 0.84,
-   "rule": "clear jump",
-   "density": 0.0155
-  },
-  {
-   "delta": 0.88,
-   "rule": "clear jump",
-   "density": 0.0177
-  },
-  {
-   "delta": 0.92,
-   "rule": "clear jump",
-   "density": 0.0201
-  },
-  {
-   "delta": 0.96,
-   "rule": "clear jump",
-   "density": 0.023
-  },
-  {
-   "delta": 1.0,
-   "rule": "clear jump",
-   "density": 0.026
-  },
-  {
-   "delta": 1.04,
-   "rule": "clear jump",
-   "density": 0.0295
-  },
-  {
-   "delta": 1.08,
-   "rule": "clear jump",
-   "density": 0.0334
-  },
-  {
-   "delta": 1.12,
-   "rule": "clear jump",
-   "density": 0.0376
-  },
-  {
-   "delta": 1.16,
-   "rule": "clear jump",
-   "density": 0.0423
-  },
-  {
-   "delta": 1.2,
-   "rule": "clear jump",
-   "density": 0.0474
-  },
-  {
-   "delta": 1.24,
-   "rule": "clear jump",
-   "density": 0.0532
-  },
-  {
-   "delta": 1.28,
-   "rule": "clear jump",
-   "density": 0.0594
-  },
-  {
-   "delta": 1.32,
-   "rule": "clear jump",
-   "density": 0.0662
-  },
-  {
-   "delta": 1.36,
-   "rule": "clear jump",
-   "density": 0.0737
-  },
-  {
-   "delta": 1.4,
-   "rule": "clear jump",
-   "density": 0.0817
-  },
-  {
-   "delta": 1.44,
-   "rule": "clear jump",
-   "density": 0.0906
-  },
-  {
-   "delta": 1.48,
-   "rule": "clear jump",
-   "density": 0.1001
-  },
-  {
-   "delta": 1.52,
-   "rule": "clear jump",
-   "density": 0.1104
-  },
-  {
-   "delta": 1.56,
-   "rule": "clear jump",
-   "density": 0.1215
-  },
-  {
-   "delta": 1.6,
-   "rule": "clear jump",
-   "density": 0.1334
-  },
-  {
-   "delta": 1.64,
-   "rule": "clear jump",
-   "density": 0.146
-  },
-  {
-   "delta": 1.68,
-   "rule": "clear jump",
-   "density": 0.1595
-  },
-  {
-   "delta": 1.72,
-   "rule": "clear jump",
-   "density": 0.174
-  },
-  {
-   "delta": 1.76,
-   "rule": "clear jump",
-   "density": 0.1891
-  },
-  {
-   "delta": 1.8,
-   "rule": "clear jump",
-   "density": 0.2054
-  },
-  {
-   "delta": 1.84,
-   "rule": "clear jump",
-   "density": 0.2223
-  },
-  {
-   "delta": 1.88,
-   "rule": "clear jump",
-   "density": 0.2399
-  },
-  {
-   "delta": 1.92,
-   "rule": "clear jump",
-   "density": 0.2585
-  },
-  {
-   "delta": 1.96,
-   "rule": "clear jump",
-   "density": 0.2776
-  },
-  {
-   "delta": 2.0,
-   "rule": "clear jump",
-   "density": 0.2976
-  },
-  {
-   "delta": 2.04,
-   "rule": "clear jump",
-   "density": 0.3178
-  },
-  {
-   "delta": 2.08,
-   "rule": "clear jump",
-   "density": 0.339
-  },
-  {
-   "delta": 2.12,
-   "rule": "clear jump",
-   "density": 0.3603
-  },
-  {
-   "delta": 2.16,
-   "rule": "clear jump",
-   "density": 0.3819
-  },
-  {
-   "delta": 2.2,
-   "rule": "clear jump",
-   "density": 0.4037
-  },
-  {
-   "delta": 2.24,
-   "rule": "clear jump",
-   "density": 0.4255
-  },
-  {
-   "delta": 2.28,
-   "rule": "clear jump",
-   "density": 0.4472
-  },
-  {
-   "delta": 2.32,
-   "rule": "clear jump",
-   "density": 0.4686
-  },
-  {
-   "delta": 2.36,
-   "rule": "clear jump",
-   "density": 0.4895
-  },
-  {
-   "delta": 2.4,
-   "rule": "clear jump",
-   "density": 0.5097
-  },
-  {
-   "delta": 2.44,
-   "rule": "clear jump",
-   "density": 0.529
-  },
-  {
-   "delta": 2.48,
-   "rule": "clear jump",
-   "density": 0.5474
-  },
-  {
-   "delta": 2.52,
-   "rule": "clear jump",
-   "density": 0.5643
-  },
-  {
-   "delta": 2.56,
-   "rule": "clear jump",
-   "density": 0.5798
-  },
-  {
-   "delta": 2.6,
-   "rule": "clear jump",
-   "density": 0.5936
-  },
-  {
-   "delta": 2.64,
-   "rule": "clear jump",
-   "density": 0.6054
-  },
-  {
-   "delta": 2.68,
-   "rule": "clear jump",
-   "density": 0.6154
-  },
-  {
-   "delta": 2.72,
-   "rule": "clear jump",
-   "density": 0.6231
-  },
-  {
-   "delta": 2.76,
-   "rule": "clear jump",
-   "density": 0.6284
-  },
-  {
-   "delta": 2.8,
-   "rule": "clear jump",
-   "density": 0.6313
-  },
-  {
-   "delta": 2.84,
-   "rule": "clear jump",
-   "density": 0.6317
-  },
-  {
-   "delta": 2.88,
-   "rule": "clear jump",
-   "density": 0.6295
-  },
-  {
-   "delta": 2.92,
-   "rule": "clear jump",
-   "density": 0.6246
-  },
-  {
-   "delta": 2.96,
-   "rule": "clear jump",
-   "density": 0.617
-  },
-  {
-   "delta": 3.0,
-   "rule": "clear jump",
-   "density": 0.607
-  },
-  {
-   "delta": 3.04,
-   "rule": "clear jump",
-   "density": 0.5943
-  },
-  {
-   "delta": 3.08,
-   "rule": "clear jump",
-   "density": 0.5792
-  },
-  {
-   "delta": 3.12,
-   "rule": "clear jump",
-   "density": 0.5619
-  },
-  {
-   "delta": 3.16,
-   "rule": "clear jump",
-   "density": 0.5423
-  },
-  {
-   "delta": 3.2,
-   "rule": "clear jump",
-   "density": 0.5211
-  },
-  {
-   "delta": 3.24,
-   "rule": "clear jump",
-   "density": 0.4982
-  },
-  {
-   "delta": 3.28,
-   "rule": "clear jump",
-   "density": 0.4736
-  },
-  {
-   "delta": 3.32,
-   "rule": "clear jump",
-   "density": 0.4483
-  },
-  {
-   "delta": 3.36,
-   "rule": "clear jump",
-   "density": 0.4218
-  },
-  {
-   "delta": 3.4,
-   "rule": "clear jump",
-   "density": 0.3946
-  },
-  {
-   "delta": 3.44,
-   "rule": "clear jump",
-   "density": 0.3676
-  },
-  {
-   "delta": 3.48,
-   "rule": "clear jump",
-   "density": 0.3404
-  },
-  {
-   "delta": 3.52,
-   "rule": "clear jump",
-   "density": 0.3133
-  },
-  {
-   "delta": 3.56,
-   "rule": "clear jump",
-   "density": 0.2868
-  },
-  {
-   "delta": 3.6,
-   "rule": "clear jump",
-   "density": 0.2608
-  },
-  {
-   "delta": 3.64,
-   "rule": "clear jump",
-   "density": 0.236
-  },
-  {
-   "delta": 3.68,
-   "rule": "clear jump",
-   "density": 0.2119
-  },
-  {
-   "delta": 3.72,
-   "rule": "clear jump",
-   "density": 0.1896
-  },
-  {
-   "delta": 3.76,
-   "rule": "clear jump",
-   "density": 0.1683
-  },
-  {
-   "delta": 3.8,
-   "rule": "clear jump",
-   "density": 0.1482
-  },
-  {
-   "delta": 3.84,
-   "rule": "clear jump",
-   "density": 0.1301
-  },
-  {
-   "delta": 3.88,
-   "rule": "clear jump",
-   "density": 0.113
-  },
-  {
-   "delta": 3.92,
-   "rule": "clear jump",
-   "density": 0.0978
-  },
-  {
-   "delta": 3.96,
-   "rule": "clear jump",
-   "density": 0.0841
-  },
-  {
-   "delta": 4.0,
-   "rule": "clear jump",
-   "density": 0.0716
-  },
-  {
-   "delta": 4.04,
-   "rule": "clear jump",
-   "density": 0.0606
-  },
-  {
-   "delta": 4.08,
-   "rule": "clear jump",
-   "density": 0.0509
-  },
-  {
-   "delta": 4.12,
-   "rule": "clear jump",
-   "density": 0.0425
-  },
-  {
-   "delta": 4.16,
-   "rule": "clear jump",
-   "density": 0.0351
-  },
-  {
-   "delta": 4.2,
-   "rule": "clear jump",
-   "density": 0.0288
-  },
-  {
-   "delta": 4.24,
-   "rule": "clear jump",
-   "density": 0.0235
-  },
-  {
-   "delta": 4.28,
-   "rule": "clear jump",
-   "density": 0.019
-  },
-  {
-   "delta": 4.32,
-   "rule": "clear jump",
-   "density": 0.0152
-  },
-  {
-   "delta": 4.36,
-   "rule": "clear jump",
-   "density": 0.0121
-  },
-  {
-   "delta": 4.4,
-   "rule": "clear jump",
-   "density": 0.0095
-  },
-  {
-   "delta": 4.44,
-   "rule": "clear jump",
-   "density": 0.0074
-  },
-  {
-   "delta": 4.48,
-   "rule": "clear jump",
-   "density": 0.0057
-  },
-  {
-   "delta": 4.52,
-   "rule": "clear jump",
-   "density": 0.0044
-  },
-  {
-   "delta": 4.56,
-   "rule": "clear jump",
-   "density": 0.0034
-  },
-  {
-   "delta": 4.6,
-   "rule": "clear jump",
-   "density": 0.0025
-  },
-  {
-   "delta": 4.64,
+   "delta": 0.1,
    "rule": "clear jump",
    "density": 0.0019
   },
   {
-   "delta": 4.68,
+   "delta": 0.2,
    "rule": "clear jump",
-   "density": 0.0014
+   "density": 0.0027
   },
   {
-   "delta": 4.72,
+   "delta": 0.3,
    "rule": "clear jump",
-   "density": 0.001
+   "density": 0.0038
   },
   {
-   "delta": 4.76,
+   "delta": 0.4,
    "rule": "clear jump",
-   "density": 0.0007
+   "density": 0.0054
+  },
+  {
+   "delta": 0.5,
+   "rule": "clear jump",
+   "density": 0.0076
+  },
+  {
+   "delta": 0.6,
+   "rule": "clear jump",
+   "density": 0.0106
+  },
+  {
+   "delta": 0.7,
+   "rule": "clear jump",
+   "density": 0.0145
+  },
+  {
+   "delta": 0.8,
+   "rule": "clear jump",
+   "density": 0.0198
+  },
+  {
+   "delta": 0.9,
+   "rule": "clear jump",
+   "density": 0.0267
+  },
+  {
+   "delta": 1.0,
+   "rule": "clear jump",
+   "density": 0.0358
+  },
+  {
+   "delta": 1.1,
+   "rule": "clear jump",
+   "density": 0.0472
+  },
+  {
+   "delta": 1.2,
+   "rule": "clear jump",
+   "density": 0.0617
+  },
+  {
+   "delta": 1.3,
+   "rule": "clear jump",
+   "density": 0.0795
+  },
+  {
+   "delta": 1.4,
+   "rule": "clear jump",
+   "density": 0.1015
+  },
+  {
+   "delta": 1.5,
+   "rule": "clear jump",
+   "density": 0.1279
+  },
+  {
+   "delta": 1.6,
+   "rule": "clear jump",
+   "density": 0.1591
+  },
+  {
+   "delta": 1.7,
+   "rule": "clear jump",
+   "density": 0.1951
+  },
+  {
+   "delta": 1.8,
+   "rule": "clear jump",
+   "density": 0.236
+  },
+  {
+   "delta": 1.9,
+   "rule": "clear jump",
+   "density": 0.2812
+  },
+  {
+   "delta": 2.0,
+   "rule": "clear jump",
+   "density": 0.3297
+  },
+  {
+   "delta": 2.1,
+   "rule": "clear jump",
+   "density": 0.3803
+  },
+  {
+   "delta": 2.2,
+   "rule": "clear jump",
+   "density": 0.4318
+  },
+  {
+   "delta": 2.3,
+   "rule": "clear jump",
+   "density": 0.4809
+  },
+  {
+   "delta": 2.4,
+   "rule": "clear jump",
+   "density": 0.526
+  },
+  {
+   "delta": 2.5,
+   "rule": "clear jump",
+   "density": 0.5636
+  },
+  {
+   "delta": 2.6,
+   "rule": "clear jump",
+   "density": 0.5915
+  },
+  {
+   "delta": 2.7,
+   "rule": "clear jump",
+   "density": 0.6073
+  },
+  {
+   "delta": 2.8,
+   "rule": "clear jump",
+   "density": 0.6093
+  },
+  {
+   "delta": 2.9,
+   "rule": "clear jump",
+   "density": 0.5964
+  },
+  {
+   "delta": 3.0,
+   "rule": "clear jump",
+   "density": 0.5691
+  },
+  {
+   "delta": 3.1,
+   "rule": "clear jump",
+   "density": 0.5288
+  },
+  {
+   "delta": 3.2,
+   "rule": "clear jump",
+   "density": 0.4778
+  },
+  {
+   "delta": 3.3,
+   "rule": "clear jump",
+   "density": 0.4187
+  },
+  {
+   "delta": 3.4,
+   "rule": "clear jump",
+   "density": 0.356
+  },
+  {
+   "delta": 3.5,
+   "rule": "clear jump",
+   "density": 0.2932
+  },
+  {
+   "delta": 3.6,
+   "rule": "clear jump",
+   "density": 0.2336
+  },
+  {
+   "delta": 3.7,
+   "rule": "clear jump",
+   "density": 0.1804
+  },
+  {
+   "delta": 3.8,
+   "rule": "clear jump",
+   "density": 0.1337
+  },
+  {
+   "delta": 3.9,
+   "rule": "clear jump",
+   "density": 0.0954
+  },
+  {
+   "delta": 4.0,
+   "rule": "clear jump",
+   "density": 0.0658
+  },
+  {
+   "delta": 4.1,
+   "rule": "clear jump",
+   "density": 0.0434
+  },
+  {
+   "delta": 4.2,
+   "rule": "clear jump",
+   "density": 0.0276
+  },
+  {
+   "delta": 4.3,
+   "rule": "clear jump",
+   "density": 0.0169
+  },
+  {
+   "delta": 4.4,
+   "rule": "clear jump",
+   "density": 0.0099
+  },
+  {
+   "delta": 4.5,
+   "rule": "clear jump",
+   "density": 0.0055
+  },
+  {
+   "delta": 4.6,
+   "rule": "clear jump",
+   "density": 0.0029
+  },
+  {
+   "delta": 4.7,
+   "rule": "clear jump",
+   "density": 0.0015
   },
   {
    "delta": 4.8,
    "rule": "clear jump",
-   "density": 0.0005
+   "density": 0.0007
   },
   {
-   "delta": 4.84,
-   "rule": "clear jump",
-   "density": 0.0004
-  },
-  {
-   "delta": 4.88,
+   "delta": 4.9,
    "rule": "clear jump",
    "density": 0.0003
-  },
-  {
-   "delta": 4.92,
-   "rule": "clear jump",
-   "density": 0.0002
-  },
-  {
-   "delta": 4.96,
-   "rule": "clear jump",
-   "density": 0.0001
   },
   {
    "delta": 5.0,
@@ -1636,24 +1016,9 @@
    "density": 0.0001
   },
   {
-   "delta": 5.04,
+   "delta": 5.1,
    "rule": "clear jump",
    "density": 0.0001
-  },
-  {
-   "delta": 5.08,
-   "rule": "clear jump",
-   "density": 0.0
-  },
-  {
-   "delta": 5.12,
-   "rule": "clear jump",
-   "density": 0.0
-  },
-  {
-   "delta": 5.16,
-   "rule": "clear jump",
-   "density": 0.0
   },
   {
    "delta": 5.2,
@@ -1661,22 +1026,7 @@
    "density": 0.0
   },
   {
-   "delta": 5.24,
-   "rule": "clear jump",
-   "density": 0.0
-  },
-  {
-   "delta": 5.28,
-   "rule": "clear jump",
-   "density": 0.0
-  },
-  {
-   "delta": 5.32,
-   "rule": "clear jump",
-   "density": 0.0
-  },
-  {
-   "delta": 5.36,
+   "delta": 5.3,
    "rule": "clear jump",
    "density": 0.0
   },
@@ -1686,22 +1036,7 @@
    "density": 0.0
   },
   {
-   "delta": 5.44,
-   "rule": "clear jump",
-   "density": 0.0
-  },
-  {
-   "delta": 5.48,
-   "rule": "clear jump",
-   "density": 0.0
-  },
-  {
-   "delta": 5.52,
-   "rule": "clear jump",
-   "density": 0.0
-  },
-  {
-   "delta": 5.56,
+   "delta": 5.5,
    "rule": "clear jump",
    "density": 0.0
   },
@@ -1711,22 +1046,7 @@
    "density": 0.0
   },
   {
-   "delta": 5.64,
-   "rule": "clear jump",
-   "density": 0.0
-  },
-  {
-   "delta": 5.68,
-   "rule": "clear jump",
-   "density": 0.0
-  },
-  {
-   "delta": 5.72,
-   "rule": "clear jump",
-   "density": 0.0
-  },
-  {
-   "delta": 5.76,
+   "delta": 5.7,
    "rule": "clear jump",
    "density": 0.0
   },
@@ -1736,22 +1056,7 @@
    "density": 0.0
   },
   {
-   "delta": 5.84,
-   "rule": "clear jump",
-   "density": 0.0
-  },
-  {
-   "delta": 5.88,
-   "rule": "clear jump",
-   "density": 0.0
-  },
-  {
-   "delta": 5.92,
-   "rule": "clear jump",
-   "density": 0.0
-  },
-  {
-   "delta": 5.96,
+   "delta": 5.9,
    "rule": "clear jump",
    "density": 0.0
   },
@@ -1764,13 +1069,13 @@
  "meta": [
   {
    "label": "dashboard_export.py",
-   "value": "\"\"\"Export the 2.2 results as small JSON files ({rows, meta}) for the results dashboard (Claude artifact).\nReads only files in ff22/ (and curta_out/ for the GPU threshold runs); writes dashboard/*.json. Run from ff22/.\"\"\"\nimport json, pickle, pathlib, numpy as np\nfrom mf import emax\n\nSRC = pathlib.Path(__file__).read_text()\nOUT = pathlib.Path(\"dashboard\"); OUT.mkdir(exist_ok=True)\n\n\ndef save(name, rows, inputs):\n    meta = [{\"label\": \"dashboard_export.py\", \"value\": SRC, \"type\": \"code\", \"lang\": \"python\"},\n            {\"label\": \"Input\", \"value\": \", \".join(inputs)}]\n    json.dump({\"rows\": rows, \"meta\": meta}, open(OUT / f\"{name}.json\", \"w\"), indent=1)\n    print(name, len(rows), \"rows\")\n\n\nr3 = lambda x: round(float(x), 3)\ndyn = json.load(open(\"dynamics.json\"))[\"results\"]\n\n# 1. displacement thresholds E_d (eV)\ndef md(path):\n    j = json.load(open(path)); return j[\"threshold\"], j\nthr = [\n    (\"video_jump\", \"Video: C next to 3-fold Si (clear jumps)\", \"video\", *dyn[\"3f: clear jump 1.1-2.9 \u00c5\"][\"Ed_68\"],\n     dyn[\"3f: clear jump 1.1-2.9 \u00c5\"][\"Ed_C_neighbour_eV\"], \"dynamics.json (dynamics.py, McKinley-Feshbach, 300 K)\"),\n    (\"video_jumploss\", \"Video: C next to 3-fold Si (jump or loss)\", \"video\", *dyn[\"3f: jump or loss >1.1 \u00c5\"][\"Ed_68\"],\n     dyn[\"3f: jump or loss >1.1 \u00c5\"][\"Ed_C_neighbour_eV\"], \"dynamics.json (dynamics.py)\"),\n]\nfor key, path, label in [(\"mace_sinb_p\", \"curta_out/md_thr_si_nb_p.json\", \"MACE: C next to Si, kick toward Si side (+z)\"),\n                         (\"mace_sinb_m\", \"curta_out/md_thr_si_nb_m.json\", \"MACE: C next to Si, kick away from Si (-z)\"),\n                         (\"mace_pristine\", \"md_thr_pristine_p.json\", \"MACE: pristine graphene C (+z)\")]:\n    (lo, hi), _ = md(path)\n    thr.append((key, label, \"mace\", lo, hi, (lo + hi) / 2, f\"{path} (md_threshold.py, MACE-MP-0 medium, 0 K NVE)\"))\nfor key, path, label, grp, how in [\n        (\"gfn2_pristine\", \"md_thr_gfn2_pristine_p.json\", \"GFN2-xTB: pristine graphene C (+z)\", \"xtb\", \"md_threshold.py CALC=gfn2, tblite, 0 K NVE\"),\n        (\"dft_pristine\", \"dft_out/md_thr_dft_pristine_p_ot.json\", \"DFT (PBE): pristine graphene C (+z)\", \"dft\", \"dft_threshold.py SCF=ot, CP2K PBE, 0 K NVE\"),\n        (\"dft_sinb_p\", \"dft_out/md_thr_dft_si_nb_p_ot.json\", \"DFT (PBE): C next to Si, toward Si side (+z)\", \"dft\", \"dft_threshold.py SCF=ot, CP2K PBE\"),\n        (\"dft_sinb_m\", \"dft_out/md_thr_dft_si_nb_m_ot.json\", \"DFT (PBE): C next to Si, away from Si (-z)\", \"dft\", \"dft_threshold.py SCF=ot, CP2K PBE\")]:\n    if not pathlib.Path(path).exists(): continue\n    (lo, hi), _ = md(path)\n    if hi is None: continue\n    thr.append((key, label, grp, lo, hi, (lo + hi) / 2, f\"{path} ({how})\"))\nthr.append((\"exp_pristine\", \"Experiment: pristine graphene C\", \"literature\", 21.1, 21.1, 21.1,\n            \"Meyer et al., PRL 108, 196102 (2012)\"))\nsave(\"thresholds\", [dict(id=k, label=l, group=g, E_lo=r3(a), E_hi=r3(b), E_mid=r3(m), source=s)\n                    for k, l, g, a, b, m, s in thr],\n     [\"dynamics.json\", \"curta_out/md_thr_si_nb_p.json\", \"curta_out/md_thr_si_nb_m.json\", \"md_thr_pristine_p.json\",\n      \"md_thr_gfn2_pristine_p.json\", \"dft_out/md_thr_dft_*_ot.json (when done)\"])\n\n# 2. beam and dose constants\nvrms = np.sqrt(8.617e-5 * 300 * 1.602e-19 / (12.011 * 1.6605e-27))\nsave(\"beam\", [\n    dict(name=\"E_max\", label=\"Max. energy a 100 kV electron gives a C atom at rest\", value=r3(emax(1e5, 12.011)), unit=\"eV\", source=\"mf.py emax\"),\n    dict(name=\"E_max_2vrms\", label=\"Same, C moving toward the beam at 2 v_rms (300 K)\", value=r3(emax(1e5, 12.011, 2 * vrms)), unit=\"eV\", source=\"mf.py emax\"),\n    dict(name=\"dose\", label=\"Electron dose per frame\", value=round(json.load(open(\"dynamics.json\"))[\"dose_e_per_A2_frame\"]), unit=\"e/\u00c5\u00b2\", source=\"dynamics.json (20 pA, 33.5 s/frame)\"),\n], [\"mf.py\", \"dynamics.json\"])\n\n# 3. MD bisection runs\nrows = []\nfor case, path, label in [(\"si_nb_p\", \"curta_out/md_thr_si_nb_p.json\", \"C next to Si, +z\"),\n                          (\"si_nb_m\", \"curta_out/md_thr_si_nb_m.json\", \"C next to Si, -z\"),\n                          (\"pristine_p\", \"md_thr_pristine_p.json\", \"Pristine C, +z\")]:\n    (lo, hi), j = md(path)\n    for i, r in enumerate(j[\"runs\"]):\n        rows.append(dict(case=case, label=label, run=i + 1, E=r3(r[\"E\"]), event=r[\"event\"], thr_lo=lo, thr_hi=hi))\nsave(\"md_runs\", rows, [\"curta_out/md_thr_si_nb_p.json\", \"curta_out/md_thr_si_nb_m.json\", \"md_thr_pristine_p.json\"])\n\n# 4. jump probability per frame, by Si type and criterion\nrows = []\nfor k, v in dyn.items():\n    t, crit = k.split(\": \", 1)\n    rows.append(dict(key=k, si_type={\"3f\": \"3-fold\", \"4f+\": \"4-fold+\", \"edge\": \"edge\"}[t], criterion=crit, n=v[\"n\"],\n                     p=r3(v[\"p\"]), p_lo=r3(v[\"p68\"][0]), p_hi=r3(v[\"p68\"][1]), sigma_b=round(v[\"sigma_si_b\"], 1),\n                     sigma_lo=round(v[\"sigma_si_68\"][0], 1), sigma_hi=round(v[\"sigma_si_68\"][1], 1)))\nsave(\"jump_p\", rows, [\"dynamics.json\"])\n\n# 5. frame-to-frame displacement: C noise vs Si\ncn = np.load(\"c_noise.npz\")[\"d\"]; D = pickle.load(open(\"si_disp.pkl\", \"rb\"))\npops = {\"C_noise\": cn, \"Si_3f\": np.array(D[\"3f\"])[:, 1], \"Si_edge\": np.array(D[\"edge\"])[:, 1], \"Si_4f\": np.array(D[\"4f+\"])[:, 1]}\nedges = np.r_[np.geomspace(0.02, 1.1, 15)[:-1], np.geomspace(1.1, 4.0, 7)]\nrows = []\nfor i in range(len(edges) - 1):\n    row = dict(bin=i, lo=r3(edges[i]), hi=r3(edges[i + 1]), mid=r3(np.sqrt(edges[i] * edges[i + 1])))\n    for k, d in pops.items():\n        row[k] = round(float(((d >= edges[i]) & (d < edges[i + 1])).mean() / np.log10(edges[i + 1] / edges[i])), 4)\n    rows.append(row)\nsave(\"disp_hist\", rows, [\"c_noise.npz\", \"si_disp.pkl\"])\nsave(\"disp_summary\", [dict(population=k, label=l, n=int(len(pops[k])), median=r3(np.median(pops[k])),\n                           frac_gt_0p5=r3((pops[k] > 0.5).mean()), frac_gt_1p1=round(float((pops[k] > 1.1).mean()), 4))\n                      for k, l in [(\"C_noise\", \"C atoms (noise reference)\"), (\"Si_3f\", \"3-fold Si\"),\n                                   (\"Si_4f\", \"4-fold Si\"), (\"Si_edge\", \"Edge Si\")]], [\"c_noise.npz\", \"si_disp.pkl\"])\n\n# 6. image-space fit of the Si-C length and r0\nfe = json.load(open(\"fit_exp_r4.5.json\")); fr = json.load(open(\"fit_si_r0.json\"))\nsave(\"sic_fit\", [dict(d_proj=r3(fe[\"d_proj\"]), d_sd=r3(fe[\"d_sd\"]), d_lo=r3(fe[\"d_lo\"]), d_hi=r3(fe[\"d_hi\"]), n=fe[\"n\"],\n                      r0=r3(fr[\"d\"][\"r0_SiC\"]), r0_lo=r3(fr[\"lo\"][\"r0_SiC\"]), r0_hi=r3(fr[\"hi\"][\"r0_SiC\"]),\n                      mace_d_proj=fr[\"mace\"][\"Si_sub3\"][\"SiC_proj\"])], [\"fit_exp_r4.5.json\", \"fit_si_r0.json\"])\nrows = []\nfor f, label in [(\"fit_exp_r4.5.json\", \"Main fit: strict Si set, fit disc 4.5 \u00c5\"), (\"fit_exp_r3.json\", \"Fit disc 3.0 \u00c5\"),\n                 (\"fit_exp_loose_r4.5.json\", \"Looser Si selection, 4.5 \u00c5\"), (\"fit_exp_loose_r3.json\", \"Looser Si selection, 3.0 \u00c5\"),\n                 (\"fit_exp_ev_r4.5.json\", \"Even frames only\"), (\"fit_exp_od_r4.5.json\", \"Odd frames only\"),\n                 (\"fit_exp_tr_r4.5.json\", \"Frames 0-39 only\"),\n                 (\"fit_exp_synth_mace_r4.5.json\", \"Control: synthetic MACE image (truth 1.582 \u00c5)\"),\n                 (\"fit_exp_synth_flat_r4.5.json\", \"Control: synthetic flat image (truth 1.599 \u00c5)\")]:\n    j = json.load(open(f)); rows.append(dict(file=f, variant=label, d_proj=r3(j[\"d_proj\"]), d_sd=r3(j[\"d_sd\"]), n=j[\"n\"]))\nsave(\"fit_variants\", rows, [r[\"file\"] for r in rows])\nc0 = min(fe[\"chi2\"])\nsave(\"chi2_profile\", [dict(family=f, d_proj=r3(d), rel_chi2_pct=round((c / c0 - 1) * 100, 3))\n                      for f, ds, cs in [(\"buckled\", fe[\"ds\"], fe[\"chi2\"]), (\"flat\", fe[\"ds_flat\"], fe[\"chi2_flat\"])]\n                      for d, c in zip(ds, cs)], [\"fit_exp_r4.5.json\"])\nsave(\"geometry\", [dict(model=m, SiC_3D=g[\"Si_sub3\"][\"SiC_3D\"], SiC_proj=g[\"Si_sub3\"][\"SiC_proj\"], height=g[\"Si_sub3\"][\"height\"])\n                  for m, g in [(\"Fitted law (r0 low)\", fr[\"lo\"]), (\"Fitted law (r0 best)\", fr[\"d\"]),\n                               (\"Fitted law (r0 high)\", fr[\"hi\"]), (\"MACE-MP-0\", fr[\"mace\"])]], [\"fit_si_r0.json\"])\n\n# 7. Morse pair terms\npm = json.load(open(\"params_mace.json\"))[\"mace_vff\"]\nsave(\"morse\", [dict(pair=\"C-C\", D=r3(pm[\"D_CC\"]), a=r3(pm[\"a_CC\"]), r0=r3(pm[\"r0_CC\"]), r0_lo=r3(pm[\"r0_CC\"]), r0_hi=r3(pm[\"r0_CC\"]),\n                    source=\"params_mace.json (force-matched to MACE)\"),\n               dict(pair=\"Si-C\", D=r3(pm[\"D_SiC\"]), a=r3(pm[\"a_SiC\"]), r0=r3(fr[\"d\"][\"r0_SiC\"]), r0_lo=r3(fr[\"lo\"][\"r0_SiC\"]),\n                    r0_hi=r3(fr[\"hi\"][\"r0_SiC\"]), source=\"D, a: params_mace.json; r0: fit_si_r0.json (image fit)\")],\n     [\"params_mace.json\", \"fit_si_r0.json\"])\n\n# 12. angle-resolved MD thresholds (Curta array) and the predicted jump probability (ed_angle.py)\nang = []\nfor f in sorted(pathlib.Path(\"curta_out\").glob(\"md_thr_si_nb_[pm]*.json\")):\n    if \"_T\" in f.name: continue  # 200 fs convergence runs: section 13\n    j = json.load(open(f)); lo, hi = j[\"threshold\"]; s = \"+z\" if j[\"dir\"] > 0 else \"-z\"\n    t, p = j.get(\"theta\", 0.0), j.get(\"phi\", 0.0)\n    toward = {0: \"toward Si\", 90: \"sideways\", 180: \"away from Si\"}.get(int(p), f\"phi {p:g}\") if t > 0 else \"straight\"\n    ang.append(dict(key=f\"{s} t{t:g} f{p:g}\", side=s, theta=t, phi=p, direction=toward, E_lo=r3(lo),\n                    E_hi=None if hi is None else r3(hi), E_mid=r3(lo if hi is None else (lo + hi) / 2), open=hi is None,\n                    E_max_cos2=r3(emax(1e5, 12.011) * np.cos(np.radians(t)) ** 2)))\nang.sort(key=lambda r: (r[\"side\"] != \"+z\", r[\"theta\"], r[\"phi\"]))\nsave(\"angles\", ang, [\"curta_out/md_thr_si_nb_[pm]*.json\"])\npred = []\nPRED = [(\"curta_out/ed_angle_si_nb.json\", \"MACE raw\", \"120 fs\", \"\"),\n        (\"curta_out/ed_angle_si_nb_off2.57.json\", \"MACE + 2.57 eV\", \"120 fs\", \"\"),\n        (\"curta_out/ed_angle_si_nb_T200_q.json\", \"MACE raw\", \"200 fs + relax\", \" (200 fs + relax)\"),\n        (\"curta_out/ed_angle_si_nb_T200_q_off2.57.json\", \"MACE + 2.57 eV\", \"200 fs + relax\", \" (200 fs + relax)\")]\nfor fn, model, run, sfx in PRED:\n    if not pathlib.Path(fn).exists(): continue\n    for kicks, v in json.load(open(fn))[\"prediction\"].items():\n        k = \"straight kicks only\" if kicks.startswith(\"theta=0\") else \"angle-resolved\"\n        pred.append(dict(key=f\"{model}: {k}{sfx}\", model=model, kicks=k, run=run, sigma_C_b=r3(v[\"sigma_C_mean_b\"]),\n                         p_pred=r3(v[\"p_jump_pred\"])))\nsave(\"angle_pred\", pred, [x[0] for x in PRED])\n\n# 13. convergence: 200 fs MD + FIRE relaxation of the end state vs the 120 fs runs, same directions\nconv = []\nfor f in sorted(pathlib.Path(\"curta_out\").glob(\"md_thr_*_T200_q.json\")):\n    j2 = json.load(open(f)); j1 = json.load(open(str(f).replace(\"_T200_q\", \"\")))\n    mid = lambda t: t[0] if t[1] is None else (t[0] + t[1]) / 2\n    t, p = j2.get(\"theta\", 0.0), j2.get(\"phi\", 0.0); s = \"+z\" if j2[\"dir\"] > 0 else \"-z\"\n    d = {0: \"toward Si\", 90: \"sideways\", 180: \"away from Si\"}.get(int(p), f\"phi {p:g}\") if t > 0 else \"straight\"\n    conv.append(dict(key=f\"{j2['case']} {s} t{t:g} f{p:g}\", case=j2[\"case\"], side=s, theta=t, direction=d,\n                     E_120=r3(mid(j1[\"threshold\"])), E_200q=r3(mid(j2[\"threshold\"])),\n                     shift=r3(mid(j2[\"threshold\"]) - mid(j1[\"threshold\"])), open=j2[\"threshold\"][1] is None))\nconv.sort(key=lambda r: (r[\"case\"] != \"pristine\", r[\"side\"] != \"+z\", r[\"theta\"], r[\"direction\"]))\nsave(\"convergence\", conv, [\"curta_out/md_thr_*_T200_q.json\", \"curta_out/md_thr_*.json\"])\n\n# 14. Bayesian inversion: posterior of the Si-site offset delta_Si (eV) added to the MACE angle map (120 fs set)\nbo = json.load(open(\"bayes_offset.json\")); grid = bo[\"grid\"]; RULES = [(\"jump or loss >1.1 \u00c5\", \"jump or loss\"), (\"clear jump 1.1-2.9 \u00c5\", \"clear jump\")]\npost, summ = [], []\nfor set_name, sfx in [(\"120 fs\", \"\"), (\"200 fs + relax\", \" (200 fs + relax)\")]:\n    st = bo[\"sets\"][set_name]\n    for key, rule in RULES:\n        r = st[key]\n        summ.append(dict(key=rule + sfx, rule=rule, md_run=set_name, median=r3(r[\"delta_Si_median\"]),\n                         lo68=r3(r[\"delta_Si_68\"][0]), hi68=r3(r[\"delta_Si_68\"][1]),\n                         lo95=r3(r[\"delta_Si_95\"][0]), hi95=r3(r[\"delta_Si_95\"][1]), delta_C=r3(st[\"delta_C\"]),\n                         p_obs=r3(r[\"obs\"][\"p\"]), n=r[\"obs\"][\"n\"]))\n        if set_name != \"120 fs\": continue\n        pr = np.array(r[\"post\"]); pr = pr / (pr.sum() * (grid[1] - grid[0]))\n        post += [dict(delta=r3(g), rule=rule, density=round(float(v), 4)) for g, v in zip(grid, pr) if round(g / 0.04, 6) % 1 == 0]\nsave(\"bayes_post\", post, [\"bayes_offset.json (bayes_offset.py)\"])\nsave(\"bayes_summary\", summ, [\"bayes_offset.json (bayes_offset.py)\"])\n\n# 15. 60 kV check: Si-jump cross-section vs offset delta, MACE angle map + phonon velocity spread, vs Susi 2014\nif pathlib.Path(\"kv60_scan.json\").exists():\n    k6 = json.load(open(\"kv60_scan.json\"))\n    save(\"kv60_scan\", [dict(delta=r[\"delta\"], sigma_Si_b=round(r[\"sigma_Si_60kV_b\"], 5)) for r in k6[\"rows\"]], [\"kv60_scan.json (kv60_scan.py)\"])\n    m6, dn = k6[\"measured\"], k6[\"delta_needed\"]\n    save(\"kv60_needed\", [dict(voltage=\"60 kV (Susi 2014, 38 events)\", key=\"60kV\", median=r3(dn[\"mid\"]), lo95=r3(dn[\"lo\"]), hi95=r3(dn[\"hi\"]),\n                              sigma_meas_b=m6[\"sigma\"], sigma_lo95=m6[\"lo95\"], sigma_hi95=m6[\"hi95\"])],\n         [\"kv60_scan.json (kv60_scan.py)\"])\n\n# 16. vibration speed out of the plane as an effective temperature (MACE phonons, quantum, 300 K)\nph = json.load(open(\"phonon_vz.json\"))\nvib = [(\"pristine C\", ph[\"pristine\"][\"C (all) T_eff quantum (K) x,y,z\"]),\n       (\"C next to Si\", ph[\"si_nb\"][\"C next to Si T_eff quantum (K) x,y,z\"]),\n       (\"Si\", ph[\"si_nb\"][\"Si T_eff quantum (K) x,y,z\"])]\nsave(\"vibration\", [dict(atom=a, T_inplane=round(t[0], 1), T_z=round(t[2], 1), T_classical=300.0) for a, t in vib], [\"phonon_vz.json (phonon_vz.py)\"])\n",
+   "value": "\"\"\"Export the 2.2 results as small JSON files ({rows, meta}) for the results dashboard (Claude artifact).\nReads only files in ff22/ (and curta_out/ for the GPU threshold runs); writes dashboard/*.json. Run from ff22/.\"\"\"\nimport json, pickle, pathlib, re, numpy as np\nfrom mf import emax\n\nSRC = pathlib.Path(__file__).read_text()\nOUT = pathlib.Path(\"dashboard\"); OUT.mkdir(exist_ok=True)\n\n\ndef save(name, rows, inputs):\n    meta = [{\"label\": \"dashboard_export.py\", \"value\": SRC, \"type\": \"code\", \"lang\": \"python\"},\n            {\"label\": \"Input\", \"value\": \", \".join(inputs)}]\n    json.dump({\"rows\": rows, \"meta\": meta}, open(OUT / f\"{name}.json\", \"w\"), indent=1)\n    print(name, len(rows), \"rows\")\n\n\nr3 = lambda x: round(float(x), 3)\ndyn = json.load(open(\"dynamics.json\"))[\"results\"]\n\n# 1. displacement thresholds E_d (eV)\ndef md(path):\n    j = json.load(open(path)); return j[\"threshold\"], j\nthr = [\n    (\"video_jump\", \"Video: C next to 3-fold Si (clear jumps)\", \"video\", *dyn[\"3f: clear jump 1.1-2.9 \u00c5\"][\"Ed_68\"],\n     dyn[\"3f: clear jump 1.1-2.9 \u00c5\"][\"Ed_C_neighbour_eV\"], \"dynamics.json (dynamics.py, McKinley-Feshbach, 300 K)\"),\n    (\"video_jumploss\", \"Video: C next to 3-fold Si (jump or loss)\", \"video\", *dyn[\"3f: jump or loss >1.1 \u00c5\"][\"Ed_68\"],\n     dyn[\"3f: jump or loss >1.1 \u00c5\"][\"Ed_C_neighbour_eV\"], \"dynamics.json (dynamics.py)\"),\n]\nfor key, path, label in [(\"mace_sinb_p\", \"curta_out/md_thr_si_nb_p.json\", \"MACE: C next to Si, kick toward Si side (+z)\"),\n                         (\"mace_sinb_m\", \"curta_out/md_thr_si_nb_m.json\", \"MACE: C next to Si, kick away from Si (-z)\"),\n                         (\"mace_pristine\", \"md_thr_pristine_p.json\", \"MACE: pristine graphene C (+z)\")]:\n    (lo, hi), _ = md(path)\n    thr.append((key, label, \"mace\", lo, hi, (lo + hi) / 2, f\"{path} (md_threshold.py, MACE-MP-0 medium, 0 K NVE)\"))\nfor key, path, label, grp, how in [\n        (\"gfn2_pristine\", \"md_thr_gfn2_pristine_p.json\", \"GFN2-xTB: pristine graphene C (+z)\", \"xtb\", \"md_threshold.py CALC=gfn2, tblite, 0 K NVE\"),\n        (\"dft_pristine\", \"dft_out/md_thr_dft_pristine_p_ot.json\", \"DFT (PBE): pristine graphene C (+z)\", \"dft\", \"dft_threshold.py SCF=ot, CP2K PBE, 0 K NVE\"),\n        (\"dft_sinb_p\", \"dft_out/md_thr_dft_si_nb_p_ot.json\", \"DFT (PBE): C next to Si, toward Si side (+z)\", \"dft\", \"dft_threshold.py SCF=ot, CP2K PBE\"),\n        (\"dft_sinb_m\", \"dft_out/md_thr_dft_si_nb_m_ot.json\", \"DFT (PBE): C next to Si, away from Si (-z)\", \"dft\", \"dft_threshold.py SCF=ot, CP2K PBE\")]:\n    if not pathlib.Path(path).exists(): continue\n    (lo, hi), _ = md(path)\n    if hi is None: continue\n    thr.append((key, label, grp, lo, hi, (lo + hi) / 2, f\"{path} ({how})\"))\nthr.append((\"exp_pristine\", \"Experiment: pristine graphene C\", \"literature\", 21.1, 21.1, 21.1,\n            \"Meyer et al., PRL 108, 196102 (2012)\"))\nsave(\"thresholds\", [dict(id=k, label=l, group=g, E_lo=r3(a), E_hi=r3(b), E_mid=r3(m), source=s)\n                    for k, l, g, a, b, m, s in thr],\n     [\"dynamics.json\", \"curta_out/md_thr_si_nb_p.json\", \"curta_out/md_thr_si_nb_m.json\", \"md_thr_pristine_p.json\",\n      \"md_thr_gfn2_pristine_p.json\", \"dft_out/md_thr_dft_*_ot.json (when done)\"])\n\n# 2. beam and dose constants\nvrms = np.sqrt(8.617e-5 * 300 * 1.602e-19 / (12.011 * 1.6605e-27))\nsave(\"beam\", [\n    dict(name=\"E_max\", label=\"Max. energy a 100 kV electron gives a C atom at rest\", value=r3(emax(1e5, 12.011)), unit=\"eV\", source=\"mf.py emax\"),\n    dict(name=\"E_max_2vrms\", label=\"Same, C moving toward the beam at 2 v_rms (300 K)\", value=r3(emax(1e5, 12.011, 2 * vrms)), unit=\"eV\", source=\"mf.py emax\"),\n    dict(name=\"dose\", label=\"Electron dose per frame\", value=round(json.load(open(\"dynamics.json\"))[\"dose_e_per_A2_frame\"]), unit=\"e/\u00c5\u00b2\", source=\"dynamics.json (20 pA, 33.5 s/frame)\"),\n], [\"mf.py\", \"dynamics.json\"])\n\n# 3. MD bisection runs\nrows = []\nfor case, path, label in [(\"si_nb_p\", \"curta_out/md_thr_si_nb_p.json\", \"C next to Si, +z\"),\n                          (\"si_nb_m\", \"curta_out/md_thr_si_nb_m.json\", \"C next to Si, -z\"),\n                          (\"pristine_p\", \"md_thr_pristine_p.json\", \"Pristine C, +z\")]:\n    (lo, hi), j = md(path)\n    for i, r in enumerate(j[\"runs\"]):\n        rows.append(dict(case=case, label=label, run=i + 1, E=r3(r[\"E\"]), event=r[\"event\"], thr_lo=lo, thr_hi=hi))\nsave(\"md_runs\", rows, [\"curta_out/md_thr_si_nb_p.json\", \"curta_out/md_thr_si_nb_m.json\", \"md_thr_pristine_p.json\"])\n\n# 4. jump probability per frame, by Si type and criterion\nrows = []\nfor k, v in dyn.items():\n    t, crit = k.split(\": \", 1)\n    rows.append(dict(key=k, si_type={\"3f\": \"3-fold\", \"4f+\": \"4-fold+\", \"edge\": \"edge\"}[t], criterion=crit, n=v[\"n\"],\n                     p=r3(v[\"p\"]), p_lo=r3(v[\"p68\"][0]), p_hi=r3(v[\"p68\"][1]), sigma_b=round(v[\"sigma_si_b\"], 1),\n                     sigma_lo=round(v[\"sigma_si_68\"][0], 1), sigma_hi=round(v[\"sigma_si_68\"][1], 1)))\nsave(\"jump_p\", rows, [\"dynamics.json\"])\n\n# 5. frame-to-frame displacement: C noise vs Si\ncn = np.load(\"c_noise.npz\")[\"d\"]; D = pickle.load(open(\"si_disp.pkl\", \"rb\"))\npops = {\"C_noise\": cn, \"Si_3f\": np.array(D[\"3f\"])[:, 1], \"Si_edge\": np.array(D[\"edge\"])[:, 1], \"Si_4f\": np.array(D[\"4f+\"])[:, 1]}\nedges = np.r_[np.geomspace(0.02, 1.1, 15)[:-1], np.geomspace(1.1, 4.0, 7)]\nrows = []\nfor i in range(len(edges) - 1):\n    row = dict(bin=i, lo=r3(edges[i]), hi=r3(edges[i + 1]), mid=r3(np.sqrt(edges[i] * edges[i + 1])))\n    for k, d in pops.items():\n        row[k] = round(float(((d >= edges[i]) & (d < edges[i + 1])).mean() / np.log10(edges[i + 1] / edges[i])), 4)\n    rows.append(row)\nsave(\"disp_hist\", rows, [\"c_noise.npz\", \"si_disp.pkl\"])\nsave(\"disp_summary\", [dict(population=k, label=l, n=int(len(pops[k])), median=r3(np.median(pops[k])),\n                           frac_gt_0p5=r3((pops[k] > 0.5).mean()), frac_gt_1p1=round(float((pops[k] > 1.1).mean()), 4))\n                      for k, l in [(\"C_noise\", \"C atoms (noise reference)\"), (\"Si_3f\", \"3-fold Si\"),\n                                   (\"Si_4f\", \"4-fold Si\"), (\"Si_edge\", \"Edge Si\")]], [\"c_noise.npz\", \"si_disp.pkl\"])\n\n# 6. image-space fit of the Si-C length and r0\nfe = json.load(open(\"fit_exp_r4.5.json\")); fr = json.load(open(\"fit_si_r0.json\"))\nsave(\"sic_fit\", [dict(d_proj=r3(fe[\"d_proj\"]), d_sd=r3(fe[\"d_sd\"]), d_lo=r3(fe[\"d_lo\"]), d_hi=r3(fe[\"d_hi\"]), n=fe[\"n\"],\n                      r0=r3(fr[\"d\"][\"r0_SiC\"]), r0_lo=r3(fr[\"lo\"][\"r0_SiC\"]), r0_hi=r3(fr[\"hi\"][\"r0_SiC\"]),\n                      mace_d_proj=fr[\"mace\"][\"Si_sub3\"][\"SiC_proj\"])], [\"fit_exp_r4.5.json\", \"fit_si_r0.json\"])\nrows = []\nfor f, label in [(\"fit_exp_r4.5.json\", \"Main fit: strict Si set, fit disc 4.5 \u00c5\"), (\"fit_exp_r3.json\", \"Fit disc 3.0 \u00c5\"),\n                 (\"fit_exp_loose_r4.5.json\", \"Looser Si selection, 4.5 \u00c5\"), (\"fit_exp_loose_r3.json\", \"Looser Si selection, 3.0 \u00c5\"),\n                 (\"fit_exp_ev_r4.5.json\", \"Even frames only\"), (\"fit_exp_od_r4.5.json\", \"Odd frames only\"),\n                 (\"fit_exp_tr_r4.5.json\", \"Frames 0-39 only\"),\n                 (\"fit_exp_synth_mace_r4.5.json\", \"Control: synthetic MACE image (truth 1.582 \u00c5)\"),\n                 (\"fit_exp_synth_flat_r4.5.json\", \"Control: synthetic flat image (truth 1.599 \u00c5)\")]:\n    j = json.load(open(f)); rows.append(dict(file=f, variant=label, d_proj=r3(j[\"d_proj\"]), d_sd=r3(j[\"d_sd\"]), n=j[\"n\"]))\nsave(\"fit_variants\", rows, [r[\"file\"] for r in rows])\nc0 = min(fe[\"chi2\"])\nsave(\"chi2_profile\", [dict(family=f, d_proj=r3(d), rel_chi2_pct=round((c / c0 - 1) * 100, 3))\n                      for f, ds, cs in [(\"buckled\", fe[\"ds\"], fe[\"chi2\"]), (\"flat\", fe[\"ds_flat\"], fe[\"chi2_flat\"])]\n                      for d, c in zip(ds, cs)], [\"fit_exp_r4.5.json\"])\nsave(\"geometry\", [dict(model=m, SiC_3D=g[\"Si_sub3\"][\"SiC_3D\"], SiC_proj=g[\"Si_sub3\"][\"SiC_proj\"], height=g[\"Si_sub3\"][\"height\"])\n                  for m, g in [(\"Fitted law (r0 low)\", fr[\"lo\"]), (\"Fitted law (r0 best)\", fr[\"d\"]),\n                               (\"Fitted law (r0 high)\", fr[\"hi\"]), (\"MACE-MP-0\", fr[\"mace\"])]], [\"fit_si_r0.json\"])\n\n# 7. Morse pair terms\npm = json.load(open(\"params_mace.json\"))[\"mace_vff\"]\nsave(\"morse\", [dict(pair=\"C-C\", D=r3(pm[\"D_CC\"]), a=r3(pm[\"a_CC\"]), r0=r3(pm[\"r0_CC\"]), r0_lo=r3(pm[\"r0_CC\"]), r0_hi=r3(pm[\"r0_CC\"]),\n                    source=\"params_mace.json (force-matched to MACE)\"),\n               dict(pair=\"Si-C\", D=r3(pm[\"D_SiC\"]), a=r3(pm[\"a_SiC\"]), r0=r3(fr[\"d\"][\"r0_SiC\"]), r0_lo=r3(fr[\"lo\"][\"r0_SiC\"]),\n                    r0_hi=r3(fr[\"hi\"][\"r0_SiC\"]), source=\"D, a: params_mace.json; r0: fit_si_r0.json (image fit)\")],\n     [\"params_mace.json\", \"fit_si_r0.json\"])\n\n# 12. angle-resolved MD thresholds (Curta array) and the predicted jump probability (ed_angle.py)\nang = []\nfor f in sorted(pathlib.Path(\"curta_out\").glob(\"md_thr_si_nb_[pm]*.json\")):\n    if \"_T\" in f.name: continue  # 200 fs convergence runs: section 13\n    j = json.load(open(f)); lo, hi = j[\"threshold\"]; s = \"+z\" if j[\"dir\"] > 0 else \"-z\"\n    t, p = j.get(\"theta\", 0.0), j.get(\"phi\", 0.0)\n    toward = {0: \"toward Si\", 90: \"sideways\", 180: \"away from Si\"}.get(int(p), f\"phi {p:g}\") if t > 0 else \"straight\"\n    ang.append(dict(key=f\"{s} t{t:g} f{p:g}\", side=s, theta=t, phi=p, direction=toward, E_lo=r3(lo),\n                    E_hi=None if hi is None else r3(hi), E_mid=r3(lo if hi is None else (lo + hi) / 2), open=hi is None,\n                    E_max_cos2=r3(emax(1e5, 12.011) * np.cos(np.radians(t)) ** 2)))\nang.sort(key=lambda r: (r[\"side\"] != \"+z\", r[\"theta\"], r[\"phi\"]))\nsave(\"angles\", ang, [\"curta_out/md_thr_si_nb_[pm]*.json\"])\npred = []\nPRED = [(\"curta_out/ed_angle_si_nb.json\", \"MACE raw\", \"120 fs\", \"\"),\n        (\"curta_out/ed_angle_si_nb_off2.57.json\", \"MACE + 2.57 eV\", \"120 fs\", \"\"),\n        (\"curta_out/ed_angle_si_nb_T200_q.json\", \"MACE raw\", \"200 fs + relax\", \" (200 fs + relax)\"),\n        (\"curta_out/ed_angle_si_nb_T200_q_off2.57.json\", \"MACE + 2.57 eV\", \"200 fs + relax\", \" (200 fs + relax)\")]\nfor fn, model, run, sfx in PRED:\n    if not pathlib.Path(fn).exists(): continue\n    for kicks, v in json.load(open(fn))[\"prediction\"].items():\n        k = \"straight kicks only\" if kicks.startswith(\"theta=0\") else \"angle-resolved\"\n        pred.append(dict(key=f\"{model}: {k}{sfx}\", model=model, kicks=k, run=run, sigma_C_b=r3(v[\"sigma_C_mean_b\"]),\n                         p_pred=r3(v[\"p_jump_pred\"])))\nsave(\"angle_pred\", pred, [x[0] for x in PRED])\n\n# 13. convergence: 200 fs MD + FIRE relaxation of the end state vs the 120 fs runs, same directions\nconv = []\nfor f in sorted(pathlib.Path(\"curta_out\").glob(\"md_thr_*_T200_q.json\")):\n    j2 = json.load(open(f)); j1 = json.load(open(str(f).replace(\"_T200_q\", \"\")))\n    mid = lambda t: t[0] if t[1] is None else (t[0] + t[1]) / 2\n    t, p = j2.get(\"theta\", 0.0), j2.get(\"phi\", 0.0); s = \"+z\" if j2[\"dir\"] > 0 else \"-z\"\n    d = {0: \"toward Si\", 90: \"sideways\", 180: \"away from Si\"}.get(int(p), f\"phi {p:g}\") if t > 0 else \"straight\"\n    conv.append(dict(key=f\"{j2['case']} {s} t{t:g} f{p:g}\", case=j2[\"case\"], side=s, theta=t, direction=d,\n                     E_120=r3(mid(j1[\"threshold\"])), E_200q=r3(mid(j2[\"threshold\"])),\n                     shift=r3(mid(j2[\"threshold\"]) - mid(j1[\"threshold\"])), open=j2[\"threshold\"][1] is None))\nconv.sort(key=lambda r: (r[\"case\"] != \"pristine\", r[\"side\"] != \"+z\", r[\"theta\"], r[\"direction\"]))\nsave(\"convergence\", conv, [\"curta_out/md_thr_*_T200_q.json\", \"curta_out/md_thr_*.json\"])\n\n# 14. Joint Bayesian fit v2 (bayes2d.py): Si-site offset delta_Si from the video, pristine offset delta_C from Susi 2016,\n#     pristine k = 0 in our movie as a visible fraction eps. Main run: T_eff 410/392 K (MACE phonons), dose known to 20 %.\nb2 = json.load(open(\"bayes2d.json\")); DSg = np.round(np.arange(-1.0, 6.0001, 0.05), 3); DCg = np.round(np.arange(-1.0, 9.0001, 0.05), 3)\nRULES = [(\"jump or loss >1.1 \u00c5\", \"jump or loss\"), (\"clear jump 1.1-2.9 \u00c5\", \"clear jump\")]\npost, summ = [], []\nfor pname, sfx in [(\"dose 20 %\", \"\"), (\"dose free\", \" (dose free)\")]:\n    for key, rule in RULES:\n        r = b2[\"runs\"][f\"{key} | T 410/392 K | {pname}\"]; s_, c_, d_ = r[\"delta_Si\"], r[\"delta_C\"], r[\"Delta_SiminusC\"]\n        summ.append(dict(key=rule + sfx, rule=rule, md_run=\"120 fs\", dose=pname, median=r3(s_[2]), lo68=r3(s_[1]), hi68=r3(s_[3]),\n                         lo95=r3(s_[0]), hi95=r3(s_[4]), delta_C=r3(c_[2]), delta_C_lo95=r3(c_[0]), delta_C_hi95=r3(c_[4]),\n                         Ed_C=r3(r[\"Ed_C\"][2]), diff=r3(d_[2]), diff_lo95=r3(d_[0]), diff_hi95=r3(d_[4]),\n                         P_Si_lt_C=r3(r[\"P_Delta_lt0\"]), eps95=r3(r[\"eps_visible_95\"])))\n        if sfx: continue\n        for grid, pr, lab in [(DSg, r[\"post_S\"], rule)] + ([(DCg, r[\"post_C\"], \"pristine \u03b4_C\")] if rule == \"jump or loss\" else []):\n            pr = np.array(pr); pr = pr / (pr.sum() * 0.05)\n            post += [dict(delta=r3(g), rule=lab, density=round(float(v), 4)) for g, v in zip(grid, pr)\n                     if -1 <= g <= 6 and round(g / 0.05, 6) % 1 == 0 and round(g * 100) % 10 == 0]\nsave(\"bayes_post\", post, [\"bayes2d.json (bayes2d.py v2)\"])\nsave(\"bayes_summary\", summ, [\"bayes2d.json (bayes2d.py v2)\"])\n\n# 14b. Susi et al. 2016 (Nat. Commun. 7, 13040, CC-BY) pristine knock-on data, refitted (susi2016_check.py), and our movie's missing vacancies\nsc = json.load(open(\"susi2016_check.json\"))\nsave(\"susi_meas\", [dict(key=k, isotope=k.split()[0], kV=int(k.split()[1]), N=v[\"N\"], sigma_b=r3(v[\"sigma\"]), lo95=r3(v[\"lo\"]), hi95=r3(v[\"hi\"]))\n                   for k, v in sc[\"measured\"].items()], [\"susi2016_check.json (susi2016_check.py, susi2016_doses.json from Susi 2016 SI)\"])\nfm = sc[\"fits\"][\"MACE v^2 (T_eff 392 K)\"]; ft = sc[\"fits\"][\"their v^2 (T_eff 457 K)\"]\nrows = [dict(key=\"fit_their\", model=\"Fit, velocity spread as Susi 2016\", E_d=r3(ft[\"Ed_bg\"]), lo95=r3(ft[\"Ed_bg_ci\"][0]), hi95=r3(ft[\"Ed_bg_ci\"][1]), dNLL=0.0),\n        dict(key=\"fit_mace\", model=\"Fit, velocity spread from MACE phonons\", E_d=r3(fm[\"Ed_bg\"]), lo95=r3(fm[\"Ed_bg_ci\"][0]), hi95=r3(fm[\"Ed_bg_ci\"][1]), dNLL=0.0)]\nfor k, v in sc[\"ours\"].items():\n    E = float(re.search(r\"\\(([\\d.]+)\\)\", k).group(1))\n    rows.append(dict(key=k, model=k.split(\" (\")[0], E_d=E, lo95=None, hi95=None, dNLL=round(v[\"MACE v^2 (T_eff 392 K)\"][\"dNLL\"])))\nsave(\"susi_fit\", rows, [\"susi2016_check.json (susi2016_check.py)\"])\nmv = sc[\"movie\"]; mr = b2[\"runs\"][\"jump or loss >1.1 \u00c5 | T 410/392 K | dose 20 %\"]\nsave(\"vacancies\", [dict(key=\"movie\", expected=round(mv[\"expected\"], 1), lo95=round(mv[\"lo\"], 1), hi95=round(mv[\"hi\"], 1), observed=mv[\"observed\"],\n                        eps95=r3(mr[\"eps_visible_95\"]), eps68=r3(mr[\"eps_visible_68\"]))],\n     [\"susi2016_check.json\", \"bayes2d.json\"])\n\n# 15. 60 kV check: Si-jump cross-section vs offset delta, MACE angle map + phonon velocity spread, vs Susi 2014\nif pathlib.Path(\"kv60_scan.json\").exists():\n    k6 = json.load(open(\"kv60_scan.json\"))\n    save(\"kv60_scan\", [dict(delta=r[\"delta\"], sigma_Si_b=round(r[\"sigma_Si_60kV_b\"], 5)) for r in k6[\"rows\"]], [\"kv60_scan.json (kv60_scan.py)\"])\n    m6, dn = k6[\"measured\"], k6[\"delta_needed\"]\n    save(\"kv60_needed\", [dict(voltage=\"60 kV (Susi 2014, 38 events)\", key=\"60kV\", median=r3(dn[\"mid\"]), lo95=r3(dn[\"lo\"]), hi95=r3(dn[\"hi\"]),\n                              sigma_meas_b=m6[\"sigma\"], sigma_lo95=m6[\"lo95\"], sigma_hi95=m6[\"hi95\"])],\n         [\"kv60_scan.json (kv60_scan.py)\"])\n\n# 16. vibration speed out of the plane as an effective temperature (MACE phonons, quantum, 300 K)\nph = json.load(open(\"phonon_vz.json\"))\nvib = [(\"pristine C\", ph[\"pristine\"][\"C (all) T_eff quantum (K) x,y,z\"]),\n       (\"C next to Si\", ph[\"si_nb\"][\"C next to Si T_eff quantum (K) x,y,z\"]),\n       (\"Si\", ph[\"si_nb\"][\"Si T_eff quantum (K) x,y,z\"])]\nsave(\"vibration\", [dict(atom=a, T_inplane=round(t[0], 1), T_z=round(t[2], 1), T_classical=300.0) for a, t in vib], [\"phonon_vz.json (phonon_vz.py)\"])\n",
    "type": "code",
    "lang": "python"
   },
   {
    "label": "Input",
-   "value": "bayes_offset.json (bayes_offset.py)"
+   "value": "bayes2d.json (bayes2d.py v2)"
   }
  ]
 }

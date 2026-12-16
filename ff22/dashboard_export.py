@@ -1,6 +1,6 @@
 """Export the 2.2 results as small JSON files ({rows, meta}) for the results dashboard (Claude artifact).
 Reads only files in ff22/ (and curta_out/ for the GPU threshold runs); writes dashboard/*.json. Run from ff22/."""
-import json, pickle, pathlib, numpy as np
+import json, pickle, pathlib, re, numpy as np
 from mf import emax
 
 SRC = pathlib.Path(__file__).read_text()
@@ -158,22 +158,41 @@ for f in sorted(pathlib.Path("curta_out").glob("md_thr_*_T200_q.json")):
 conv.sort(key=lambda r: (r["case"] != "pristine", r["side"] != "+z", r["theta"], r["direction"]))
 save("convergence", conv, ["curta_out/md_thr_*_T200_q.json", "curta_out/md_thr_*.json"])
 
-# 14. Bayesian inversion: posterior of the Si-site offset delta_Si (eV) added to the MACE angle map (120 fs set)
-bo = json.load(open("bayes_offset.json")); grid = bo["grid"]; RULES = [("jump or loss >1.1 Å", "jump or loss"), ("clear jump 1.1-2.9 Å", "clear jump")]
+# 14. Joint Bayesian fit v2 (bayes2d.py): Si-site offset delta_Si from the video, pristine offset delta_C from Susi 2016,
+#     pristine k = 0 in our movie as a visible fraction eps. Main run: T_eff 410/392 K (MACE phonons), dose known to 20 %.
+b2 = json.load(open("bayes2d.json")); DSg = np.round(np.arange(-1.0, 6.0001, 0.05), 3); DCg = np.round(np.arange(-1.0, 9.0001, 0.05), 3)
+RULES = [("jump or loss >1.1 Å", "jump or loss"), ("clear jump 1.1-2.9 Å", "clear jump")]
 post, summ = [], []
-for set_name, sfx in [("120 fs", ""), ("200 fs + relax", " (200 fs + relax)")]:
-    st = bo["sets"][set_name]
+for pname, sfx in [("dose 20 %", ""), ("dose free", " (dose free)")]:
     for key, rule in RULES:
-        r = st[key]
-        summ.append(dict(key=rule + sfx, rule=rule, md_run=set_name, median=r3(r["delta_Si_median"]),
-                         lo68=r3(r["delta_Si_68"][0]), hi68=r3(r["delta_Si_68"][1]),
-                         lo95=r3(r["delta_Si_95"][0]), hi95=r3(r["delta_Si_95"][1]), delta_C=r3(st["delta_C"]),
-                         p_obs=r3(r["obs"]["p"]), n=r["obs"]["n"]))
-        if set_name != "120 fs": continue
-        pr = np.array(r["post"]); pr = pr / (pr.sum() * (grid[1] - grid[0]))
-        post += [dict(delta=r3(g), rule=rule, density=round(float(v), 4)) for g, v in zip(grid, pr) if round(g / 0.04, 6) % 1 == 0]
-save("bayes_post", post, ["bayes_offset.json (bayes_offset.py)"])
-save("bayes_summary", summ, ["bayes_offset.json (bayes_offset.py)"])
+        r = b2["runs"][f"{key} | T 410/392 K | {pname}"]; s_, c_, d_ = r["delta_Si"], r["delta_C"], r["Delta_SiminusC"]
+        summ.append(dict(key=rule + sfx, rule=rule, md_run="120 fs", dose=pname, median=r3(s_[2]), lo68=r3(s_[1]), hi68=r3(s_[3]),
+                         lo95=r3(s_[0]), hi95=r3(s_[4]), delta_C=r3(c_[2]), delta_C_lo95=r3(c_[0]), delta_C_hi95=r3(c_[4]),
+                         Ed_C=r3(r["Ed_C"][2]), diff=r3(d_[2]), diff_lo95=r3(d_[0]), diff_hi95=r3(d_[4]),
+                         P_Si_lt_C=r3(r["P_Delta_lt0"]), eps95=r3(r["eps_visible_95"])))
+        if sfx: continue
+        for grid, pr, lab in [(DSg, r["post_S"], rule)] + ([(DCg, r["post_C"], "pristine δ_C")] if rule == "jump or loss" else []):
+            pr = np.array(pr); pr = pr / (pr.sum() * 0.05)
+            post += [dict(delta=r3(g), rule=lab, density=round(float(v), 4)) for g, v in zip(grid, pr)
+                     if -1 <= g <= 6 and round(g / 0.05, 6) % 1 == 0 and round(g * 100) % 10 == 0]
+save("bayes_post", post, ["bayes2d.json (bayes2d.py v2)"])
+save("bayes_summary", summ, ["bayes2d.json (bayes2d.py v2)"])
+
+# 14b. Susi et al. 2016 (Nat. Commun. 7, 13040, CC-BY) pristine knock-on data, refitted (susi2016_check.py), and our movie's missing vacancies
+sc = json.load(open("susi2016_check.json"))
+save("susi_meas", [dict(key=k, isotope=k.split()[0], kV=int(k.split()[1]), N=v["N"], sigma_b=r3(v["sigma"]), lo95=r3(v["lo"]), hi95=r3(v["hi"]))
+                   for k, v in sc["measured"].items()], ["susi2016_check.json (susi2016_check.py, susi2016_doses.json from Susi 2016 SI)"])
+fm = sc["fits"]["MACE v^2 (T_eff 392 K)"]; ft = sc["fits"]["their v^2 (T_eff 457 K)"]
+rows = [dict(key="fit_their", model="Fit, velocity spread as Susi 2016", E_d=r3(ft["Ed_bg"]), lo95=r3(ft["Ed_bg_ci"][0]), hi95=r3(ft["Ed_bg_ci"][1]), dNLL=0.0),
+        dict(key="fit_mace", model="Fit, velocity spread from MACE phonons", E_d=r3(fm["Ed_bg"]), lo95=r3(fm["Ed_bg_ci"][0]), hi95=r3(fm["Ed_bg_ci"][1]), dNLL=0.0)]
+for k, v in sc["ours"].items():
+    E = float(re.search(r"\(([\d.]+)\)", k).group(1))
+    rows.append(dict(key=k, model=k.split(" (")[0], E_d=E, lo95=None, hi95=None, dNLL=round(v["MACE v^2 (T_eff 392 K)"]["dNLL"])))
+save("susi_fit", rows, ["susi2016_check.json (susi2016_check.py)"])
+mv = sc["movie"]; mr = b2["runs"]["jump or loss >1.1 Å | T 410/392 K | dose 20 %"]
+save("vacancies", [dict(key="movie", expected=round(mv["expected"], 1), lo95=round(mv["lo"], 1), hi95=round(mv["hi"], 1), observed=mv["observed"],
+                        eps95=r3(mr["eps_visible_95"]), eps68=r3(mr["eps_visible_68"]))],
+     ["susi2016_check.json", "bayes2d.json"])
 
 # 15. 60 kV check: Si-jump cross-section vs offset delta, MACE angle map + phonon velocity spread, vs Susi 2014
 if pathlib.Path("kv60_scan.json").exists():

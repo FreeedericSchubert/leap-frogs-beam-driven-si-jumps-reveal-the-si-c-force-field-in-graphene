@@ -4,12 +4,15 @@ Usage: dft_threshold.py <pristine|si_nb> <dir +1/-1> <Elo> <Ehi>      (bisection
        dft_threshold.py <case> <dir> <E> <E>                          (one run; with STEPS=20 a timing test)
 Env: NP (MPI ranks, default $SLURM_NTASKS), TFS (fs, default 120), DT (fs, 0.25), STEPS (overrides TFS/DT),
      WORK (scratch root, default /dev/shm/$USER), CP2K (command, default cp2k.psmp),
-     SCF (diag = diagonalisation + smearing, default; ot = orbital transformation, faster, needs a gap).
+     SCF (diag = diagonalisation + smearing, default; ot = orbital transformation, faster, needs a gap),
+     SPIN=1 (spin-unrestricted, UKS: a sputtered C atom is a triplet, broken bonds and the vacancy are magnetic).
+     With SCF=diag the moment is free (smearing) and the kicked atom starts with a magnetization of 2 (its own kind
+     Ck) so the solution can break spin symmetry; with SCF=ot the multiplicity is fixed to 3 (OT has no smearing).
 Straight kicks only (THETA = 0). The end state is classified from the last MD frame with md_threshold's rules, so
 compare with the MACE 120 fs runs without QUENCH. PBE, spin-restricted, DZVP-MOLOPT-SR-GTH, 400 Ry, Gamma point,
 Fermi-Dirac smearing (graphene is a semimetal). Spin restriction raises the energy of a sputtered C atom: the
 absolute threshold is biased upward, the pristine/si_nb difference much less (same error in both)."""
-import os, sys, json, time, shutil, subprocess, numpy as np
+import os, re, sys, json, time, shutil, subprocess, numpy as np
 from ase.io import read
 from ase import units
 
@@ -27,7 +30,8 @@ if case == "pristine":  # same atom choice as md_threshold.py
 else:
     si = int(np.where(sym == "Si")[0][0]); d = base.get_distances(si, range(len(base)), mic=True); d[si] = 9
     k = int(np.argmin(d))
-TAG = f"dft_{case}_{'p' if sgn > 0 else 'm'}" + ("_ot" if os.environ.get("SCF") == "ot" else "")
+SPIN = os.environ.get("SPIN", "0") == "1"
+TAG = f"dft_{case}_{'p' if sgn > 0 else 'm'}" + ("_ot" if os.environ.get("SCF") == "ot" else "") + ("_uks" if SPIN else "")
 Z0SI = None if si is None else np.sign(base.positions[si, 2] - np.median(base.positions[:, 2]))
 
 
@@ -93,11 +97,17 @@ def cp2k_input(E):
     v = np.zeros((len(base), 3))  # kick: ASE velocity (A per ASE time unit) -> A/fs -> bohr per atomic time unit
     v[k] = np.r_[0, 0, sgn] * np.sqrt(2 * E / base.get_masses()[k]) * units.fs / units.Bohr * 0.02418884326
     c = base.cell.diagonal()
-    coords = "\n".join(f"      {s} {x:.8f} {y:.8f} {z:.8f}" for s, (x, y, z) in zip(sym, base.positions))
+    lab = [("Ck" if (SPIN and i == k) else s) for i, s in enumerate(sym)]
+    coords = "\n".join(f"      {s} {x:.8f} {y:.8f} {z:.8f}" for s, (x, y, z) in zip(lab, base.positions))
     vel = "\n".join(f"      {x:.10e} {y:.10e} {z:.10e}" for x, y, z in v)
     kinds = "\n".join(f"    &KIND {e}\n      BASIS_SET DZVP-MOLOPT-SR-GTH\n      POTENTIAL GTH-PBE\n    &END KIND"
                       for e in sorted(set(sym)))
+    if SPIN and SCF != "ot":
+        kinds += "\n    &KIND Ck\n      ELEMENT C\n      BASIS_SET DZVP-MOLOPT-SR-GTH\n      POTENTIAL GTH-PBE\n      MAGNETIZATION 2.0\n    &END KIND"
+    elif SPIN:
+        coords = coords.replace("      Ck ", "      C ")
     scf = SCF_OT if SCF == "ot" else SCF_DIAG
+    spin = ("    UKS T\n" + ("    MULTIPLICITY 3\n" if SCF == "ot" else "")) if SPIN else ""
     return f"""&GLOBAL
   PROJECT md
   RUN_TYPE MD
@@ -130,7 +140,7 @@ def cp2k_input(E):
   &DFT
     BASIS_SET_FILE_NAME BASIS_MOLOPT
     POTENTIAL_FILE_NAME GTH_POTENTIALS
-    &MGRID
+{spin}    &MGRID
       CUTOFF 400
       REL_CUTOFF 50
     &END MGRID
@@ -171,7 +181,12 @@ def run(E):
     os.makedirs(os.path.join(HERE, "dft_out"), exist_ok=True)
     for f, g in (("md.out", f"{name}.out"), ("md-pos-1.xyz", f"{name}_pos.xyz"), ("md-1.ener", f"{name}.ener")):
         if os.path.exists(os.path.join(w, f)): shutil.copy(os.path.join(w, f), os.path.join(HERE, "dft_out", g))
-    frames = read(os.path.join(w, "md-pos-1.xyz"), index=":")
+    px = os.path.join(w, "md-pos-1.xyz")
+    if SPIN and os.path.exists(px):  # the kicked atom's own kind label Ck -> C, for ASE
+        txt = open(px).read()  # read first: open(px, "w") would truncate it
+        open(px, "w").write(re.sub(r"^(\s*)Ck(\s)", r"\1C\2", txt, flags=re.M))
+        shutil.copy(px, os.path.join(HERE, "dft_out", f"{name}_pos.xyz"))
+    frames = read(px, index=":")
     shutil.rmtree(w, ignore_errors=True)
     a = frames[-1]; a.cell = base.cell; a.pbc = base.pbc
     out = dict(E=E, **classify(a, base.positions), t_fs=(len(frames) - 1) * 4 * DT, wall_s=round(dt), steps=STEPS)

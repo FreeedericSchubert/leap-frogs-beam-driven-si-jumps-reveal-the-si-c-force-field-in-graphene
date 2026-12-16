@@ -15,8 +15,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import quote_plus
 
-MODEL = "claude-opus-5-5"
-PRICE = {"in": 4.0, "out": 20.0, "cache_w": 5.0, "cache_r": 0.20}  # $/MTok
+MODEL = "claude-fable-5-2"
+PRICE = {"in": 8.0, "out": 40.0, "cache_w": 10.0, "cache_r": 0.20}  # $/MTok (Fable 5.2; cache write = 1.25x input, assumed)
 SEARCH_PRICE = 10.0 / 1000                                            # $/search
 OUT = Path(__file__).parent / "out"
 CAP = float(os.environ.get("CAP_USD", "25"))
