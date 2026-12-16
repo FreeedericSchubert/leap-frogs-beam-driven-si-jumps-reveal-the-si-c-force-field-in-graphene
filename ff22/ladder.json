@@ -73,8 +73,8 @@
    "method": "GFN2-xTB",
    "case": 2,
    "E_lo": 18.5,
-   "E_hi": 20.5,
-   "E_mid": 19.5,
+   "E_hi": 19.5,
+   "E_mid": 19.0,
    "bound": false
   },
   {

@@ -1,6 +1,7 @@
 """HSE06 vs PBE along the DFT-MD kick trajectories: how would a hybrid functional move the displacement thresholds?
 For frames of a PBE DFT-MD kick just below threshold (dft_out/<name>_pos.xyz, 1 frame per fs), single points with
-PBE (same settings as the MD: CP2K, DZVP-MOLOPT-SR-GTH, 400 Ry, Gamma, spin-restricted, OT) and with HSE06
+PBE (CP2K, DZVP-MOLOPT-SR-GTH, 400 Ry, Gamma, spin-restricted; SCF by diagonalisation + 500 K smearing for both,
+because OT diverged with HSE06 on graphene; env SCFM=ot restores OT) and with HSE06
 (ω = 0.11 bohr⁻¹, 25 % short-range exact exchange; ADMM with cFIT3, started from the PBE wavefunction).
 Below threshold the kicked atom turns back, so the potential energy rise along the path, ΔE(t) = E(t) - E(0), peaks
 near the kick energy. To first order the HSE threshold is the PBE threshold plus [max ΔE_HSE - max ΔE_PBE] over the
@@ -44,6 +45,30 @@ SCF_OT = """    &SCF
       &END PRINT
     &END SCF
 """
+SCF_DIAG = """    &SCF
+      SCF_GUESS {guess}
+      EPS_SCF 1.0E-6
+      MAX_SCF 120
+      ADDED_MOS 80
+      &DIAGONALIZATION
+        ALGORITHM STANDARD
+      &END DIAGONALIZATION
+      &SMEAR ON
+        METHOD FERMI_DIRAC
+        ELECTRONIC_TEMPERATURE [K] 500
+      &END SMEAR
+      &MIXING
+        METHOD BROYDEN_MIXING
+        ALPHA 0.2
+        NBROYDEN 8
+      &END MIXING
+      &PRINT
+        &RESTART {restart}
+        &END RESTART
+      &END PRINT
+    &END SCF
+"""
+SCFM = os.environ.get("SCFM", "diag")  # diag (default): diagonalisation + smearing, robust for metallic graphene; ot: diverged with HSE06
 XC_PBE = """    &XC
       &XC_FUNCTIONAL PBE
       &END XC_FUNCTIONAL
@@ -51,7 +76,7 @@ XC_PBE = """    &XC
 """
 XC_HSE = f"""    &AUXILIARY_DENSITY_MATRIX_METHOD
       METHOD BASIS_PROJECTION
-      ADMM_PURIFICATION_METHOD MO_DIAG
+      ADMM_PURIFICATION_METHOD {'MO_DIAG' if SCFM == 'ot' else 'NONE'}
     &END AUXILIARY_DENSITY_MATRIX_METHOD
     &XC
       &XC_FUNCTIONAL
@@ -90,7 +115,7 @@ def inp(a, hse):
     aux = "      BASIS_SET AUX_FIT cFIT3\n" if hse else ""
     kinds = "\n".join(f"    &KIND {e}\n      BASIS_SET DZVP-MOLOPT-SR-GTH\n{aux}      POTENTIAL GTH-PBE\n    &END KIND" for e in sorted(set(sym)))
     files = "    BASIS_SET_FILE_NAME BASIS_MOLOPT\n" + ("    BASIS_SET_FILE_NAME BASIS_ADMM\n    WFN_RESTART_FILE_NAME pbe-RESTART.wfn\n" if hse else "")
-    scf = SCF_OT.format(guess="RESTART" if hse else "ATOMIC", restart="OFF" if hse else "ON")
+    scf = (SCF_OT if SCFM == "ot" else SCF_DIAG).format(guess="RESTART" if hse else "ATOMIC", restart="OFF" if hse else "ON")
     return f"""&GLOBAL
   PROJECT {'hse' if hse else 'pbe'}
   RUN_TYPE ENERGY

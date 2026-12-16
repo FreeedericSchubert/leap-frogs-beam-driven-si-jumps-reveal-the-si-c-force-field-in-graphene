@@ -9,7 +9,7 @@ CASES = ["pristine C\n(+z)", "C next to Si\n(+z, toward Si)", "C next to Si\n(�
 METHODS = [
     ("MACE-MP-0", "#257de0", "o", [(18.31, 18.75), (14.38, 14.82), (16.12, 16.56)]),
     ("MACE fine-tuned on DFT", "#f47230", "s", [(23.5, 24.0), (14.5, 15.0), (18.5, 19.0)]),
-    ("GFN2-xTB", "#00b894", "D", [(21.5, 21.88), (14.5, 15.5), (18.5, 20.5)]),  # +z: none 14.5, rearranged 15.5/16.5; −z: none 18.5, sputter 20.5 (17.5 +z, 19.5 −z timed out)
+    ("GFN2-xTB", "#00b894", "D", [(21.5, 21.88), (14.5, 15.5), (18.5, 19.5)]),  # +z: none 14.5, rearranged 15.5/16.5 (17.5 timed out); −z: none 18.5, sputter 19.5 (rerun 27031932) and 20.5
     ("DFT (PBE)", "#6a4ce2", "^", [(23.19, 23.5), (15.43, 15.75), (18.80, 19.12)]),
 ]
 # xTB Si-site lower bounds (none left: Curta array 27031515 finished)

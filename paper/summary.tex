@@ -126,7 +126,8 @@ gives the MACE error at each site: $\dC=\eV{+2.45}$ (2.05--2.86), $\dSi=\eV{+1.9
   site}. GFN2-xTB is closest overall.
 \item \textbf{Rate prediction without fitting to the movie} (20 kick directions, $\theta\le\ang{30}$, both beam sides):
   MACE-MP-0 raw 0.337 per frame; shifted by its pristine error 0.165--0.209; the fine-tuned model with no correction
-  0.226; observed 0.192 (0.162--0.223). Shifting the fine-tune by its pristine error gives 0.37--0.44, so a uniform
+  0.226; observed 0.192 (0.162--0.223). Held-out DFT kicks, however, show the fine-tune too soft in the dominant tilted
+  directions (no event up to \eV{14.75} where it predicts \eV{14.2}), so 0.226 is an upper estimate. Shifting the fine-tune by its pristine error gives 0.37--0.44, so a uniform
   offset is MACE-specific, not a general calibration. \tbd{fine-tune v2 (active learning over all kick directions,
   held-out DFT-MD kicks at the dominant tilted direction): rate and held-out error}.
 \item \tbd{HSE06 vs PBE along the below-threshold DFT kicks: first-order threshold shift, pristine and Si site}.
@@ -142,22 +143,23 @@ sheet in the ground state, with two electrons removed (holes spread over the cel
 \label{fig:ladder}
 \end{figure}
 
-\section{Where ground-state models stop: Si jumps at 60\,kV}
+\section{Si jumps at 60\,kV: a threshold spread, not (mainly) excitation}
 At 60\,kV a C can receive at most \eV{11.6}, so Si jumps live entirely in the vibrational tail. With our phonon
-velocities the published 60\,kV cross-section~\ref{r:susi14} needs an isotropic threshold of $\approx\eV{13.0}$,
-matching the \eV{13.04} that Tripathi et al.\ fitted to their 55/60\,kV data~\ref{r:trip}, while our 100\,kV
-movie and DFT give 15.4--\eV{17}. Even an upper-bound velocity spread (all directions at the in-plane \qty{675}{\kelvin})
-leaves 60\,kV $18\times$ short, and a full 3D vibration model fails at dopant sites too~\ref{r:chirita}. We read
-this as an inelastic channel that matters only where the elastic route is tail-limited. Static DFT bounds its size
-(Fig.~\ref{fig:ladder}b): holes spread over the cell lower the escape energy at the Si site by only \eV{0.4}, a hot
-electron gas (5000--\qty{10000}{\kelvin}) by 1.8--\eV{4.1}; the 60\,kV excess (1.5--\eV{1.8}) lies in between.
-Quantifying it needs time-dependent DFT, which we leave open.
+velocities and one threshold per direction, the published 60\,kV cross-section~\ref{r:susi14} needs a Si-site offset of
+only 0.3--\eV{0.7} (an isotropic \eV{13.0}, matching the \eV{13.04} that Tripathi et al.\ fitted to 55/60\,kV
+data~\ref{r:trip}), against \eV{2.0} from our 100\,kV movie; a wider velocity spread (all directions at the in-plane
+\qty{675}{\kelvin}) leaves 60\,kV $18\times$ short, as a full 3D vibration model does at dopant sites~\ref{r:chirita}. But the threshold itself varies with the thermal lattice: kicks from
+eight 300\,K snapshots per direction (positions only) give a spread of 0.6--\eV{1.3}, \eV{1.09} pooled. With this spread
+the 60\,kV data need $\dSi=\eV{1.39}$ (95\,\%: 1.10--1.65) and our movie \eV{2.23} (68\,\%: 1.81--2.69): the gap
+shrinks from $\approx\eV{1.7}$ to $\approx\eV{0.8}$, the size of our dose systematic. A small inelastic channel is not
+excluded; static DFT bounds its size (Fig.~\ref{fig:ladder}b): holes spread over the cell lower the escape energy at
+the Si site by \eV{0.4}, a hot electron gas (5000--\qty{10000}{\kelvin}) by 1.8--\eV{4.1}.
 
 \section{What we claim, and what we do not}
 \textbf{Claims:} a Si--C law with an image-fitted length and quantified error; a Si--C breaking energy from the movie
 that DFT, xTB and a DFT-trained model reproduce without fitting; a rate prediction validated on held-out data.
 \textbf{Not claimed:} the Si height (one projection cannot see it); an absolute dose (the beam current is nominal,
-$\pm\qty{30}{\percent}$ moves \Ed\ by $-0.9/{+0.6}$\,eV); thermal or excited-state thresholds; dynamics of edge and
+$\pm\qty{30}{\percent}$ moves \Ed\ by $-0.9/{+0.6}$\,eV); excited-state thresholds (bounded, not computed dynamically); dynamics of edge and
 4-fold Si. A Markov model of the Si class mix failed (the mix drifts with hole growth, which it does not contain).
 
 \textbf{AI use.} Code, analyses and this draft were produced with AI assistance (Claude, Anthropic) under the team's

@@ -17,6 +17,6 @@ module load ASE/3.23.0-gfbf-2023a
 export OMP_NUM_THREADS=1 OMPI_MCA_pml=ob1 OMPI_MCA_btl=self,vader OMPI_MCA_mtl=^psm2,ofi
 export OMPI_MCA_osc=^ucx,rdma OMPI_MCA_io=romio321
 cd "$SLURM_SUBMIT_DIR"
-read -r TH PH CASE SIDE E < <(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" curta/tasks_dft_val.txt)
+read -r TH PH CASE SIDE E < <(sed -n "$((SLURM_ARRAY_TASK_ID + 1))p" curta/${TASKS:-tasks_dft_val.txt})
 echo "task $SLURM_ARRAY_TASK_ID: $CASE $SIDE theta=$TH phi=$PH E=$E on $(hostname)"
 THETA=$TH PHI=$PH SCF=ot python3 -u dft_threshold.py "$CASE" "$SIDE" "$E" "$E"

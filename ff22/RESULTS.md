@@ -532,7 +532,7 @@ F act = force RMSE on atoms with |F_DFT| > 1 eV/Å):
   the DFT thresholds themselves stay the reference. (The frame table mixes training and validation frames for the trained
   groups; only the +z group is a clean test.)
 - xTB is better than MACE-MP-0 on energies along kicks but worse on forces near Si (GFN2 F act 0.7-1.2 eV/Å).
-  Smearing (T_el 3000 K) helps the pristine energy profile, not the Si site. xTB Si-site kick thresholds (27031515_24-31): +z no event at 14.5 eV, rearranged at 15.5 and 16.5 (17.5 timed out at 2 h), so 14.5-15.5, the same as DFT 15.4-15.8; −z no event at 17.5 and 18.5, sputter at 20.5 eV (19.5 timed out), so 18.5-20.5, the same as DFT 18.8-19.1.
+  Smearing (T_el 3000 K) helps the pristine energy profile, not the Si site. xTB Si-site kick thresholds (27031515_24-31): +z no event at 14.5 eV, rearranged at 15.5 and 16.5 (17.5 timed out at 2 h), so 14.5-15.5, the same as DFT 15.4-15.8; −z no event at 17.5 and 18.5, sputter at 19.5 (rerun 27031932, 2.2 h) and 20.5 eV, so 18.5-19.5, the same as DFT 18.8-19.1.
 
 ## Robustness checks after an external critique (bayes2d.py, cn_confusion.py, relabel_jumps.py; 2026-12-16)
 **1. Dose vs Si-site correction** (bayes2d.py "dose_ridge", plot bayes_dose.png; T_eff 410/392 K). δ_Si given a fixed
@@ -719,3 +719,51 @@ file filter is now MACE-MP-0 only. Earlier 60 kV results predate those files and
   it stays ≈ 45×. So the size of the spread at the Si site decides how much of the 60 kV tension is elastic.
 - Not yet measured for the Si site: thresholds from 300 K lattice snapshots (positions only, zero velocities, so the
   vibration velocity is not counted twice) would give s_E directly.
+
+## Held-out DFT-MD kicks at the rate-dominating tilted directions (Curta 27032064, 27033725; 2026-12-16)
+Single CP2K PBE kicks (dft_threshold.py THETA/PHI, 120 fs) of the C next to Si, +z side; end states relaxed with the
+fine-tuned v1 model (dft_val_quench.py) because the 120 fs labels are unreliable for tilted kicks (C still with 2
+bonds and Si with 4 at 120 fs, but both relax back to the start basin):
+
+| direction | E (eV) | label at 120 fs | relaxed end state | v1 threshold | MACE-MP-0 threshold |
+|---|---|---|---|---|---|
+| θ 30°, φ 90° | 13.75 | rearranged (dxy 0.84 Å) | start basin (C 3, Si 3 bonds) | 14.16-14.43 | 11.21-11.48 |
+| θ 30°, φ 90° | 14.75 | none | start basin | | |
+| θ 10°, φ 180° | 13.50 | none | start basin | 13.88-14.30 | 13.46-13.88 |
+| θ 10°, φ 180° | 14.75 | none | start basin | | |
+
+- DFT has no event up to 14.75 eV in both directions, where v1 predicts one: v1 is too soft exactly in the directions
+  that carry the 100 kV rate (consistent with its 0.45 eV/Å force error on held-out +z kicks), so its raw rate
+  prediction 0.226 is an overestimate. At θ = 30° a C at rest can receive at most 15.05 eV at 100 kV.
+- Bracketing runs at 15.5 / 16.5 (30°/90°) and 15.75 / 16.75 eV (10°/180°) submitted (27033725).
+
+## Threshold spread at the Si site from 300 K lattice snapshots (md_spread.py; Curta 27033112; 2026-12-16)
+MACE-MP-0, md_threshold.py SNAP=0..7 (positions from independent 800 fs Langevin runs at 300 K, velocities zero so the
+vibration velocity is not counted twice; it is in the MF averaging), RES = 0.1 eV, 8 snapshots per direction:
+
+| direction | 0 K (eV) | snapshots mean ± sd (eV) | range (eV) |
+|---|---|---|---|
+| +z, straight | 14.60 | 13.64 ± 0.58 | 12.90-14.71 |
+| +z, θ 20°, φ 90° (dominant direction) | 11.42 | 11.71 ± 1.26 | 9.04-13.03 |
+| −z, θ 30°, φ 90° | 14.29 | 14.48 ± 1.29 | 13.05-16.80 |
+
+- Pooled sd 1.09 eV: at the upper end of the 0.5-1.0 eV reported for pristine graphene, larger in the tilted directions.
+  With 8 snapshots each sd is uncertain by about ±25 %. Means move by −1.0 to +0.3 eV (not used: 0 K stays E_d).
+- The 60 kV test with this spread: kv60_joint.py (below).
+
+## 60 kV vs 100 kV with the measured spread (kv60_joint.py; 2026-12-16)
+MACE angle map + δ + ε, ε ~ N(0, 1.09 eV) (pooled Si-site spread above), T_eff,z 410 K:
+
+| δ (eV) | 0.5 | 1.0 | 1.5 | 2.0 | 2.5 | 3.0 |
+|---|---|---|---|---|---|---|
+| 60 kV σ per Si (b) | 1.54 | 0.74 | 0.32 | 0.13 | 0.048 | 0.016 |
+| 100 kV σ per C (b) | 19.4 | 16.8 | 14.4 | 12.2 | 10.2 | 8.5 |
+
+- δ needed: **60 kV 1.39 eV (95 %: 1.10-1.65)**, **100 kV movie 2.23 eV (68 %: 1.81-2.69)**. Without the spread the
+  60 kV data needed 0.3-0.7 eV. The gap between the voltages shrinks from ≈ 1.5-1.8 eV to ≈ 0.8 eV, the size of the
+  dose systematic of the movie (±30 % current moves δ_Si by about −0.9 / +0.6 eV) and of the movie's own 95 % range
+  (0.31-3.29 in the joint fit).
+- So the thermal (configurational) spread of the Si-site threshold explains most of the 60 kV excess; an inelastic
+  channel is no longer needed to reconcile the two data sets, though a small one (≲ 0.8 eV, inside the static
+  bound of dft_excite_scan.py) is not excluded. Caveats: spread from MACE-MP-0, 8 snapshots per direction, pooled
+  over three directions and applied uniformly; Tripathi's 13.04 eV fit has no spread term either.
