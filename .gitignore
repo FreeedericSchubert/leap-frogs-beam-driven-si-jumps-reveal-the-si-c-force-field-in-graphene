@@ -9,7 +9,5 @@ __pycache__/
 .env
 # local run logs
 ff22/*.log
-# 1.24 packed C-AFM data (regenerate with cafm124/load_data.py; raw .ibw from the public Box link)
-cafm124/data/
 ff22/ft/
 notebooks/__marimo__/
