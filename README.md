@@ -1,11 +1,14 @@
 # From a STEM movie to a Si–C force field
 
-[![Beam-driven MD of Si in graphene next to the real STEM movie](video/beam_md/beam_md_run_s1.gif)](video/beam_md/beam_md_run_s1.mp4)
+[![Beam-driven MD of Si in graphene next to the same region of the real STEM movie](video/beam_md/beam_md_film_s2.gif)](video/beam_md/beam_md_film_s2.mp4)
 
-*The measured movie (left) and a simulated one (middle: as a STEM image, right: atoms and bonds). The simulation is
-molecular dynamics with our fine-tuned MACE model, driven by electron impacts drawn from the 100 kV beam; nothing in it
-is fitted to the movie. Click for the full-resolution video ([`beam_md_viz.py`](ff22/beam_md_viz.py)); the 2-minute
-summary video is [`video/ff22_summary.mp4`](video/ff22_summary.mp4).*
+*The measured movie (left) and a simulated one of the same region (middle: as a STEM image, right: ball-and-stick
+model). The simulation starts from the Si atoms and holes of the movie's first frame and is then molecular dynamics
+with our fine-tuned MACE model, driven by electron impacts drawn from the 100 kV beam; no rate in it is fitted to the
+movie. Embedded Si jump 0.09 times per frame in the simulation and 0.11 times in this region of the movie; the holes
+grow about 4× faster in the movie ([`ff22/RESULTS.md`](ff22/RESULTS.md), last section). Click for the full-resolution
+video ([`beam_md_viz.py`](ff22/beam_md_viz.py)); the 2-minute summary video is
+[`video/ff22_summary.mp4`](video/ff22_summary.mp4).*
 
 Entry for the [Machine Learning for Microscopy Hackathon 3](https://kaliningroup.github.io/mic_hackathon_3/)
 (Dec 15–17, 2026), challenge **2.2 Graphene Force-Field Discovery**.

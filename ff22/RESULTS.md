@@ -1152,3 +1152,55 @@ Why this differs from the analytic 0.18 (kv_nofit.py), which uses the same model
   because nothing refills vacancies (jump rate 0.082 in frames 1-25, 0.052 in 26-50); small cell; only neighbours of
   Si are hit; four seeds, correlated frames, no confidence interval. XY coordination flickers thermally (4 % of
   Si-frames without any impact change it), so the class changes are not used.
+
+## Beam-driven MD started from the movie's first frame (film_start.py, beam_film_check.py; Curta 27043202; 2026-12-17)
+
+Same simulation as above (fine-tune v2, 100 kV, 50 frames), but the start is taken from the movie instead of 5 random Si
+in a perfect sheet. Four repeats on Curta (scavenger GPU, 2.1-2.9 h each; two were preempted and continued from their
+last frame), same start, different impacts. Movie of repeat 2: `video/beam_md/beam_md_film_s2.mp4` (the others: `FILM_MAP=film_start_map.npz python beam_md_viz.py beam_film/<run>.extxyz`).
+
+- **Start (`film_start.py`, `film_start.png`):** the 640-site periodic cell (39.5 × 42.8 Å) is laid over a region of
+  frame 1 (centre row 215, column 161, rotated 18.4°). The film lattice is distorted over 40 Å, so film atoms are placed
+  on lattice sites with a locally fitted map (511 atoms on a site, rms 0.20 Å). Each site takes what the film shows:
+  5 Si, 561 C, 74 vacant sites (two holes). 59 sites without a found atom but a bright image were filled with C, mostly
+  at the left edge where the film lattice does not match. Only the occupancy comes from the film, positions are the
+  ideal lattice; the relaxation (113 FIRE steps) leaves four Si 3-fold and one 2-fold at a hole edge.
+- **Clear jumps (1.1-2.9 Å) per Si per frame, simulation, 4 repeats pooled.** The 95 % interval resamples whole Si
+  tracks (cluster bootstrap, 4000 draws), so the correlation along a track is allowed for:
+
+  | Si class | n Si-frames | tracks | jump | 95 % interval | lost (> 2.9 Å) | 0.5-1.1 Å |
+  |---|---|---|---|---|---|---|
+  | all | 946 | 29 | 0.107 | 0.089-0.126 | 0.010 | 0.117 |
+  | embedded 3-fold | 337 | 22 | 0.086 | 0.053-0.122 | 0.000 | 0.101 |
+  | hole edge and other | 609 | 27 | 0.118 | 0.100-0.140 | 0.015 | 0.126 |
+
+  Per repeat (all Si): 0.112, 0.128, 0.080, 0.105.
+- **Same region of the movie** (finder coordinates registered to frame 1, Si inside the region):
+
+  | Si class | n Si-frames | tracks | jump | 95 % interval | lost (> 2.9 Å) | 0.5-1.1 Å |
+  |---|---|---|---|---|---|---|
+  | all | 186 | 48 | 0.172 | 0.123-0.236 | 0.183 (0.126-0.278) | 0.204 |
+  | embedded 3-fold | 72 | 16 | 0.111 | 0.046-0.189 | 0.014 | 0.194 |
+  | hole edge and other | 114 | 45 | 0.211 | 0.142-0.274 | 0.289 (0.213-0.385) | 0.211 |
+
+- **Embedded 3-fold Si:** 0.086 (0.053-0.122) in the simulation against 0.111 (0.046-0.189) in the same region of
+  the movie: the intervals overlap, the movie's is wide (72 Si-frames in 16 tracks). Against the whole movie (0.151)
+  the simulation is 1.8× low, against 2.2× for the random start (0.065-0.071). The track bootstrap gives nearly the
+  same intervals as the Wilson interval on independent Si-frames (0.061-0.121 and 0.057-0.204), so the correlation
+  along a track matters little here.
+- **Hole edges:** the simulation moves edge Si more often than embedded Si (0.118 vs 0.086), as the movie does, but the
+  movie's edge Si jump 1.8× more often and are lost 20× more often (0.289 vs 0.015).
+- **The movie's losses are real, not label noise (`si_lost_check.py`).** For each of the 34 lost Si-frames of the
+  region the next frame's image was asked directly: is there an atom of Si brightness within 2.9 Å of the old position
+  (image smoothed with 0.45 Å, threshold halfway between the C and the Si level; 0.4 % of C atoms lie above it, 2.4 %
+  of Si below)? 28 have none, 3 have one at 1.1-2.9 Å (a jump the finder mislabelled), 3 are out of view. Control: 140
+  of the 142 Si the finder kept in view show a Si-bright atom. Corrected rates for all Si of the region: jump 0.191,
+  lost 0.153, 0.5-1.1 Å 0.208 (n = 183). So about one Si in seven leaves its 2.9 Å surroundings per frame, mostly at
+  hole edges, and others appear (5-9 Si in the region in frames 1-19, 1-4 afterwards). The simulation has almost
+  none of this (0.010): each impact is followed for 0.5 ps only, so nothing that happens during the 33 s of a frame
+  without an impact (diffusion of Si along a hole edge, atoms arriving or leaving) is in it.
+- **Holes grow about 4× faster in the movie:** found atoms in the region fall from 568 to 457 (first and last five
+  frames), the simulation loses 23-33 of 566. The simulation only hits C neighbours of Si, so hole edges without Si do
+  not evolve, and nothing in it removes or adds atoms otherwise (no chemical etching, no adatoms).
+- Limits: one region of the movie, five Si; ideal-lattice start with 59 filled sites; periodic cell cuts the lower hole;
+  the region drifts partly out of the field of view late in the movie; kicks only on C next to Si; 0.5 ps per impact.

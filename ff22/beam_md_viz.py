@@ -87,7 +87,7 @@ for t in range(1, nt + 1):
     jumps = [(p, d) for p, d in mv if 1.1 < np.linalg.norm(d) <= 2.9]
     n_imp += len(ev); n_sput += len(a0) - len(a1); n_jump += len(jumps); n_sifr += len(mv); trail += jumps
     if t not in imgs: continue
-    hit = np.array([a0.positions[e["atom"], :2] % L for e in ev]).reshape(-1, 2); gone = np.array([e["sputtered"] for e in ev], bool)
+    hit = np.array([(np.array([e["x"], e["y"]]) if "x" in e else a0.positions[e["atom"], :2]) % L for e in ev]).reshape(-1, 2); gone = np.array([e["sputtered"] for e in ev], bool)
     fig, axs = plt.subplots(1, 3, figsize=(12.8, 5.9), dpi=150); fig.subplots_adjust(0.008, 0.115, 0.992, 0.88, 0.025)
     ax = axs[0]
     if FMAP:
