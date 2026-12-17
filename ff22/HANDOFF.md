@@ -1,7 +1,7 @@
 # Handoff: 2.2 graphene force field — DFT thresholds, MACE fine-tune, spin test
 
 **Created:** 2026-12-15T23:15+01:00
-**Cwd:** /home/freeederico/Documents/Hackathons/Microscopy Hackathon 3/michack3-team/ff22
+**Cwd:** `ff22/`
 **Repo:** github.com/FreeedericSchubert/michack3-team @ main (02c1366, new work uncommitted)
 
 ## Goal
