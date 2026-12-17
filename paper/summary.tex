@@ -99,7 +99,7 @@ length that puts the Si \A{0.44} above the sheet (0--\A{0.70}); our force field 
 
 \begin{figure}[!b]
 \centering
-\includegraphics[width=0.67\linewidth]{final_laws.png}
+\includegraphics[width=0.8\linewidth]{final_laws.png}
 \caption{\textbf{The fitted force field.} (a,b) Bond-stretch energy and force for C--C (fitted to MACE) and Si--C
 (dotted: 68\,\% band). (c) Image fit of 38 averaged 3-fold Si sites: misfit $\chi^2$ against the projected Si--C
 length; shaded: bootstrap 68\,\%; dashed: MACE.}
@@ -174,24 +174,20 @@ pull out the C by only \eV{0.4}. One localised at the Si site (TDDFT on a
 Si-doped flake) lowers it by 1.1--\eV{1.4}. Whether it lives long enough requires non-adiabatic dynamics, as done
 for MoS$_2$~\ref{r:kret}, which we have not run.
 
-\section{What we claim, and what we do not}
-\textbf{We claim:} a Si--C force field with an image-fitted projected bond length and its error; a displacement
-threshold of the C next to Si from the movie (one jump per displaced C assumed) that DFT, xTB and a DFT-trained model
-reproduce; a
-beam-driven simulation with no fitted rate that reproduces the growth of the holes and the jump rate of Si at their
-edges; and the ratio of jump rates between 60 and 55\,kV.
-\textbf{We do not claim:} the Si height (a top view cannot see it); an exact dose (the beam current is nominal;
-$\pm\qty{30}{\percent}$ moves \Ed\ by about \eV{1} and the simulated rates in proportion); the absolute jump rate of
-Si in intact lattice (the model gives between half and all of it at 100\,kV and a seventh at 60\,kV); the jump mechanism (observed jumps
-are one bond long, as simulated, but do not follow the bond directions); the model's thresholds at hole edges (not
-checked against DFT); generality of the simulated movie (one region, 25 frames, 4 repeats).
+\section{Limitations}
+The beam current is nominal: a dose error of $\pm\qty{30}{\percent}$ moves \Ed\ by about \eV{1} and the simulated
+rates in proportion. A top view cannot see the height of the Si. The simulation follows each impact for
+\qty{0.5}{\pico\second} only, covers one region of the movie (25 frames, 4 repeats), and the model's thresholds at hole
+edges were not checked against DFT. The observed jumps are one bond long, as simulated, but do not follow the bond
+directions, so the jump mechanism remains open.
 
 \textbf{AI use.} Code, analyses and this text: AI-assisted (Claude, Anthropic), under the team's direction.
 \tbd{final check by the team}
 
-\vspace{-2pt}
-{\scriptsize\textbf{References.}
-\begin{enumerate*}[label={[\arabic*]},itemjoin={\ }]
+\newpage
+\section*{References}
+{\footnotesize
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.0em,itemsep=1pt]
 \item\label{r:valleti} M.~Valleti, M.~Ziatdinov, S.\,V.~Kalinin, Sci.\ Adv.\ \textbf{7}, eabd5084 (2021).
 \item\label{r:abtem} J.~Madsen, T.~Susi, Open Res.\ Eur.\ \textbf{1}, 24 (2021).
 \item\label{r:mace} I.~Batatia et al., arXiv:2401.00096 (2023).
@@ -203,5 +199,5 @@ checked against DFT); generality of the simulated movie (one region, 25 frames, 
 \item\label{r:trip} M.~Tripathi et al., Nano Lett.\ \textbf{18}, 5319 (2018).
 \item\label{r:susi14} T.~Susi et al., Phys.\ Rev.\ Lett.\ \textbf{113}, 115501 (2014).
 \item\label{r:kret} S.~Kretschmer et al., Nano Lett.\ \textbf{20}, 2865 (2020).
-\end{enumerate*}}
+\end{enumerate}}
 \end{document}
