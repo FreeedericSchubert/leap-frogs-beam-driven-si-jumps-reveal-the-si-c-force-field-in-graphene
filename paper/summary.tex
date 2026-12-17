@@ -69,7 +69,7 @@ on data the fits never saw.
 \item \textbf{Bond length:} Si--C $=\A{1.91}$ (1.77--2.09), fitted directly to the images.
 \item \textbf{Bond breaking:} a C next to Si is knocked out by \qtyrange{16.4}{17.1}{\electronvolt}, about \eV{4} less than in pristine
   graphene. This explains why only Si sites move in the movie.
-\item \textbf{Prediction:} a MACE model fine-tuned on DFT, with nothing fitted to the movie, predicts 0.17 Si jumps
+\item \textbf{Prediction:} a MACE model fine-tuned on DFT, with nothing fitted to the movie, predicts 0.18 Si jumps
   per frame (observed 0.19), how the jump rate changes from 55 to 60\,kV, and the bond length seen in the images.
 \end{itemize}
 
@@ -88,7 +88,7 @@ on data the fits never saw.
 The form is simple: a Morse bond stretch, an angle bend and an out-of-plane term (Keating type). The C--C terms are
 fitted to MACE-MP-0~\ref{r:mace} forces. For the Si--C length we average 38 image patches centred on 3-fold Si and
 compare them with simulated HAADF images of relaxed structures (Fig.~\ref{fig:law}c). Tested on simulated images with a
-known answer, the method recovers the length to \A{0.004}. Its limit: a single top view cannot see how far the Si sticks
+known answer, the method recovers the length to \A{0.004} (\A{0.007} with realistic noise). Its limit: a single top view cannot see how far the Si sticks
 out of the sheet, so that height comes from the angle terms, not from the data.
 
 \begin{figure}[!b]
@@ -123,7 +123,7 @@ and, for pristine C, with Susi et al.'s published measurements~\ref{r:susi16} (F
 \item \textbf{A hidden flaw, found with DFT kicks MACE never saw:} MACE-MP-0's easiest escape route (a sideways kick,
   \eV{11}) does not exist in DFT. A MACE shifted to match the movie was therefore right for the wrong reason.
 \item \textbf{The fine-tune (v2)}, trained on DFT kicks in all directions, removes this false route and predicts
-  \textbf{0.17 jumps per Si per frame} (observed 0.19). It is still \textasciitilde\eV{1} too soft in two directions.
+  \textbf{0.17 jumps per Si per frame} (0.18 with the threshold spread of the next section; observed 0.19). It is still \textasciitilde\eV{1} too soft in two directions.
 \item \textbf{The same model gives the image-fitted bond length}, although it was trained only on kicks: its Si--C
   seen from above is \A{1.61} (images: $1.62\pm\A{0.05}$; MACE-MP-0: \A{1.58}, also within the error).
 \end{itemize}
