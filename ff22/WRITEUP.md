@@ -2,6 +2,10 @@
 
 Draft: produced with AI assistance (Claude); all numbers still need checking by the team.
 
+**Sections 1–6 are the state of 14 Dec.** Later work (thresholds from four models, the DFT-trained MACE model, other
+voltages, electronic excitation) is in `RESULTS.md` and in the 2-page summary (`../paper/summary.pdf`). Section 7 lists
+what became of the open items (updated 17 Dec).
+
 ## Goal
 From a 50-frame HAADF-STEM video of Si-doped graphene (Valleti et al., Sci. Adv. 2021; Nion UltraSTEM, 100 kV, 30 mrad,
 20 pA, 33.5 s/frame), derive a quantitative interaction law U(r)/F(r) for Si-C (and C-C), validate it independently,
@@ -70,7 +74,7 @@ and connect it to the observed structure and dynamics.
 | E(flat) − E(buckled), 3-fold Si | 1.67 eV | 1.04 eV | | |
 
 Bond lengths transfer to within 2 %. Out-of-plane behaviour does not: one θ0 for Si wrongly buckles 4-fold and 2-fold Si.
-A coordination-dependent (bond-order) term is needed.
+A coordination-dependent (bond-order) term is needed (added later as a planarity term, see section 7).
 
 The strain beyond 3.5 Å from Si is not usable as a constraint: frames 0–39 give +0.1 to +0.8 %, frames 40–49 give −0.3 to
 −1.1 %. Frame-to-frame scan distortion dominates it.
@@ -107,16 +111,20 @@ The strain beyond 3.5 Å from Si is not usable as a constraint: frames 0–39 gi
 | image-fit method | abTEM image and synthetic data with known truth |
 | projected Si-C 1.62 Å | MACE-MP-0 (1.58 Å); even vs odd frames |
 | VFF transfer | MACE on 4-fold and edge Si (not in the fit) |
-| E_d 16–17 eV | to do: MACE MD thresholds (pristine run as calibration against the experimental ~21 eV) |
+| E_d 16–17 eV | kick MD with MACE-MP-0, GFN2-xTB, DFT (PBE) and a DFT-trained MACE: the last three lie inside the movie's band (`RESULTS.md`, threshold ladder) |
 
-## 7. Open items
-1. MACE MD thresholds (`md_threshold.py`: pristine, and the C neighbour of Si kicked ±z; ~30 min each, 4 threads).
-   This predicts E_d independently of the video.
-2. A bond-order (Tersoff/Pauling) Si-C law, to fix the out-of-plane behaviour of 2-fold and 4-fold Si and to describe
-   bond breaking. Then test its prediction of edge-Si Si-C against an image fit of edge Si.
-3. Literature check: Susi 2014 PRL (Si-C bond inversion), Meyer 2012 PRL (graphene E_d), Ramasse 2013 (Si dopant
-   structure).
-4. Better error model for the ambiguous 0.5–1.1 Å moves (synthetic movies through the same tracking).
+## 7. Open items of 14 Dec: status on 17 Dec
+
+| # | Item | Status |
+|---|---|---|
+| 1 | MACE MD thresholds, pristine and C next to Si | **Done, and extended.** MACE-MP-0: pristine 18.3–18.8 eV, C next to Si 14.4–14.8 (+z) and 16.1–16.6 eV (−z), about 2 eV too soft. Also 20 kick directions, GFN2-xTB, DFT and two fine-tuned MACE models. The DFT-trained model predicts 0.18 jumps per frame with nothing fitted (observed 0.19). |
+| 2 | Bond-order Si–C law; test on edge Si | **Partly.** The wrong buckling of 2-fold and 4-fold Si is fixed by a coordination-dependent planarity term (k = 2.47 and 3.94 eV/Å²), not by a bond-order form. Bond breaking is described by the fine-tuned MACE model, not by the simple force field. The edge-Si image fit was done but does not test the law: about half of the "edge" Si have extra intensity at the third site, and edge Si project 0.17 Å shorter than the one edge model. |
+| 3 | Literature check | **Mostly done.** Susi 2014 read in full (dose definition, mechanism); Meyer 2012 used for the pristine threshold and its velocity model; in addition Susi 2016 (data refitted), Tripathi 2018 and Chirita 2022. **Ramasse 2013 (Si dopant structure) was not checked.** |
+| 4 | Error model for the ambiguous 0.5–1.1 Å moves | **Partly.** The same pipeline on lattice C far from Si gives 0.33 % of moves above 1.1 Å, so the 0.5–1.1 Å band is mostly registration and localisation noise and the jump cut leaks less than 1 %. **Synthetic movies through the tracking were not made**; the jump-direction analysis is therefore also unvalidated. |
+
+Still open: a bond-order law that also breaks bonds, Ramasse 2013, synthetic movies through the tracking, and the
+items listed under "what we do not claim" in the summary (Si height, exact dose, jump mechanism, a dynamical model
+of electronic excitation, edge and 4-fold Si dynamics).
 
 ## Code map (`ff22/`)
 - Data and noise: `common.py`, `jitter.py`, `data_obs.py`
