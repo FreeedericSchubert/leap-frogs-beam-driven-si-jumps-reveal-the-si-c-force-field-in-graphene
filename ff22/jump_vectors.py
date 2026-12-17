@@ -22,7 +22,7 @@ for t in range(NT):
         nb = [j for j in trees[t].query_ball_point(R[t][i], 2.0) if j != i]
         pos.append((x[:2], nb, len(trees[t].query_ball_point(R[t][i], 3.2)), i))
     SI.append(pos)
-rows = []  # t, length, folded angle, distance of the landing point to the nearest former C-neighbour site
+rows = []  # t, length, folded angle, distance of the landing point to the nearest former C-neighbour site, Si row index
 for t in range(NT - 1):
     if not SI[t + 1]: continue
     nxt = np.array([p[0] for p in SI[t + 1]]); tb = cKDTree(nxt)
@@ -35,11 +35,12 @@ for t in range(NT - 1):
         v = nxt[j] - (xy + sh); b = R[t][nb] - xy  # bonds from the refined Si position
         ang = np.degrees(np.arctan2(v[1], v[0]) - np.arctan2(b[:, 1], b[:, 0])); ang = np.abs((ang + 180) % 360 - 180)
         land = np.linalg.norm(b - v, axis=1).min()
-        rows.append((t, float(dd), float(ang.min()), float(land)))
+        rows.append((t, float(dd), float(ang.min()), float(land), int(i)))  # i = row of the Si in frame t's coordinate list
 A = np.array(rows); out = {}
 for lab, lo, hi in (("small 0.5-1.1 A (ambiguous)", .5, 1.1), ("jump 1.1-1.9 A", 1.1, 1.9), ("jump 1.9-2.9 A", 1.9, 2.9)):
     m = (A[:, 1] > lo) & (A[:, 1] <= hi); a = A[m, 2]; n = int(m.sum()); k = int((a < 15).sum())
     k30 = int(((a > 15) & (a < 45)).sum()); k60 = int((a > 45).sum())
+    if n == 0: out[lab] = dict(n=0); print(lab, out[lab]); continue
     out[lab] = dict(n=n, mean_angle=float(a.mean()), n_lt15=k, n_15_45=k30, n_gt45=k60, frac_lt15=k / n,
                     p_uniform_lt15=float(binomtest(k, n, 0.25, alternative="greater").pvalue),
                     median_len=float(np.median(A[m, 1])), frac_land_on_C_site=float((A[m, 3] < 0.6).mean()))

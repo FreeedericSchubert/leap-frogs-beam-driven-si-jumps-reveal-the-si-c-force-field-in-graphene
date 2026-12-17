@@ -960,7 +960,8 @@ Si-C, jump direction along one of the three Si-C bonds (folded angle a = 0°; a 
   hole-rich sample most Si do not sit in a clean hexagonal lattice, and 33.5 s per frame can hide several steps.
 - Consequence: the movie supports a rate (and so a threshold) for "a C next to Si is displaced", but not the specific
   end state. The mechanism stays an assumption taken from DFT-MD (Susi 2014, our kicks), not a result of the movie.
-- Caveat: the direction analysis was not validated on synthetic movies; angular error from localisation ≈ 5°.
+- Validated later on a synthetic movie (section "Synthetic movie through the tracking"): true exchange jumps come out
+  within 6° of a bond, so the missing alignment is not an artefact of the analysis.
 
 ## 4-fold Si: no-fit rate from the v2 map (kv_si4.py; Curta 27035717; 2026-12-17) — prediction, not a test
 v2 thresholds of a C next to the flat 4-fold Si (SiC4): 15.5-16.0 eV straight, down to 13.1-13.4 eV at θ 30°/φ 90°
@@ -971,3 +972,54 @@ v2 thresholds of a C next to the flat 4-fold Si (SiC4): 15.5-16.0 eV straight, d
 - Likely an upper estimate: the event label for a flat Si includes "Si leaves the plane by > 0.8 Å" at 120 fs, and the
   out-of-plane mode of 4-fold Si is soft (0.03 eV at 0.4 Å); end states were not relaxed.
 - MACE-MP-0's 4-fold map is unusable: every direction ends at the bisection floor (8.0 eV).
+
+## Synthetic movie through the tracking (synth_movie.py, si_pair_check.py; 2026-12-17)
+Known truth: flat graphene lattice over the real field of view, 20 substitutional Si, each making exchange steps
+(1.42 Å along a bond) with probability 0.15 per frame; per-frame drift and affine distortion, coordinate noise
+0.082 Å, 2 % missing atoms, image noise as in the real frames. Pushed through track.py and jump_vectors.py unchanged.
+
+| run | Si-frames | true jump fraction | measured (> 1.1 Å) | true one-step jumps found as 1.1-1.9 Å | their angle to the bond | moves 0.5-1.1 Å | false jumps of Si that stayed |
+|---|---|---|---|---|---|---|---|
+| P 0.15, seed 0 | 922 | 0.149 | 0.148 | 131 of 132 | all < 15° (median 2.7°, 90 %: 6.0°) | 0 | 0 |
+| P 0.15, seed 1 | 919 | 0.143 | 0.174 | 126 of 127 | all < 15° (median 2.5°) | 0 | 29, all 1.9-2.9 Å |
+| P 0 (control) | 915 | 0 | 0 | - | - | 0 | 0 |
+
+- **The tracking and the direction analysis work**: on a clean lattice every exchange jump is found with the right
+  length (median 1.43 Å) and within 6° of a bond. So the missing bond alignment in the real movie (5 of 27 within 15°)
+  is not an artefact of tracking or localisation; it is a property of the sample (distorted sites, other mechanisms,
+  several steps per frame) or of something the synthetic movie lacks.
+- **The real movie's small moves are not localisation noise of this kind.** Synthetic Si that stay move by 0.06 Å
+  (median; 95 %: 0.13 Å) and none moves 0.5-1.1 Å. Real 3-fold Si that stay (< 0.5 Å) move by 0.24 Å (95 %: 0.46 Å)
+  and 19 % of all Si-frames fall in 0.5-1.1 Å. The real scatter is about 4× larger than coordinate noise, drift and
+  image noise explain, as for the lattice C (c_noise.py: 0.30 Å per coordinate). Its origin is open: local scan
+  distortion, contamination, or real sub-lattice motion. The 1.1 Å jump cut stays justified by the C reference.
+- **New artefact found:** in seed 1 two Si became neighbours; Si that did not move were then counted as 1.9-2.9 Å
+  jumps (29 cases), probably because the blob fit of one Si fails next to the other and the nearest Si found is the
+  partner. Check on the real movie (si_pair_check.py), 3-fold Si split by the distance to the nearest other Si:
+
+| nearest other Si | n | jumps 1.1-1.9 / 1.9-2.9 Å / lost | p(jump or loss) |
+|---|---|---|---|
+| all | 239 | 27 / 9 / 10 | 0.192 |
+| within 3.5 Å | 94 | 15 / 4 / 2 | 0.223 |
+| 3.5-6 Å | 27 | 2 / 1 / 1 | 0.148 |
+| none within 6 Å (isolated) | 118 | 10 / 4 / 7 | **0.178** |
+
+- 39 % of the "3-fold" Si-frames have another Si within 3.5 Å, so many are Si pairs or clusters, not isolated
+  dopants. The rate of isolated Si is 0.178 (binomial 68 %: 0.14-0.21), the same as the full sample within error and
+  right at the no-fit prediction (0.183). The pair artefact does not carry the measured rate.
+- Not in the synthetic movie: holes, edges, contamination, finder bias next to Si, Si out-of-plane relaxation, and
+  Si pairs by design (they arise only by diffusion).
+
+## Literature: 3D structure of the Si dopant (2026-12-17)
+- Ramasse et al., Nano Lett. 13, 4989 (2013), doi:10.1021/nl304187e, abstract only (no open full text found): EELS
+  fine structure with ab initio calculations shows an sp3-like configuration for the trivalent (3-fold) Si and a
+  different hybridisation for the tetravalent (4-fold) Si. Consistent with our models: 3-fold Si buckled, 4-fold flat.
+  No bond lengths taken from it.
+- Hofer et al., "Direct visualization of the 3D structure of silicon impurities in graphene", arXiv:1809.08946, text
+  checked: tilt-series reconstruction gives a 3D Si-C bond of 1.68 Å, printed as "1.68±7 Å" (read as ± 0.07 Å),
+  against their DFT value 1.74 Å; they also see the Si out of plane and a slight buckling of the sheet around it.
+- Against our 3D Si-C: fine-tune v2 1.756 Å, MACE-MP-0 1.803 Å, image-fitted force field 1.85 Å. v2 is closest to
+  both their measurement (+1.1σ) and their DFT; the force field's 1.85 Å is 2.4σ above the measurement.
+- Their 3D length with our projected length (1.62 ± 0.05 Å) gives a Si height of 0.44 Å, 68 % range 0-0.70 Å
+  (h² = 0.20 ± 0.29 Å²). v2's 0.70 Å is at the edge of that range; MACE-MP-0 (0.86) and the force field (0.88) are
+  outside it. This is the first external handle on the height, which our top view cannot give; the error is large.
