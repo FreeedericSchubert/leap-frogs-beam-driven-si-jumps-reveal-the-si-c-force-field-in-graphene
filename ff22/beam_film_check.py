@@ -5,8 +5,13 @@ rest (hole edges). Movie: the same quantities from the registered finder coordin
 region the start cell was taken from (film_start_map.npz). Also the number of Si and of atoms per frame.
 Intervals: Wilson (Si-frames taken as independent) and a cluster bootstrap that resamples whole Si tracks (a track =
 one Si followed from frame to frame by nearest-Si linking within 2.9 A), which allows for the correlation along a track.
--> beam_film_check.json"""
-import glob, json, numpy as np
+RUN=edge: the runs with impacts on hole-edge C (beam_md_v2_film_edge_s*); NF=<n>: only the first n frames of
+simulation and movie (the edge runs have 25).
+-> beam_film_check.json (beam_film_edge_check.json, beam_film_check_nf<n>.json)"""
+import os, glob, json, numpy as np
+RUN, NF = os.environ.get("RUN", ""), int(os.environ.get("NF", 0))
+PAT = "beam_film/beam_md_v2_film_edge_s*.extxyz" if RUN == "edge" else "beam_film/beam_md_v2_film_s*.extxyz"
+OUT = "beam_film_edge_check.json" if RUN == "edge" else f"beam_film_check_nf{NF}.json" if NF else "beam_film_check.json"
 from ase.io import read
 from scipy.spatial import cKDTree
 
@@ -24,8 +29,8 @@ def rates(rec):  # rec: rows (track id, move)
 def mic(dv, cell): return dv - cell * np.round(dv / cell)
 import itertools; tid = itertools.count()
 sim = dict(all=[], emb=[], rest=[]); per = {}; nsi = []; nat = []
-for fx in sorted(glob.glob("beam_film/beam_md_v2_film_s*.extxyz")):
-    fr = read(fx, ":"); seed = json.load(open(fx.replace(".extxyz", ".json")))["seed"]; mine = []
+for fx in sorted(glob.glob(PAT)):
+    fr = read(fx, ":"); fr = fr[:NF + 1] if NF else fr; seed = json.load(open(fx.replace(".extxyz", ".json")))["seed"]; mine = []
     nsi.append([int((np.array(a.get_chemical_symbols()) == "Si").sum()) for a in fr]); nat.append([len(a) for a in fr])
     ids = None
     for a, b in zip(fr[:-1], fr[1:]):
@@ -44,10 +49,11 @@ for fx in sorted(glob.glob("beam_film/beam_md_v2_film_s*.extxyz")):
 T = np.load("track.npz", allow_pickle=True); R, cls = T["R"], T["cls"]; mp = np.load("film_start_map.npz")
 gt = cKDTree(np.stack([mp["row_A"], mp["col_A"]], -1).reshape(-1, 2)); inreg = lambda p: gt.query(p)[0] < 0.3
 film = dict(all=[], emb=[], rest=[]); fsi = []; fat = []; ids = None
-for t in range(len(R)):
+NT = min(len(R), NF + 1) if NF else len(R)
+for t in range(NT):
     X = R[t].astype(float); si = X[cls[t] == 1]; reg = inreg(si) if len(si) else np.zeros(0, bool); fsi.append(int(reg.sum())); fat.append(int(inreg(X).sum()))
     if ids is None: ids = [next(tid) for _ in si]
-    if t + 1 == len(R): break
+    if t + 1 == NT: break
     nx = R[t + 1].astype(float)[cls[t + 1] == 1]; nid = [None] * len(nx)
     for n, p in enumerate(si):
         d = np.hypot(*(nx - p).T); r = d.min() if len(nx) else 9.9
@@ -56,17 +62,24 @@ for t in range(len(R)):
         da = np.hypot(*(X - p).T); emb = ((da < 2.0).sum() - 1 == 3) and ((da < 3.2).sum() >= 10)
         film["all"].append((ids[n], r)); film["emb" if emb else "rest"].append((ids[n], r))
     ids = [i if i is not None else next(tid) for i in nid]
-nsi, nat = np.array(nsi), np.array(nat)
+nfr = min(len(x) for x in nat); frames_per_run = [len(x) - 1 for x in nat]
+lost_pf = [float((x[0] - x[-1]) / (len(x) - 1)) for x in nat]  # atoms lost per frame, per run
+nsi, nat = np.array([x[:nfr] for x in nsi]), np.array([x[:nfr] for x in nat])
+fl = np.polyfit(np.arange(NT), fat, 1)[0]  # movie: slope of the found atoms in the region, per frame
 out = dict(simulation=dict(all_si=rates(sim["all"]), embedded_3fold=rates(sim["emb"]), hole_edge_and_other=rates(sim["rest"]), per_repeat=per,
                            n_si_start_end=[float(nsi[:, 0].mean()), float(nsi[:, -1].mean())], n_atoms_start_end=[float(nat[:, 0].mean()), float(nat[:, -1].mean())],
-                           atoms_lost_per_repeat=(nat[:, 0] - nat[:, -1]).tolist()),
+                           frames_per_repeat=frames_per_run, atoms_lost_per_frame_per_repeat=lost_pf, atoms_lost_per_frame=float(np.mean(lost_pf)),
+                           n_atoms_per_frame_mean=nat.mean(0).round(1).tolist()),
            movie_same_region=dict(all_si=rates(film["all"]), embedded_3fold=rates(film["emb"]), hole_edge_and_other=rates(film["rest"]),
-                                  n_si_per_frame=fsi, n_found_atoms_first5_last5=[float(np.mean(fat[:5])), float(np.mean(fat[-5:]))]),
+                                  n_si_per_frame=fsi, n_found_atoms_first5_last5=[float(np.mean(fat[:5])), float(np.mean(fat[-5:]))], n_found_atoms_per_frame=fat,
+                                  atoms_lost_per_frame_fit=float(-fl)),
            movie_whole_field_3fold=dict(jump_1p1_2p9=0.151, lost_gt_2p9=0.042))
-json.dump(out, open("beam_film_check.json", "w"), indent=1)
+json.dump(out, open(OUT, "w"), indent=1)
 rd = lambda x: {k: (round(v, 3) if isinstance(v, float) else [round(u, 3) for u in v] if isinstance(v, list) and len(v) < 4 else v) for k, v in x.items()}
 for k in ("all_si", "embedded_3fold", "hole_edge_and_other"): print("sim  ", k, rd(out["simulation"][k]))
 for k, v in per.items(): print("sim  ", k, rd(v))
-print("sim   Si start/end", out["simulation"]["n_si_start_end"], "atoms", out["simulation"]["n_atoms_start_end"], out["simulation"]["atoms_lost_per_repeat"])
+print("sim   Si start/end", out["simulation"]["n_si_start_end"], "atoms", out["simulation"]["n_atoms_start_end"], "frames", frames_per_run,
+      "atoms lost per frame", np.round(lost_pf, 2).tolist(), "mean", round(float(np.mean(lost_pf)), 2))
+print("movie atoms lost per frame (fit)", round(float(-fl), 2), "found atoms", fat)
 for k in ("all_si", "embedded_3fold", "hole_edge_and_other"): print("movie", k, rd(out["movie_same_region"][k]))
 print("movie Si per frame", fsi, "found atoms first/last 5 frames", out["movie_same_region"]["n_found_atoms_first5_last5"])
