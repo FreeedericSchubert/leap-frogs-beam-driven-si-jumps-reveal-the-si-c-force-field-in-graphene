@@ -702,6 +702,35 @@ CP2K PBE (same settings as the DFT kicks, spin-restricted, Fermi-Dirac smearing)
   localised excitation at the Si site of this size is plausible, a delocalised hole is not enough. Quantifying it needs
   constrained or time-dependent DFT (Ehrenfest), out of scope here. Figure: excite_scan.png.
 
+## Localised excitation, linear-response TDDFT (dft_tddft_flake.py, tddft_plot.py; Curta 27037233; 2026-12-17)
+CP2K TDDFPT, 20 lowest singlets, on H-terminated 52-atom flakes (C51SiH18 / C52H18), with the kicked C pulled out
+rigidly along +z (rest frozen), PBE and PBE0 (ADMM). Escape on state n = ΔE0(d) + [ω_n(d) − ω_n(0)], with roots in
+adiabatic order and no state tracking. 4 of the 24 points have an unconverged SCF and are dropped
+(si/PBE d = 2, 3.5; pristine/PBE d = 0, 3.5; pristine/PBE0 d = 3.5).
+
+| d (Å) | Si site PBE0: ground-state rise (eV) | Si site PBE0: largest lowering by excitation (eV) | Si site PBE: lowering | pristine PBE0: rise / lowering |
+|---|---|---|---|---|
+| 1.0 | 6.72 | −0.65 | −0.51 | 7.59 / −1.03 |
+| 1.5 | 9.43 | −0.75 | −0.68 | 13.01 / −1.28 |
+| 2.0 | 10.79 | −1.11 | – | 16.51 / −1.17 |
+| 2.5 | 11.73 | −1.14 | −1.24 | 18.78 / −1.73 |
+| 3.5 | 14.38 | −1.39 | – | – |
+
+- The ground state is about 5–7 eV softer at the Si site than at pristine C, as in the periodic scan.
+- A held low-lying excitation lowers the escape by at most about 1.1–1.4 eV at the Si site. PBE and PBE0 agree to
+  ±0.15 eV. This is the same size as the 60 kV excess (≈ 1.5–1.8 eV) and inside the hot-electron bounds above. The
+  median root lowers the escape by only about 0.5–0.7 eV.
+- Caveats:
+  (1) PBE0 has ω1 ≤ 0 at d = 0 for both flakes. The closed-shell reference is unstable (open-shell character of the
+  flake edges), so the lowest PBE0 roots at d = 0 are not reliable. PBE has no such instability and gives the same
+  lowering.
+  (2) The 20 roots end at about 3.5 eV. They are π/edge excitations; σ→σ* bond excitations and plasmons (5–15 eV) are
+  not included.
+  (3) The scan stops at 3.5 Å, and the curves have not levelled off, so this is not the full escape energy.
+  (4) Static: the excitation is held along the whole path, with no lifetime.
+- Reading: a localised low-energy excitation at the Si site of the 60 kV size is plausible. This supports the
+  inelastic explanation but does not prove it. Figure: tddft_scan.png; numbers: tddft_scan.json.
+
 ## 60 kV vs a spread of the threshold (kv60_spread.py; 2026-12-16)
 Every threshold of the MACE angle map shifted by δ + ε, ε ~ N(0, s_E) (Gauss-Hermite, 5 nodes), T_eff,z 410 K.
 (A first run was discarded: kv60_check.py also read the fine-tuned md_thr_ft_* files once they were in curta_out; its
@@ -852,3 +881,93 @@ v2 map + v2 spread (1.02 eV) + MACE phonons (410 K), no offset, nothing fitted t
   energy dependence between 55 and 60 kV without any fitted parameter. The absolute 60 kV cross-section stays ≈ 7×
   (≥ 4.4× at the 95 % bound) low, ≈ 1 eV of threshold: Susi 2014's Si-centred dose definition, or a small inelastic
   contribution (inside the static excitation bounds). Caveat: v2 is ≈ 1 eV too soft in two +z directions (held-out DFT).
+
+## One model for both observables: geometry of fine-tune v2 (relax_v2.py; 2026-12-17)
+v2 was trained on DFT kick trajectories only (no relaxed-geometry target). Relaxed with v2 (cells rescaled to v2's own
+graphene lattice constant); projected Si-C scaled by 1.42 / (model C-C), since the image scale is set on graphene:
+
+| structure | quantity | MACE-MP-0 | fine-tune v2 | image fit (§6) |
+|---|---|---|---|---|
+| graphene | C-C (Å) | 1.4265 | 1.4239 | (scale) |
+| 3-fold Si | projected Si-C, scaled (Å) | 1.575 | **1.606** | **1.62 ± 0.05** (variants 1.616-1.634) |
+| 3-fold Si | Si-C 3D / Si height (Å) | 1.803 / 0.86 | 1.756 / 0.70 | not measurable (one projection) |
+| 4-fold Si | Si-C (Å), flat | 1.893 | 1.886 | - |
+| 2-fold edge Si | Si-C (Å), flat | 1.823 | 1.821 | - |
+
+- The model that predicts the jump rate with nothing fitted (0.183 vs 0.192) also gives the image-fitted projected bond
+  length (1.606 vs 1.62 ± 0.05), again with nothing fitted. MACE-MP-0 (1.575) is also inside 1σ, so the image does not
+  separate the two models; the statement is consistency, not discrimination.
+- v2's Si sits lower (0.70 vs 0.86 Å) with a shorter 3D bond; the top view cannot test this.
+
+## Susi 2014 dose definition re-read (arXiv:1407.4274, text checked; 2026-12-17) — does not close the 60 kV gap
+- Their cross-section is 1 / (mean event dose): 2.57e8 e/Å² (95 %: 1.59-4.09) -> 0.389 b (0.244-0.629), 38 jumps. The
+  dose is the fluence at the neighbouring C atoms: the scan frame is centred on the Si, and the varying dose on the C
+  neighbours is included by a Monte Carlo integration. An event is a jump of the Si through any neighbour. So 0.389 b is
+  per Si (all three C together), the quantity we compare with (3 × σ per C = 0.055 b). No factor from the definition.
+- Without their three high-dose outliers they get 1.63e8 e/Å² -> 0.613 b (0.423-0.893). Against that value our gap is
+  11× instead of 7×.
+- Their own theory numbers (0.494 b at 14.625 eV; FD mode 0.666 b at 14.375 eV) are per C atom with the wide Debye
+  velocity model (see "External check at 60 kV"), and are compared directly with the per-Si measurement.
+- Dose rate: 2.2e7 e/Å²/s (88 ms frames, small Si-centred scan), about 1000× this movie's 1.9e4 e/Å²/s.
+- Mechanism in their DFT-MD (15.0-16.25 eV, straight kicks): the C is ejected, curves over the Si and lands on the
+  other side while the Si relaxes into the vacated site, i.e. the Si moves by one lattice site towards the kicked C.
+  They note that jumps also occur in non-hexagonal surroundings.
+
+## Forecast: Si-jump cross-section vs beam voltage, 45-120 kV (kv_forecast.py; 2026-12-17)
+Same no-fit model as kv_nofit.py (v2 map, v2 spread 1.02 eV ± 25 %, 410 K), σ(V, offset) tabulated on a 0.5 eV offset
+grid and averaged over the spread (log-linear interpolation). It reproduces kv_nofit.py at 55/60/100 kV (0.0054 /
+0.055 / 31.9 b per Si; ratio 10.1 vs 9.8 from the direct calculation). Figure: kv_forecast.png (kv_forecast_paper.pdf).
+
+| kV | 50 | 55 | 60 | 65 | 70 | 80 | 90 | 100 | 110 | 120 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| σ per Si (b), with spread | 0.0002 | 0.0054 | 0.055 | 0.33 | 1.2 | 6.0 | 15.8 | 31.9 | 47 | 57 |
+| band (spread ± 25 %) | 7e-6-0.002 | 0.0007-0.025 | 0.017-0.14 | 0.18-0.56 | 0.90-1.6 | 5.5-6.8 | 14.7-17.1 | 31.1-32.9 | 47-48 | 57 |
+| no spread | 0 | 0 | 0.0007 | 0.039 | 0.47 | 5.0 | 13.3 | 29.9 | 47 | 56 |
+| with spread, all thresholds + 1 eV | 0 | 0.0002 | 0.0055 | 0.052 | 0.30 | 2.7 | 8.8 | 20.1 | 35 | 46 |
+
+- Testable forecast: at 80 kV a 3-fold Si should jump about 5× less often per electron than at 100 kV (6.0 vs 31.9 b),
+  at 70 kV about 26× less. Above ≈ 80 kV the spread hardly matters; below 70 kV it sets the rate.
+- Measured: movie 33.7 b (27.9-39.9) at 100 kV; Susi 2014 0.389 b at 60 kV (7× above the curve, outside the band).
+- Sensitivity: if v2's ≈ 1 eV softness (seen in two held-out DFT directions) held for all directions, the 100 kV value
+  would drop to 20 b (0.12 per frame), below the movie's 68 % range. So the 100 kV agreement is not robust to a uniform
+  1 eV error of the model.
+
+## Jump vectors of 3-fold Si vs the exchange mechanism (jump_vectors.py, kick_end/; 2026-12-17) — length agrees, direction does not
+**Model.** v2 kicks just above threshold in its two softest +z directions, 400 fs, then relaxed (QUENCH=1):
+
+| kick | E (eV) | relaxed end state | Si moved in-plane (Å) | C moved in-plane (Å) |
+|---|---|---|---|---|
+| straight +z | 15.5 | Si and C both 3-bonded again (exchange) | 1.39 | 1.83 |
+| θ 10°, φ 180° | 14.8 | exchange | 1.52 | 1.74 |
+| θ 20°, φ 90° | 15.5 (below v2's 17.0-17.4) | start basin, no event | 0.13 | 0.13 |
+
+So v2 gives the Si-C exchange of Susi 2014: the Si moves by one lattice site, 1.4-1.5 Å, onto the site of the kicked C
+(direction from the mechanism; only the length was extracted here). Prediction for the movie: jump length ≈ projected
+Si-C, jump direction along one of the three Si-C bonds (folded angle a = 0°; a uniform in 0-60° if there is no relation).
+
+**Movie** (3-fold embedded Si, same events as dynamics_heldout.py; angle to the nearest Si-C bond of frame t):
+
+| move | n | median length (Å) | a < 15° / 15-45° / > 45° | mean a (uniform: 30°) | lands < 0.6 Å from a neighbour's site |
+|---|---|---|---|---|---|
+| 0.5-1.1 Å (ambiguous) | 45 | 0.76 | 10 / 24 / 11 | 31.5° | 13 % |
+| jump 1.1-1.9 Å | 27 | 1.35 | 5 / 13 / 9 | 34.6° | 26 % |
+| jump 1.9-2.9 Å | 9 | 2.30 | 2 / 4 / 3 | 26.9° | 11 % |
+| jump 1.1-1.9 Å, regular sites only (bond gaps within 25° of 120°) | 14 | - | 3 / 9 / 2 | 26.6° | 29 % |
+
+- The jump length fits one lattice step (1.35 Å vs 1.4-1.5 Å). The direction does not: jumps are not aligned with the
+  bonds (5 of 27 within 15°; 6.75 expected for random directions). A pure exchange on an intact lattice is excluded.
+- The "3-fold embedded" sites are distorted: the median deviation of the bond directions from 120° is 23°. In this
+  hole-rich sample most Si do not sit in a clean hexagonal lattice, and 33.5 s per frame can hide several steps.
+- Consequence: the movie supports a rate (and so a threshold) for "a C next to Si is displaced", but not the specific
+  end state. The mechanism stays an assumption taken from DFT-MD (Susi 2014, our kicks), not a result of the movie.
+- Caveat: the direction analysis was not validated on synthetic movies; angular error from localisation ≈ 5°.
+
+## 4-fold Si: no-fit rate from the v2 map (kv_si4.py; Curta 27035717; 2026-12-17) — prediction, not a test
+v2 thresholds of a C next to the flat 4-fold Si (SiC4): 15.5-16.0 eV straight, down to 13.1-13.4 eV at θ 30°/φ 90°
+(120 fs, not relaxed). Both beam sides are equivalent (flat site), 4 neighbours: σ = 22.7 b per C, **p = 0.44 per frame**
+(0.44 with the 3-fold spread), 2.4× the 3-fold rate (0.18).
+- The finder's 4f+ class shows jump or loss 0.26 (n = 57) and any move > 0.5 Å 0.53, but it is mostly not planar SiC4
+  (coordination section), so the data cannot test this number.
+- Likely an upper estimate: the event label for a flat Si includes "Si leaves the plane by > 0.8 Å" at 120 fs, and the
+  out-of-plane mode of 4-fold Si is soft (0.03 eV at 0.4 Å); end states were not relaxed.
+- MACE-MP-0's 4-fold map is unusable: every direction ends at the bisection floor (8.0 eV).

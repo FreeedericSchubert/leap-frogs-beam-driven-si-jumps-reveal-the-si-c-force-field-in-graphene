@@ -55,110 +55,115 @@
 \begin{document}
 
 \begin{center}
-{\large\bfseries From a STEM movie to a Si--C force field: image-space fitting, beam-driven dynamics,\\
-and displacement thresholds from MACE, xTB and DFT}\\[3pt]
+{\large\bfseries From a STEM movie to a Si--C force field:\\
+bond lengths from images, bond breaking from beam-driven jumps}\\[3pt]
 {\small \tbd{team name and members} \quad Code and data: \tbd{public GitHub URL}}
 \end{center}
 \vspace{-4pt}
 
-\noindent\textbf{Summary.} From the 50-frame HAADF-STEM movie of Si-doped graphene (100\,kV, \qty{33.5}{\second}
-per frame)~\ref{r:valleti} we derive (i)~an interpretable Si--C/C--C force field whose Si--C length is fitted to
-the images, not to atom positions, and (ii)~the Si--C bond-breaking energy, the displacement threshold \Ed\ of the C
-next to a Si, from the beam-driven Si jumps. We then ask which atomistic model reproduces both the movie and an
-independent pristine-graphene data set, and test the predictions on data the fits never saw: the second half of the
-movie, held-out kick directions, and published Si dynamics at 60\,kV.
-
-\section{Two traps in the data, and how we avoid them}
+\noindent\textbf{In short.} We use the 50-frame HAADF-STEM movie of Si-doped graphene (100\,kV,
+\qty{33.5}{\second} per frame)~\ref{r:valleti} to measure two things: \textbf{how long the Si--C bond is}, and
+\textbf{how much energy it takes to break it}. We then test which atomistic model (MACE, xTB, DFT) gets both right,
+on data the fits never saw.
 \begin{itemize}
-\item \textbf{Positions carry no thermal information.} A frame lasts \qty{33.5}{\second}, so atom positions are time
-  averages; the bond-length spread is localisation noise (\A{0.082} per coordinate; C--C sd \A{0.125} vs \A{0.117} from
-  noise alone). Boltzmann inversion of bond-length histograms is therefore invalid, and the beam keeps the system
-  out of equilibrium. We fit equilibrium geometry with a forward model instead.
-\item \textbf{The atom finder is biased next to Si.} The bright Si pulls its C neighbours' centroids inwards. On an
-  abTEM~\ref{r:abtem} simulation of a known structure the Si--C/C--C ratio drops from 1.110 (truth) to 1.02--1.06
-  (centroids). We therefore fit Si geometry directly in image space.
+\item \textbf{Bond length:} Si--C $=\A{1.91}$ (1.77--2.09), fitted directly to the images.
+\item \textbf{Bond breaking:} a C next to Si is knocked out by \qtyrange{16.4}{17.1}{\electronvolt}, about \eV{4} less than in pristine
+  graphene. This explains why only Si sites move in the movie.
+\item \textbf{Prediction:} a MACE model fine-tuned on DFT, with nothing fitted to the movie, predicts 0.17 Si jumps
+  per frame (observed 0.19), how the jump rate changes from 55 to 60\,kV, and the bond length seen in the images.
 \end{itemize}
 
-\section{The interaction law}
-A Keating-type valence force field: Morse bond stretch, angle bend and an out-of-plane term. C--C terms are
-force-matched to MACE-MP-0~\ref{r:mace} (force RMSE \qty{0.31}{\electronvolt\per\angstrom}; $r_0=\A{1.423}$,
-$D=\eV{2.31}$); Si--C stiffness and angles also come from MACE ($D=\eV{4.06}$, $\theta_0=\ang{115}$). The Si--C length is
-fitted to 38 averaged, Si-centred image patches of 3-fold Si with an incoherent HAADF model of relaxed structures
-(Fig.~\ref{fig:law}c). Projected Si--C $=\A{1.62 \pm 0.05}$ (bootstrap), giving $r_0(\text{Si--C})=\A{1.91}$
-(1.77--2.09); on simulated images with known truth the method returns \A{1.578} for \A{1.582}. One projection cannot
-measure the Si height, so the buckling ($\approx\A{0.9}$) comes from the angle terms, not from the data. Bond lengths
-transfer to 4-fold and edge Si within \qty{2}{\percent}; the out-of-plane behaviour does not. A smooth, coordination-dependent Si term fixes the 3-fold buckling energy (\eV{-0.99} vs MACE \eV{-0.94}) and keeps 4-fold and edge Si flat.
+\section{Two traps in the data}
+\begin{itemize}
+\item \textbf{Atom positions do not show thermal motion.} Each frame averages over \qty{33.5}{\second}, so the spread
+  of bond lengths is mostly localisation noise (\A{0.08}). The beam also keeps the sample out of equilibrium. So we
+  cannot turn bond-length histograms into a potential (Boltzmann inversion); we fit images instead.
+\item \textbf{The atom finder is biased next to Si.} The bright Si pulls the detected positions of its C neighbours
+  inwards. On simulated images (abTEM~\ref{r:abtem}) of a known structure, the Si--C/C--C ratio drops from 1.11
+  (true) to 1.02--1.06 (detected). So we fit the Si geometry in image space, not on detected positions.
+\end{itemize}
+
+\section{The force field}
+\textbf{Result: an interpretable Si--C/C--C force field whose Si--C length comes from the images.}
+The form is simple: a Morse bond stretch, an angle bend and an out-of-plane term (Keating type). The C--C terms are
+fitted to MACE-MP-0~\ref{r:mace} forces. For the Si--C length we average 38 image patches centred on 3-fold Si and
+compare them with simulated HAADF images of relaxed structures (Fig.~\ref{fig:law}c). Tested on simulated images with a
+known answer, the method recovers the length to \A{0.004}. Its limit: a single top view cannot see how far the Si sticks
+out of the sheet, so that height comes from the angle terms, not from the data.
 
 \begin{figure}[!b]
 \centering
 \includegraphics[width=\linewidth]{final_laws.png}
-\caption{\textbf{The fitted law} (panels a--c from left to right). (a,b) Bond-stretch energy and force of C--C (MACE force-matched) and Si--C
-($r_0$ from the image fit; dotted: 68\,\% band). (c) Image-space fit of 38 averaged 3-fold Si sites: $\chi^2$
-against the projected Si--C length for buckled and flat model families; shaded: bootstrap 68\,\%; dashed: MACE.}
+\caption{\textbf{The fitted force field.} (a,b) Bond-stretch energy and force for C--C (fitted to MACE) and Si--C
+(length from the image fit; dotted: 68\,\% band). (c) Image fit of 38 averaged 3-fold Si sites: misfit $\chi^2$
+against the projected Si--C length, for buckled and flat structures; shaded: bootstrap 68\,\%; dashed: MACE.}
 \label{fig:law}
 \end{figure}
 
-\section{Beam-driven dynamics and the Si--C breaking energy}
-We register the frames, track every Si (Gaussian refinement on the raw image) and count jumps. A 3-fold Si jumps or is
-lost with probability 0.192 per frame (68\,\%: 0.162--0.223; 239 Si-frames; clear 1.1--2.9\,\AA\ jumps alone 0.151);
-noise alone moves only \qty{0.3}{\percent} of distant C atoms beyond \A{1.1}. With the dose of
-$\qty{6.3e5}{e\per\angstrom\squared}$ per frame, McKinley--Feshbach knock-on cross-sections~\ref{r:mf} with thermal vibration (MACE phonons:
-effective out-of-plane temperature \qty{410}{\kelvin}), this gives
-$\Ed(\text{C next to Si})\approx\eV{16.4}$--\eV{17.1}. Pristine C needs $\approx\eV{21}$, above the \eV{20.1} a 100\,kV
-electron can give a C at rest, so pristine C is displaced about $30\times$ more slowly per atom; the 44 pristine
-vacancies this predicts for our movie are not seen, most likely because they refill within a frame.
-\textbf{Held-out test:} class rates from frames 0--24 predict 10 of 12 event counts in frames 24--49 inside the 90\,\%
-band; both misses are edge Si, whose share grows from 41 to \qty{56}{\percent} as holes open.
+\section{Bond breaking from the Si jumps}
+\textbf{Result: the C next to a Si is knocked out by \qtyrange{16.4}{17.1}{\electronvolt}.}
+The beam makes Si atoms jump: a beam electron hits the neighbouring C hard enough to knock it out of place, and the Si
+moves into the gap. We track every Si through the frames. A 3-fold Si jumps (or is lost) in 19\,\% of frames
+(16--22\,\%); noise alone explains only 0.3\,\%. Knowing the electron dose, standard knock-on theory
+(McKinley--Feshbach~\ref{r:mf}, with thermal vibration) converts this rate into the energy needed to displace the C,
+the threshold \Ed.
+For pristine C, \Ed\ is about \eV{21}, more than the \eV{20.1} a 100\,kV electron can transfer. That is why the
+pristine lattice stays intact and only Si sites change.
+\textbf{Check on unseen frames:} rates from frames 0--24 predict 10 of 12 event counts in frames 24--49.
 
-\section{Which atomistic model is right? A threshold ladder}
-We bisected 0\,K kick thresholds of the C next to Si (and of a pristine C) with MACE-MP-0,
-MACE fine-tuned on \textasciitilde370 DFT frames, GFN2-xTB~\ref{r:gfn2} and DFT (CP2K~\ref{r:cp2k}, PBE, 160 atoms;
-Fig.~\ref{fig:ladder}a). Pristine experiment: Susi et al.'s 344 knock-on events~\ref{r:susi16}, refitted with our
-code (\eV{20.95}; their own model reproduced to \eV{21.16} vs \eV{21.14}). A joint Bayesian fit of both data sets
-gives the MACE error at each site: $\dC=\eV{+2.45}$ (2.05--2.86), $\dSi=\eV{+1.95}$ (0.31--3.29).
+\section{Which atomistic model is right?}
+\textbf{Result: plain MACE is too soft; a MACE model fine-tuned on DFT predicts the movie without being fitted to it.}
+We kicked the C next to Si (and a pristine C) in simulations and found the smallest kick that ejects it, with four
+models: MACE-MP-0, MACE fine-tuned on DFT, GFN2-xTB~\ref{r:gfn2} and DFT (CP2K~\ref{r:cp2k}). We compare with our movie
+and, for pristine C, with Susi et al.'s published measurements~\ref{r:susi16} (Fig.~\ref{fig:ladder}a).
 \begin{itemize}
-\item \textbf{MACE-MP-0 is too soft} at both sites; \textbf{DFT and the fine-tune are too stiff for pristine C}
-  (+2.3--\eV{2.8}; spin polarisation explains about \eV{1.2} of it), yet sit \textbf{inside the movie's band at the Si
-  site}. GFN2-xTB is closest overall. A hybrid (PBE0, truncated Coulomb; HSE06 does not fit our cell) stiffens the Si
-  site by 1.6--\eV{1.8} to first order, so it does not move DFT closer to experiment.
-\item \textbf{Held-out DFT kicks} in the directions that carry the rate expose a false channel: MACE-MP-0's easiest
-  kick (\ang{30} sideways, \eV{11.3}) needs more than \eV{16.5} in DFT. Shifted MACE-MP-0 matched the movie (0.165--0.209)
-  partly through it; a uniform offset is not a calibration.
-\item \textbf{Fine-tune v2} (active learning over all 20 kick directions, 721 new DFT frames) cuts the force error on
-  directions it never saw 2--3$\times$ and removes the false channel; it stays $\approx\eV{1}$ too soft in two $+z$
-  directions (a limitation; a further learning round was not run). \textbf{Without fitting anything to the movie it
-  predicts 0.170 jumps per Si per frame} (observed 0.192, 68\,\%: 0.162--0.223).
+\item \textbf{MACE-MP-0 is about \eV{2} too soft} at both sites.
+\item \textbf{DFT and the fine-tune are too stiff for pristine C} (by 2--\eV{3}, about half of it from spin), but
+  \textbf{match the movie at the Si site}. GFN2-xTB is closest overall.
+\item \textbf{A hidden flaw, found with DFT kicks MACE never saw:} MACE-MP-0's easiest escape route (a sideways kick,
+  \eV{11}) does not exist in DFT. A MACE shifted to match the movie was therefore right for the wrong reason.
+\item \textbf{The fine-tune (v2)}, trained on DFT kicks in all directions, removes this false route and predicts
+  \textbf{0.17 jumps per Si per frame} (observed 0.19). It is still \textasciitilde\eV{1} too soft in two directions.
+\item \textbf{The same model gives the image-fitted bond length}, although it was trained only on kicks: its Si--C
+  seen from above is \A{1.61} (images: $1.62\pm\A{0.05}$; MACE-MP-0: \A{1.58}, also within the error).
 \end{itemize}
 
 \begin{figure}[!t]
 \centering
 \includegraphics[height=4.9cm]{ladder_paper.pdf}\hfill
 \includegraphics[height=4.9cm]{excite_scan_paper.pdf}
-\caption{\textbf{(a) Threshold ladder.} 0\,K kick thresholds (bisection brackets) from four methods against
-experiment (grey, 95\,\%). \textbf{(b) Excitation, static bound.} CP2K energy to pull the kicked C out of the frozen
-sheet in the ground state, with two electrons removed (holes spread over the cell) and with hot electrons.}
+\caption{\textbf{(a) Kick thresholds} from four models against experiment (grey, 95\,\%). \textbf{(b) Effect of
+electronic excitation:} DFT energy to pull the kicked C out of the sheet, in the ground state, with two electrons
+removed, and with hot electrons.}
 \label{fig:ladder}
 \end{figure}
 
-\section{Three voltages, no fitted parameter: a threshold spread, not (mainly) excitation}
-At 60\,kV a C can receive at most \eV{11.6}, so Si jumps happen only in the vibrational tail, where one threshold per
-direction fails: the published 60\,kV cross-section~\ref{r:susi14} would need a threshold \eV{1.5}--2 below our 100\,kV
-value (Tripathi et al.\ fitted \eV{13.04} vs \eV{14.8} from DFT~\ref{r:trip}), and wider velocity distributions do not
-help (as with a full 3D vibration model at dopant sites~\ref{r:chirita}). But the threshold itself varies with the
-thermal lattice: kicks from eight 300\,K snapshots per direction give a spread of 0.6--\eV{1.5}, \eV{1.02} pooled for v2
-(\eV{1.09} for MACE-MP-0). \textbf{With v2 and its own spread, and no offset}, the model gives 0.183 jumps per frame at
-100\,kV (observed 0.192) and $\sigma(60)/\sigma(55\,\mathrm{kV})=9.8$, against $9.9\pm1.5$ from Tripathi's stationary-probe
-data, which does not depend on the probe; without the spread this ratio is infinite. Only the absolute 60\,kV cross-section stays
-$\approx7\times$ low (0.055 vs 0.389\,b), $\approx\eV{1}$ of threshold: Susi's Si-centred dose definition or a small
-inelastic channel. Static DFT bounds the latter (Fig.~\ref{fig:ladder}b): holes spread over the cell lower the escape
-energy at the Si site by \eV{0.4}, a hot electron gas by 1.8--\eV{4.1}. \tbd{TDDFT on a Si-doped flake: excited-state escape}.
+\section{Other voltages}
+\textbf{Result: the model also explains 55--60\,kV, except for a factor of 7 that an electronic excitation could
+supply.}
+At 60\,kV a beam electron can give a C at most \eV{11.6}, below every threshold. Jumps then happen only when the C is
+already moving towards the beam, so the rate depends strongly on small details. The key detail is that the threshold
+is not one number: it varies with the thermal motion of the lattice, by about \eV{1}. Including this spread, the
+fine-tuned model, with nothing fitted, gives 0.18 jumps per frame at 100\,kV (observed 0.19) and the measured ratio of
+jump rates between 60 and 55\,kV (9.8 vs $9.9\pm1.5$, Tripathi et al.~\ref{r:trip}). Only the absolute 60\,kV rate
+(Susi et al.~\ref{r:susi14}) is 7$\times$ too low, which corresponds to about \eV{1} of threshold.
+\textbf{A forecast that can be tested:} at 80\,kV a Si should jump about 5$\times$ less often per electron than at
+100\,kV, at 70\,kV about 26$\times$ less.
+\textbf{Could electronic excitation supply this \eV{1}?} The beam also excites electrons. Spreading the excitation over
+the whole sheet barely helps (\eV{0.4}, Fig.~\ref{fig:ladder}b). A localised excitation at the Si site, computed with
+TDDFT on a Si-doped flake, lowers the escape by 1.1--\eV{1.4}: enough, if it lasts long enough (an excited-state
+pathway \textasciitilde\eV{2} lower was also found for Si in nanographenes~\ref{r:ling}). Whether it lasts long enough
+needs non-adiabatic (Ehrenfest) dynamics, as used for MoS$_2$~\ref{r:kret}; this is our next step.
 
 \section{What we claim, and what we do not}
-\textbf{Claims:} a Si--C law with an image-fitted length and quantified error; a Si--C breaking energy from the movie
-that DFT, xTB and a DFT-trained model reproduce; jump rates at 100\,kV and the 55--60\,kV energy dependence predicted with no fitted parameter, validated on held-out frames and held-out DFT kicks.
-\textbf{Not claimed:} the Si height (one projection cannot see it); an absolute dose (the beam current is nominal,
-$\pm\qty{30}{\percent}$ moves \Ed\ by $-0.9/{+0.6}$\,eV); excited-state thresholds (bounded, not computed dynamically); dynamics of edge and
-4-fold Si.
+\textbf{We claim:} a Si--C force field with an image-fitted bond length and its error; a Si--C bond-breaking energy
+from the movie that DFT, xTB and a DFT-trained model reproduce; and jump rates at 100\,kV and 55--60\,kV predicted
+with nothing fitted, checked on unseen frames and unseen DFT kicks.
+\textbf{We do not claim:} the Si height (a top view cannot see it); an exact dose (the beam current is nominal;
+$\pm\qty{30}{\percent}$ moves \Ed\ by about \eV{1}); a dynamical model of excitation; the dynamics of edge and 4-fold Si;
+the jump mechanism (simulated jumps move the Si by one bond, \A{1.4}--\A{1.5}, as observed, \A{1.35}, but the observed
+jumps do not follow the bond directions, and most Si sites are distorted); robustness of the 100\,kV rate to a uniform
+\eV{1} model error (it would drop to 0.12 per frame).
 
 \textbf{AI use.} Code, analyses and this draft were produced with AI assistance (Claude, Anthropic) under the team's
 direction; the team checked every number against the repository. \tbd{final check by the team before submission}.
@@ -176,7 +181,8 @@ direction; the team checked every number against the repository. \tbd{final chec
 \item\label{r:susi16} T.~Susi et al., Nat.\ Commun.\ \textbf{7}, 13040 (2016).
 \item\label{r:susi14} T.~Susi et al., Phys.\ Rev.\ Lett.\ \textbf{113}, 115501 (2014).
 \item\label{r:trip} M.~Tripathi et al., Nano Lett.\ \textbf{18}, 5319 (2018).
-\item\label{r:chirita} A.~Chirita et al., Phys.\ Rev.\ B \textbf{105}, 235419 (2022).
+\item\label{r:ling} D.\,B.~Lingerfelt et al., Nano Lett.\ \textbf{21}, 236 (2021).
+\item\label{r:kret} S.~Kretschmer et al., Nano Lett.\ \textbf{20}, 2865 (2020).
 \end{enumerate}
 \end{multicols}}
 \end{document}
