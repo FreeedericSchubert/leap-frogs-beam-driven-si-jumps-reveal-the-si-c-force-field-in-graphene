@@ -1107,3 +1107,48 @@ per frame, including returns); ε = spurious fraction. Bootstrap over blocks of 
   which would make p too high; ε and p are correlated; the walk model assumes independent steps on an intact lattice.
 - Not done (the proper fix): local registration on the image itself (patch cross-correlation with the Si masked)
   instead of on the finder coordinates, and dropping or re-registering frame pairs 34 and 39 for the edge statistics.
+
+## Beam-driven MD (teammate's runs) against the analytic prediction (beam_md_check.py; 2026-12-17)
+Runs: beam_md.py, fine-tune v2, 100 kV, 4 seeds × 50 frames, 640 atoms with 5 Si, impacts on the C neighbours of Si
+drawn from McKinley-Feshbach above 12 eV, 300 fs NVE + 200 fs cooling per round (report, raw trajectories and analysis:
+`beam_md_results/`, branch `beam-md-results`). Teammate's result, reproduced here with an independent matching:
+embedded 3-fold Si make a clear jump (> 1.1 Å) in 6.5 % of frames (here 7.1 %), against 15.1 % in the movie.
+
+Why this differs from the analytic 0.18 (kv_nofit.py), which uses the same model:
+
+| embedded 3-fold Si, per frame | beam MD | movie |
+|---|---|---|
+| at least one impact above the 0 K threshold map (from the logged T, θ) | 0.146 | (analytic: 0.172 without spread, 0.183 with) |
+| Si moves > 1.1 Å (jump; MD has no "lost") | 0.071 | 0.151 jump + 0.042 lost |
+| Si moves 0.5-1.1 Å | 0.080 | 0.188 |
+| Si moves > 0.5 Å in total | 0.151 | 0.38 |
+
+- **The event rate agrees, the observable does not.** The MD has an impact above the threshold map in 0.146 of the
+  Si-frames (analytic 0.17; the MD uses classical 300 K velocities and drops 11 % of the impacts). But the analytic
+  number counts each such impact as one observed "jump or loss", and in the MD it is not:
+
+| what the impacts on the Si's neighbours did (n) | Si jump > 1.1 Å | Si moves 0.5-1.1 Å | no visible change |
+|---|---|---|---|
+| no impact (279) | 0.00 | 0.00 | 0.93 |
+| impacts, all below the 0 K map threshold (100) | 0.09 | 0.10 | 0.72 |
+| an impact above the map threshold (72) | 0.19 | 0.35 | 0.35 |
+| a neighbour C sputtered (41) | 0.07 | 0.54 | 0.24 |
+
+- Only about 1 in 5 threshold events moves the Si by more than 1.1 Å within the 0.5 ps simulated. The most common
+  outcome is a shift of 0.5-1.1 Å: when the neighbour is sputtered the Si relaxes into the vacancy (half a bond,
+  0.71 Å, towards a 4-fold site). A third of the events leave nothing visible, and 9 % of the sub-threshold impacts
+  still cause a jump (thermal lattice; the threshold spread).
+- **So "0.18 predicted vs 0.19 observed" compared two different things.** On the same observable the model gives 0.07
+  jumps per frame in the MD against 0.15 (clear jump) or 0.16 (lag estimate of jump or loss) in the movie: 2.1-2.3×
+  too few. The MD's 0.5-1.1 Å moves are also 2.3× too few (0.08 vs 0.19), with a similar ratio of small moves to jumps
+  (1.1 vs 1.2). That gives the movie's 0.5-1.1 Å band a physical reading (Si shifting into a neighbouring vacancy),
+  next to the registration noise found above.
+- Reading: the analytic 0.18 is an upper limit for this model (every threshold event ends as a visible jump or loss),
+  the MD's 0.07 a lower limit (only what happens within 0.5 ps, no refilling of vacancies, no slow relaxation of
+  Si-C4 + C adatom back to Si-C3, which Susi 2014 expect to turn part of these events into jumps). The movie's
+  0.15-0.16 lies between them. With DFT saying v2 is still ≈ 1 eV too soft in two directions, and the 60 kV rate 7×
+  too low, elastic knock-on with a DFT-level model tends to under-predict the Si dynamics at both voltages.
+- Limits of the MD (see the teammate's report): 11 % of the impacts dropped after an atom removal; damage accumulates
+  because nothing refills vacancies (jump rate 0.082 in frames 1-25, 0.052 in 26-50); small cell; only neighbours of
+  Si are hit; four seeds, correlated frames, no confidence interval. XY coordination flickers thermally (4 % of
+  Si-frames without any impact change it), so the class changes are not used.
