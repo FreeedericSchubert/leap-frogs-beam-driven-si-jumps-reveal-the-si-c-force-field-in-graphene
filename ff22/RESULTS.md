@@ -993,20 +993,8 @@ Known truth: flat graphene lattice over the real field of view, 20 substitutiona
   and 19 % of all Si-frames fall in 0.5-1.1 Å. The real scatter is about 4× larger than coordinate noise, drift and
   image noise explain, as for the lattice C (c_noise.py: 0.30 Å per coordinate). Its origin is open: local scan
   distortion, contamination, or real sub-lattice motion. The 1.1 Å jump cut stays justified by the C reference.
-- **New artefact found:** in seed 1 two Si became neighbours; Si that did not move were then counted as 1.9-2.9 Å
-  jumps (29 cases), probably because the blob fit of one Si fails next to the other and the nearest Si found is the
-  partner. Check on the real movie (si_pair_check.py), 3-fold Si split by the distance to the nearest other Si:
-
-| nearest other Si | n | jumps 1.1-1.9 / 1.9-2.9 Å / lost | p(jump or loss) |
-|---|---|---|---|
-| all | 239 | 27 / 9 / 10 | 0.192 |
-| within 3.5 Å | 94 | 15 / 4 / 2 | 0.223 |
-| 3.5-6 Å | 27 | 2 / 1 / 1 | 0.148 |
-| none within 6 Å (isolated) | 118 | 10 / 4 / 7 | **0.178** |
-
-- 39 % of the "3-fold" Si-frames have another Si within 3.5 Å, so many are Si pairs or clusters, not isolated
-  dopants. The rate of isolated Si is 0.178 (binomial 68 %: 0.14-0.21), the same as the full sample within error and
-  right at the no-fit prediction (0.183). The pair artefact does not carry the measured rate.
+- **Artefact in seed 1: a registration slip by one lattice vector** (first read as a Si-pair effect; corrected, see the
+  next section). The 29 false jumps sit in two frame pairs, are all 2.4-2.5 Å long and point the same way.
 - Not in the synthetic movie: holes, edges, contamination, finder bias next to Si, Si out-of-plane relaxation, and
   Si pairs by design (they arise only by diffusion).
 
@@ -1023,3 +1011,64 @@ Known truth: flat graphene lattice over the real field of view, 20 substitutiona
 - Their 3D length with our projected length (1.62 ± 0.05 Å) gives a Si height of 0.44 Å, 68 % range 0-0.70 Å
   (h² = 0.20 ± 0.29 Å²). v2's 0.70 Å is at the edge of that range; MACE-MP-0 (0.86) and the force field (0.88) are
   outside it. This is the first external handle on the height, which our top view cannot give; the error is large.
+
+## Where the false jumps and the extra scatter come from (si_env_check.py, si_scatter_check.py, si_pair_check.py; 2026-12-17)
+
+**1. The synthetic artefact is a lattice-vector slip of the registration, not a Si-pair effect.** In seed 1 all false
+jumps are in frame pairs 31 and 34: 16 of 17 and 18 of 20 Si "move" by the same 2.46 Å vector; partners are 4-15 Å
+away and every blob fit is fine. A perfect lattice maps onto itself under a lattice vector, so the frame-to-frame
+match (track.py) can lock one period off after a large drift step (2.0 and 1.0 Å there); the carbon lattice then still
+matches and only the Si stand out.
+- Real movie: no such slip. In no frame pair do more than 2 Si share a 2.2-2.7 Å vector (holes, edges and Si break
+  the periodicity).
+- But two real frame pairs are badly registered: **t = 34 and t = 39**. There only 23 % and 28 % of the C atoms around
+  a Si find a partner within 0.4 Å after the local shift (typical 70 %), 10 of 16 and 11 of 13 Si "jump", and at
+  t = 39 the moves share a direction (largest drift step of the movie, 1.9 Å).
+  - 3-fold sample: 2 of its jumps are in these pairs; without them p = 0.193 (unchanged).
+  - **Edge Si: 13 of the 47 jumps of the held-out half are in these two pairs.** Without them 34, inside the predicted
+    band (28.8, 90 %: 19-39). This explains the edge-jump miss of the held-out test (section A4).
+- Si pairs (si_pair_check.py, previous section): 39 % of 3-fold Si-frames have another Si within 3.5 Å; isolated Si
+  give 0.178. Not the cause of anything above.
+
+**2. The measured jump rate depends on how well-defined the surrounding lattice is.** Local match m = fraction of the C
+atoms within 8 Å of the Si with a partner within 0.4 Å in the next frame (rigid lattice with 0.08 Å noise: > 0.95;
+synthetic movie 0.97; real median 0.72). 3-fold embedded Si, jump or loss, 68 % binomial:
+
+| local match | same frame pair as the event: n, p | frame pair before the event: n, p | moves 0.5-1.1 Å (same pair) |
+|---|---|---|---|
+| < 0.5 | 40, 0.43 (0.34-0.52) | 32, 0.28 (0.20-0.38) | 0.30 |
+| 0.5-0.7 | 72, 0.21 (0.16-0.27) | 67, 0.22 (0.17-0.29) | 0.17 |
+| 0.7-0.85 | 77, 0.14 (0.10-0.19) | 88, 0.15 (0.11-0.20) | 0.23 |
+| ≥ 0.85 | 50, 0.06 (0.03-0.11) | 47, 0.19 (0.13-0.27) | 0.06 |
+| ≥ 0.7 | 127, **0.110** (0.082-0.145) | 135, **0.163** (0.130-0.201) | |
+| ≥ 0.8 | 81, 0.062 (0.035-0.101) | 73, 0.178 (0.132-0.234) | |
+
+- Match of the event's own frame pair: the rate falls from 0.43 to 0.06. Match of the pair before (it cannot be lowered
+  by the event itself): only a weak trend, 0.16-0.18 for Si in a well-defined lattice. So Si in good surroundings
+  do jump at about the overall rate, but **when a jump is recorded, the surrounding lattice usually fails to match in
+  that same frame pair.** A single Si-C exchange moves 2 of about 40 atoms and cannot do that. Either the jump is part
+  of a larger rearrangement, or that frame pair is locally distorted and the jump is not reliable. The data cannot
+  separate the two.
+- Consequence for the model test. The model predicts single exchanges in an intact lattice. The rate of jumps that
+  are cleanly seen as such is 0.11 (0.08-0.15); the rate of "something happens at the Si" is 0.19. In thresholds of
+  the fine-tuned model (kv_forecast table, with spread): 0.192 needs −0.1 eV, 0.163 +0.3 eV, 0.110 +1.2 eV, 0.062
+  +2.3 eV. **So the movie fixes the model's threshold to about −0.1 … +1.2 eV, not to ± 0.3 eV**; the range
+  includes the ≈ 1 eV by which DFT says the model is too soft in two directions. The "0.18 predicted vs 0.19 observed"
+  agreement is one end of this range.
+- Jump directions in clean frame pairs (same-pair match): ≥ 0.8: 3 one-step jumps, all within 15° of a bond; ≥ 0.7:
+  8 jumps, 4 / 4 / 0 (< 15° / 15-45° / > 45°; random: 2 / 4 / 2). All 27: 5 / 13 / 9. Few events, but where the lattice
+  is well-defined the jumps do tend to follow the bonds, as the exchange mechanism predicts.
+- The 0.5-1.1 Å moves follow the same pattern (0.30 in badly matched pairs, 0.06 in the best): mostly unreliable
+  local registration, not Si motion.
+
+**3. The 0.2-0.3 Å scatter of Si that stay** (149 stays; si_scatter_check.py):
+- Not the blob fit: the given finder coordinates scatter the same (median 0.22 Å vs 0.24 Å).
+- It hardly depends on the local match (0.20-0.28 Å in all bins).
+- Successive displacements of the same Si are anticorrelated, −0.26 (row) and −0.30 (column), n = 61 (pure position
+  noise: −0.5; random walk or per-pair error: 0). Split of the per-axis variance (0.19 Å)²: position noise of the Si
+  ≈ 0.10 Å per coordinate per frame, plus ≈ 0.13 Å per frame pair that is not position noise.
+- The per-pair part is not the registration's statistical error (median of about 40 C shifts: ≈ 0.02 Å). It is
+  somewhat larger along the fast scan axis (sd 0.21 vs 0.18 Å), which points to scan distortion on the scale of a
+  few Å; real sub-Å motion of the Si is not excluded.
+- Synthetic Si: 0.06 Å median. The synthetic image noise (white, 0.066) is too benign: real Si positions are about
+  3× noisier than a Gaussian blob in white noise gives.

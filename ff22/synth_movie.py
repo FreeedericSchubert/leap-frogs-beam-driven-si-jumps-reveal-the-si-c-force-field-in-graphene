@@ -76,4 +76,7 @@ out = dict(P=P, seed=seed, n_analysed=len(ev), true_jump_frac=float((tr > 0.1).m
                                p90=float(np.percentile(ang[j1], 90)) if j1.any() else None),
            stay_disp=dict(median=float(np.median(d[TB[0][1]])), p95=float(np.percentile(d[TB[0][1]], 95)), max=float(d[TB[0][1]].max())))
 print(json.dumps(out, indent=1)); json.dump(out, open(os.path.join(HERE, f"synth_movie_p{P:g}_s{seed}.json"), "w"), indent=1)
-shutil.rmtree(tmp)
+if os.environ.get("KEEP"):  # keep the scratch folder and the truth for debugging
+    np.savez(os.path.join(tmp, "truth.npz"), pts=pts, sites=np.array(SITES), rowsite=np.array(ROWSITE, dtype=object), rows=rows)
+    shutil.rmtree(os.environ["KEEP"], ignore_errors=True); shutil.move(tmp, os.environ["KEEP"])
+else: shutil.rmtree(tmp)
