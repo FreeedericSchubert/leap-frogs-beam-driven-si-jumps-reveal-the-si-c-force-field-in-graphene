@@ -28,6 +28,9 @@ TMIN, E0, DOSE = 12.0, 1e5, 6.33e5 * 1e-8  # eV, eV, e per barn per frame
 NVE_FS, COOL_FS = float(os.environ.get("NVE_FS", 300)), float(os.environ.get("COOL_FS", 200))
 TAG = os.environ.get("TAG", CALC)
 rng = np.random.default_rng(SEED)
+import torch
+if not hasattr(torch.compiler, "is_compiling"):  # mace-torch 0.3.16 expects torch >= 2.3; Curta CUDA module: 2.1.2
+    torch.compiler.is_compiling = torch._dynamo.is_compiling
 if CALC == "mace":
     from mace.calculators import mace_mp
     calc = mace_mp(model="medium", default_dtype="float32", device=DEVICE)

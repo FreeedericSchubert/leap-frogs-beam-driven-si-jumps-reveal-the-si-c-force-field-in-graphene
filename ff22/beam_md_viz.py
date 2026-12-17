@@ -3,14 +3,15 @@
   python beam_md_viz.py beam_md_<tag>_s<seed>.extxyz [out.mp4]      (the .json log must lie next to the .extxyz)
 
 Left: experiment, a crop of the same size as the simulation cell. Middle: the simulated cell as a HAADF-like image
-(as in render_beam_movie.py). Right: the same cell as atoms and bonds. Marked per frame: the C atoms the beam hit
+(as in render_beam_movie.py). Right: the same cell as a ball-and-stick model (top view). Marked per frame: the C atoms the beam hit
 (log of beam_md.py), sputtered atoms, Si jumps (> 1.1 A, nearest-Si matching) and C atoms with fewer than 3 bonds.
 ONLY=<frame> writes one PNG instead of the movie.
 """
 import os, sys, json, subprocess, tempfile, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
-from matplotlib.collections import LineCollection
+from matplotlib.collections import LineCollection, PatchCollection
+from matplotlib.patches import Circle
 from matplotlib.lines import Line2D
 from ase.io import read
 from scipy.ndimage import gaussian_filter, map_coordinates
@@ -41,8 +42,14 @@ def bonds(a):  # bond segments inside the cell and the number of bonds per atom
     ok = (np.linalg.norm(D, axis=1) < np.where((s[i] == "Si") | (s[j] == "Si"), 2.3, 1.85))
     i, j, D = i[ok], j[ok], D[ok]; nb = np.bincount(i, minlength=len(a)); p = a.positions[:, :2] % L
     direct = np.linalg.norm((p[j] - p[i]) - D[:, :2], axis=1) < 1e-3
-    seg = np.stack([p[i], p[j]], axis=1)[direct & (i < j)]
+    seg = np.concatenate([np.stack([p[i], p[j]], axis=1)[direct & (i < j)],            # bonds inside the cell
+                          np.stack([p[i], p[i] + D[:, :2]], axis=1)[~direct]])       # bonds across the cell edge (clipped)
     return seg, nb
+
+def balls(ax, xy, r, col, light, z):  # shaded discs of radius r (A): body, lighter upper-left part, highlight
+    for off, rr, fc, al, ec in ((0, 1.0, col, 1, "#16181c"), (0.22, 0.62, light, 0.6, "none"), (0.36, 0.22, "white", 0.85, "none")):
+        ax.add_collection(PatchCollection([Circle((x - off * r, y + off * r), rr * r) for x, y in xy], facecolor=fc, edgecolor=ec,
+                                          linewidth=0.5, alpha=al, zorder=z + off))
 
 def si_moves(a0, a1):  # per Si of a0: start, min-image vector to the nearest Si of a1
     p0, p1 = a0.positions[sym(a0) == "Si", :2], a1.positions[sym(a1) == "Si", :2]; res = []
@@ -94,12 +101,15 @@ for t in range(1, nt + 1):
     ax = axs[1]; ax.imshow(np.clip((imgs[t] - slo) / (shi - slo), 0, 1), cmap="gray", interpolation="nearest", origin="lower",
                            extent=(0, L[0], 0, L[1]))
     p = a1.positions[sym(a1) == "Si", :2] % L; ax.scatter(p[:, 0], p[:, 1], s=170, facecolors="none", edgecolors=ORANGE, linewidths=1.4)
-    ax = axs[2]; seg, nb = bonds(a1); s1 = sym(a1); q = a1.positions[:, :2] % L; ax.set_facecolor("#fafafa")
-    ax.add_collection(LineCollection(seg, colors="#9aa0a6", linewidths=0.7, zorder=1))
-    c = s1 == "C"; ax.scatter(q[c & (nb >= 3), 0], q[c & (nb >= 3), 1], s=5, c="#3c4043", linewidths=0, zorder=2)
-    ax.scatter(q[c & (nb < 3), 0], q[c & (nb < 3), 1], s=20, c=RED, linewidths=0, zorder=3)
-    for p0, d in trail: ax.plot([p0[0], p0[0] + d[0]], [p0[1], p0[1] + d[1]], color=ORANGE, lw=1.6, alpha=0.45, zorder=2)
-    ax.scatter(q[~c, 0], q[~c, 1], s=70, c=ORANGE, edgecolors="k", linewidths=0.7, zorder=5)
+    ax = axs[2]; seg, nb = bonds(a1); s1 = sym(a1); q = a1.positions[:, :2] % L; ax.set_facecolor("#f4f5f7")
+    bb = ax.get_window_extent(); pt = min(bb.width / L[0], bb.height / L[1]) * 72 / fig.dpi  # points per A
+    ax.add_collection(LineCollection(seg, colors="#16181c", linewidths=0.30 * pt, capstyle="round", zorder=1))    # sticks: dark rim
+    ax.add_collection(LineCollection(seg, colors="#b9bec6", linewidths=0.17 * pt, capstyle="round", zorder=1.1))  # and light core
+    c = s1 == "C"; order = np.argsort(a1.positions[:, 2])  # lower atoms first
+    balls(ax, q[order][(c & (nb >= 3))[order]], 0.36, "#565c66", "#8d949f", 3)
+    balls(ax, q[c & (nb < 3)], 0.36, RED, "#ff8787", 4)
+    for p0, d in trail: ax.plot([p0[0], p0[0] + d[0]], [p0[1], p0[1] + d[1]], color=ORANGE, lw=1.8, alpha=0.55, zorder=4.6)
+    balls(ax, q[~c], 0.58, ORANGE, "#ffd66b", 5)
     for ax in axs[1:]:
         ax.scatter(hit[~gone, 0], hit[~gone, 1], s=90, facecolors="none", edgecolors=BLUE, linewidths=1.5, zorder=6)
         ax.scatter(hit[gone, 0], hit[gone, 1], s=90, marker="x", c=RED, linewidths=2.0, zorder=6)
@@ -108,7 +118,7 @@ for t in range(1, nt + 1):
                         arrowprops=dict(arrowstyle="-|>", color=ORANGE, lw=2.0, mutation_scale=13))
         ax.set_xlim(0, L[0]); ax.set_ylim(0, L[1]); ax.set_aspect("equal")
     for ax, ttl in zip(axs, ("experiment (Valleti et al. 2021), " + ("same region" if FMAP else "same scale"), "simulation as a STEM image",
-                             "simulation: atoms and bonds")):
+                             "simulation: ball-and-stick model")):
         ax.set_xticks([]); ax.set_yticks([]); ax.set_title(ttl, fontsize=11)
         for sp in ax.spines.values(): sp.set_visible(False)
     fig.suptitle(f"Beam-driven MD of Si in graphene (fine-tuned MACE, 100 kV, seed {log['seed']})   ·   frame {t} / {nt}"

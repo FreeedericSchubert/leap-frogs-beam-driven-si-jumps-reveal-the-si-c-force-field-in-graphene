@@ -23,4 +23,4 @@ source "$HOME/sac_dft/mace_test/venv/bin/activate"  # mace-torch 0.3.16 venv of 
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
 mkdir -p beam_film && cd beam_film && ln -sfn ../models models
 RESUME=1 CALC=mace_ft MACE_MODEL=../handoff_models/mh3_ft_v2.model DEVICE=cuda START=models/film_start.extxyz NFRAMES=${NFRAMES:-50} \
-  TAG=v2_film PYTHONPATH=.. python -u ../beam_md.py "$SLURM_ARRAY_TASK_ID"
+  TAG=v2_film python -u ../beam_md.py "$SLURM_ARRAY_TASK_ID"
