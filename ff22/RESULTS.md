@@ -1052,7 +1052,8 @@ synthetic movie 0.97; real median 0.72). 3-fold embedded Si, jump or loss, 68 % 
 - Consequence for the model test. The model predicts single exchanges in an intact lattice. The rate of jumps that
   are cleanly seen as such is 0.11 (0.08-0.15); the rate of "something happens at the Si" is 0.19. In thresholds of
   the fine-tuned model (kv_forecast table, with spread): 0.192 needs −0.1 eV, 0.163 +0.3 eV, 0.110 +1.2 eV, 0.062
-  +2.3 eV. **So the movie fixes the model's threshold to about −0.1 … +1.2 eV, not to ± 0.3 eV**; the range
+  +2.3 eV. **So this split alone fixes the model's threshold only to about −0.1 … +1.2 eV** (narrowed by the lag
+  analysis in the next section, which shows that the 0.11 is biased low); the range
   includes the ≈ 1 eV by which DFT says the model is too soft in two directions. The "0.18 predicted vs 0.19 observed"
   agreement is one end of this range.
 - Jump directions in clean frame pairs (same-pair match): ≥ 0.8: 3 one-step jumps, all within 15° of a bond; ≥ 0.7:
@@ -1072,3 +1073,37 @@ synthetic movie 0.97; real median 0.72). 3-fold embedded Si, jump or loss, 68 % 
   few Å; real sub-Å motion of the Si is not excluded.
 - Synthetic Si: 0.06 Å median. The synthetic image noise (white, 0.066) is too benign: real Si positions are about
   3× noisier than a Gaussian blob in white noise gives.
+
+## Fix: jump rate from the time lag (si_lag_check.py; 2026-12-17)
+Idea: a real jump persists, so the fraction of Si no longer at their site grows with the number of frames skipped; a
+distorted frame, a missed Si or a bad local registration adds the same spurious fraction at every lag. For every
+3-fold embedded Si in frame t the site is carried directly to frame t + k (k = 1-4, local shift from the C atoms),
+"displaced" = no Si within 1.1 Å. Model: P_k = ε + (1 − ε) × (walk on the honeycomb lattice with jump probability p
+per frame, including returns); ε = spurious fraction. Bootstrap over blocks of 4 start frames.
+
+| lag k (frames) | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|
+| n | 239 | 230 | 219 | 211 |
+| displaced, movie | 0.192 | 0.304 | 0.429 | 0.474 |
+| model at the best fit | 0.192 | 0.312 | 0.409 | 0.487 |
+
+- **Best fit: p = 0.162 per frame (68 %: 0.135-0.193), spurious ε = 0.04 (0-0.075).** Without a spurious part:
+  p = 0.180. The displaced fraction grows with the lag as persistent jumps do, so most recorded jumps are real and
+  not single-frame artefacts.
+- Two independent estimates agree: frame pairs in the best third by global quality (matched fraction of all atoms,
+  no selection on the Si's own surroundings) give 0.163 (n = 98; middle third 0.195, worst third 0.237); Si whose
+  surroundings matched well in the frame pair before give 0.163 (previous section).
+- So the 0.11 of "cleanly seen" jumps was biased low: real jumps come with a poor local match in their own frame pair
+  (possibly because a jump during the 33.5 s scan disturbs that frame), and selecting on that match removes them.
+- **Corrected rate: 0.16 (0.14-0.19) instead of 0.19 (0.16-0.22).** In thresholds of the fine-tuned model: +0.3 eV
+  (−0.1 … +0.7 eV). The no-fit prediction 0.183 stays inside the 68 % range.
+- Validation on synthetic movies (true p 0.149 / 0.143):
+  - clean run (seed 0): P_k = 0.148, 0.259, 0.352, 0.417; fit p = 0.137 (0.130-0.142), ε = 0.015. Slightly low
+    (−0.01): p and ε trade off; without ε 0.145.
+  - run with lattice-vector registration slips (seed 1): fit p = 0.202, ε = 0. **The method fails there**: a slip is
+    carried along at every lag, so it looks like a persistent jump. The frame-quality split catches it (worst third
+    0.25, others 0.13-0.15). The real 3-fold sample has no such slips (2 events in the bad pairs 34 and 39).
+- Limits: the local match falls with the lag (median 0.73, 0.61, 0.54, 0.50), so the spurious part may grow with k,
+  which would make p too high; ε and p are correlated; the walk model assumes independent steps on an intact lattice.
+- Not done (the proper fix): local registration on the image itself (patch cross-correlation with the Si masked)
+  instead of on the finder coordinates, and dropping or re-registering frame pairs 34 and 39 for the edge statistics.
