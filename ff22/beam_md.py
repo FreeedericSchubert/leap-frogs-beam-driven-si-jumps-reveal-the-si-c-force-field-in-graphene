@@ -8,7 +8,8 @@ distribution, the recoil polar angle from T = T_max cos^2 θ and a uniform azimu
 on top of its thermal velocity. Impacts in one frame are grouped in rounds with at most one impact per Si (different Si
 are far apart, so their kicks are independent): each round = 300 fs NVE (0.25 fs) + 200 fs Langevin at 300 K to remove
 the heat. Atoms that leave the sheet (> 6 Å) are deleted (sputtered). A snapshot after each frame.
-Usage: beam_md.py [seed]  env CALC (mace|mace_ft), MACE_MODEL, DEVICE, NFRAMES (50), NSI (8), REP (2: 2 x 2 cells), TAG
+Usage: beam_md.py [seed]  env CALC (mace|mace_ft), MACE_MODEL, DEVICE, NFRAMES (50), NSI (8), REP (2: 2 x 2 cells), TAG,
+       RESUME=1 (continue an interrupted run from its last frame), START (optional start structure instead of the random sheet, e.g. models/film_start.extxyz from film_start.py)
 The full field of view of the movie (8 x 8.6 nm, 2560 atoms, ~20 Si): REP=4 NSI=20 (modal_beam_md.py)
 -> beam_md_<TAG>_s<seed>.extxyz (frames), beam_md_<TAG>_s<seed>.json (impacts and events)"""
 import os, sys, json, time, numpy as np, warnings; warnings.filterwarnings("ignore")
@@ -42,6 +43,8 @@ def draw_T():
     u = rng.uniform(0, SIG_MIN); return float(np.interp(u, SC[::-1], TG[::-1]))
 
 def build():
+    if os.environ.get("START"):  # a prepared start structure (film_start.py: the first frame of the movie), only relaxed here
+        a = read(os.environ["START"]); a.calc = calc; FIRE(a, logfile=None).run(fmax=0.05, steps=800); return a
     a = read("models/pristine.extxyz").repeat((REP, REP, 1)); z0 = np.median(a.positions[:, 2]); sites = []
     for i in rng.permutation(len(a)):
         if all(np.linalg.norm(a.get_distance(i, j, mic=True, vector=True)) > 9.0 for j in sites): sites.append(int(i))
@@ -77,11 +80,18 @@ def run_round(a, kicks):
     return out, gone
 
 if __name__ == "__main__":
-    a = build(); a.calc = calc
-    MaxwellBoltzmannDistribution(a, temperature_K=300, rng=rng); Langevin(a, 1.0 * units.fs, temperature_K=300, friction=0.02, rng=rng).run(1000)
-    fr_out, log = f"beam_md_{TAG}_s{SEED}.extxyz", dict(seed=SEED, calc=CALC, tmin=TMIN, sigma_above_tmin_b=SIG_MIN, dose_per_b=DOSE, frames=[])
-    b = a.copy(); b.info = dict(frame=0); write(fr_out, b)
-    for f in range(1, NFRAMES + 1):
+    fr_out = f"beam_md_{TAG}_s{SEED}.extxyz"; lg_out = fr_out.replace(".extxyz", ".json"); first = 1
+    if os.environ.get("RESUME") and os.path.exists(fr_out) and os.path.exists(lg_out):
+        # continue a run that was stopped (preempted job): last complete frame, its velocities, a new random stream
+        log = json.load(open(lg_out)); done = len(log["frames"]); old = read(fr_out, ":")[:done + 1]; write(fr_out, old)
+        a = old[-1].copy(); a.calc = calc; first = done + 1; rng = np.random.default_rng([SEED, done])
+        print(f"resuming after frame {done}", flush=True)
+    else:
+        a = build(); a.calc = calc
+        MaxwellBoltzmannDistribution(a, temperature_K=300, rng=rng); Langevin(a, 1.0 * units.fs, temperature_K=300, friction=0.02, rng=rng).run(1000)
+        log = dict(seed=SEED, calc=CALC, tmin=TMIN, sigma_above_tmin_b=SIG_MIN, dose_per_b=DOSE, frames=[])
+        b = a.copy(); b.info = dict(frame=0); write(fr_out, b); json.dump(log, open(lg_out, "w"), indent=1)
+    for f in range(first, NFRAMES + 1):
         t0 = time.time(); nb = neighbours_of_si(a); cands = [(s, c) for s, cs in nb.items() for c in cs]
         n_imp = rng.poisson(len(cands) * SIG_MIN * DOSE)
         chosen = [cands[i] for i in rng.integers(0, len(cands), n_imp)] if cands else []
@@ -100,6 +110,6 @@ if __name__ == "__main__":
         if not rounds: Langevin(a, 0.5 * units.fs, temperature_K=300, friction=0.05, rng=rng).run(200)
         b = a.copy(); b.calc = None; b.info = dict(frame=f); write(fr_out, b, append=True)
         log["frames"].append(dict(frame=f, n_candidates=len(cands), n_impacts=n_imp, events=events, wall_s=round(time.time() - t0)))
-        json.dump(log, open(fr_out.replace(".extxyz", ".json"), "w"), indent=1)
+        json.dump(log, open(lg_out, "w"), indent=1)
         print(f"frame {f}: {len(cands)} candidate C, {n_imp} impacts in {len(rounds)} rounds, "
               f"{sum(e['bonds_after'] != e['bonds_before'] or e['sputtered'] for e in events)} bond changes, {time.time() - t0:.0f} s", flush=True)
