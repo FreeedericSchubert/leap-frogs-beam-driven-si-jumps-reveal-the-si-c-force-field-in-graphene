@@ -77,7 +77,8 @@ Code, analyses and texts were produced with AI assistance (Claude, Anthropic) un
 Python 3.10–3.12. A CPU is enough for everything except the cluster jobs listed below.
 
 ```bash
-git clone <this repository> && cd <repository folder>
+git clone https://github.com/FreeedericSchubert/leap-frogs-beam-driven-si-jumps-reveal-the-si-c-force-field-in-graphene.git
+cd leap-frogs-beam-driven-si-jumps-reveal-the-si-c-force-field-in-graphene
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 ```
