@@ -1,4 +1,4 @@
-# From a STEM movie to a Si–C force field
+# Leap Frogs: Beam-Driven Si Jumps Reveal the Si–C Force Field in Graphene
 
 [![Beam-driven MD of Si in graphene next to the same region of the real STEM movie](video/beam_md/beam_md_film_edge_s3.gif)](video/beam_md/beam_md_film_edge_s3.mp4)
 
