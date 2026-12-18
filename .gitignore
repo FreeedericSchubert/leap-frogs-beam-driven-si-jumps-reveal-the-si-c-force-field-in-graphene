@@ -11,3 +11,12 @@ __pycache__/
 ff22/*.log
 ff22/ft/
 notebooks/__marimo__/
+# synthetic voice model for the video (114 MB; see video/make_video.py)
+video/voices/
+# own voice recording for the video (not public) and video build leftovers
+video/voice/
+video/slide_times.json
+video/beam_md/beam_md_run_s[2-4].mp4
+video/beam_md/beam_md_film_s[134].mp4
+video/ff22_summary.mp4
+video/stills/

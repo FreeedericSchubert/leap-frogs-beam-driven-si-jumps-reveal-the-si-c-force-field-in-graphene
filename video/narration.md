@@ -1,34 +1,30 @@
-# Narration for `ff22_summary.mp4` (2:01, silent, captioned)
+# Narration for `ff22_summary.mp4`
 
-Draft produced with AI assistance (Claude); check before recording. About 300 words, one paragraph per slide.
-Slide times in the video are in brackets.
+Text written with AI assistance (Claude). Short version: the main point of each slide and a transition to the next,
+about 225 words. `make_video.py` reads the eight paragraphs below, one per slide, and sets the length of each slide
+from its audio (own recording, ElevenLabs clips or the Piper voice `en_US-ljspeech-high`). A few words are spelled
+the way the synthetic voice should say them ("mace", "D F T", "x T B").
 
-**1. Title (0:00–0:09).** We start from a 50-frame STEM movie of silicon-doped graphene. We measure two things: how
-long the silicon–carbon bond is, and how much energy it takes to break it. Then we test which atomistic model gets both
-right.
+**1. Title.** We start from a STEM movie of silicon-doped graphene and ask two things: how long is the
+silicon–carbon bond, and how much energy breaks it?
 
-**2. The data (0:09–0:21).** Over 28 minutes only the silicon sites move; the carbon lattice stays. Two traps: each
-frame averages 33 seconds, so bond-length scatter is noise, not temperature. And the atom finder is biased next to the
-bright silicon. So we fit images, not detected positions.
+**2. The data.** First, the data. Only the silicon sites move. Each frame averages 33 seconds and the atom finder is
+biased near silicon, so we fit the images, not the detected positions.
 
-**3. Force field (0:21–0:37).** The force field is a simple bond, angle and out-of-plane form. Its silicon–carbon
-length comes from 38 averaged image patches compared with simulated images: 1.62 ångström seen from above. A top view
-cannot see how far the silicon sticks out.
+**3. Force field.** That gives the bond length: 1.62 angstrom seen from above, from 38 averaged image patches.
 
-**4. Bond breaking (0:37–0:54).** The beam makes silicon jump: an electron knocks out a neighbouring carbon. A silicon
-jumps in 19 percent of frames. With the dose and knock-on theory this gives a threshold of 16 to 17 electronvolts,
-4 less than in pristine graphene. Rates from the first half predict the second half.
+**4. Bond breaking.** Next, the energy. The beam knocks a carbon next to silicon out of place, and the silicon
+jumps: 0.16 times per frame. With McKinley–Feshbach knock-on theory, that means a threshold of 16 to 17 electron
+volts, 4 less than in pristine graphene.
 
-**5. Which model (0:54–1:09).** Kick simulations with four models. Plain MACE is too soft. DFT, xTB and a MACE model
-fine-tuned on DFT match the movie at the silicon site.
+**5. Which model.** Which model gets this right? Plain mace is too soft. D F T, x T B and a mace model fine-tuned on
+D F T match the movie.
 
-**6. No-fit prediction (1:09–1:27).** The fine-tuned model, with nothing fitted to the movie, predicts 0.18 jumps per
-frame; we observe 0.19. It also gives the bond length from the images. Simulated jumps have the observed length, but
-the observed directions do not follow the bonds, so the mechanism is not confirmed.
+**6. Simulated movie.** So we let the fine-tuned model simulate the movie, with no rate fitted. The holes grow at a
+similar rate, and silicon at hole edges jumps nearly as often as observed. In intact lattice it jumps half as often.
 
-**7. Other voltages (1:27–1:47).** At 60 kilovolts jumps need thermal motion. With a thermal spread of the threshold
-the model reproduces the measured 55-to-60 kilovolt ratio. The absolute 60 kilovolt rate is 7 times too low; a
-localised electronic excitation could explain it. Forecast: 5 times fewer jumps at 80 kilovolts.
+**7. Other voltages.** What about other voltages? The model reproduces the measured ratio between 55 and 60
+kilovolts, though its absolute rate is too low, and it forecasts 5 times fewer jumps at 80 kilovolts.
 
-**8. Claims (1:47–2:01).** We claim the force field, the breaking energy and no-fit rate predictions. We do not claim
-the silicon height, an exact dose or the jump mechanism.
+**8. Results and limits.** To close: the dose is nominal and the jump mechanism is still open. Code, data and every
+number are public.

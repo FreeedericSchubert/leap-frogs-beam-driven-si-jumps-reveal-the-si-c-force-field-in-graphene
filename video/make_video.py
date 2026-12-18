@@ -1,8 +1,21 @@
-"""Build the ~2 min summary video for challenge 2.2 (silent, captioned; narration text in video/narration.md).
-Draft produced with AI assistance (Claude). Needs the challenge data (data/get_data.py), the result files in ff22/
-and ffmpeg. Run from anywhere:
+"""Build the ~2 min summary video for challenge 2.2, with a spoken narration.
+Draft produced with AI assistance (Claude). The narration (video/narration.md, one paragraph per slide) is spoken by a
+synthetic voice: Piper (pip install piper-tts), voice en_US-ljspeech-high (trained on the public-domain LJ Speech
+recordings). Put the voice files into video/voices/ (not in git, 114 MB):
+    https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/ljspeech/high  (.onnx and .onnx.json)
+Each slide lasts as long as its paragraph. Without the voice files (or with VOICE=0) the video is silent with fixed
+slide times. SPEED=<x> sets the speaking speed (Piper length scale, smaller = faster; default 0.88).
+Own recording instead of the synthetic voice (any format ffmpeg reads: wav, mp3, m4a, ogg ...), in video/voice/:
+    slide1.* ... slide8.*   one recording per slide; each slide then lasts as long as its recording, or
+    full.*                  one recording spoken along the existing video; the slide times of the last build
+                            (video/slide_times.json) are kept and the last slide is lengthened if the recording is longer;
+                            with video/voice/cues.json ({"start_s": [7 start times of slides 2-8 in s]}) the slides
+                            change at those times instead.
+Recordings are brought to a common loudness; silence at the start and end of a per-slide recording is cut.
+Clips from a speech service go the same way; add video/voice/synthetic.txt to keep "synthetic voice" in the footer.
+Needs the challenge data (data/get_data.py), the result files in ff22/ and ffmpeg. Run from anywhere:
     python video/make_video.py        -> video/ff22_summary.mp4  (1920 x 1080, 30 fps), video/stills/"""
-import os, sys, json, shutil, subprocess, tempfile
+import os, re, sys, glob, json, math, wave, shutil, subprocess, tempfile
 import numpy as np
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -14,16 +27,75 @@ from common import load, PX
 plt.rcParams.update({"font.size": 20, "axes.titlesize": 21, "axes.labelsize": 20, "legend.fontsize": 15,
                      "legend.frameon": False, "axes.linewidth": 1.2, "lines.linewidth": 2.2})
 W, H, DPI, FPS = 16, 9, 120, 30
-MOVIE_FPS = 4          # raw frames per second in the movie scene
 NAVY, RED, BLUE = "#12355b", "#c0392b", "#257de0"
 J = lambda f: json.load(open(os.path.join(R, f)))
+VDIR = os.path.dirname(os.path.abspath(__file__))
+VOICE = os.path.join(VDIR, "voices", "en_US-ljspeech-high.onnx")
+SPEED = os.environ.get("SPEED", "0.88")
+FOOT = ""
+LEAD, TAIL = 0.4, 0.5  # silence before and after the speech of a slide (s)
+SILENT = [9, 12.5, 16, 17, 15, 18, 20, 14]  # slide times without a voice
+RATE = 22050
+
+
+def recording(src, wav, trim):
+    """Any audio file -> samples (int16, mono, RATE), loudness-normalised; trim cuts silence at both ends."""
+    cut = "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-vn", "-af", (cut if trim else "") + "loudnorm=I=-16:TP=-1.5",
+                    "-ac", "1", "-ar", str(RATE), "-c:a", "pcm_s16le", wav], check=True)
+    return samples(wav)
+
+
+def samples(wav):
+    with wave.open(wav) as w:
+        assert (w.getframerate(), w.getnchannels(), w.getsampwidth()) == (RATE, 1, 2)
+        return np.frombuffer(w.readframes(w.getnframes()), np.int16)
+
+
+def narration(tmp):
+    """Sound for the slides. Returns (clips, slide times in s, source): source "own" (video/voice/slide1..8.*, one clip
+    per slide), "full" (video/voice/full.*, one clip for the whole video), "piper" (narration.md spoken by Piper,
+    one clip per slide) or None (silent)."""
+    slide_time = lambda c: math.ceil((LEAD + len(c) / RATE + TAIL) * FPS) / FPS
+    own = [sorted(f for f in glob.glob(os.path.join(VDIR, "voice", f"slide{n}.*")) if not f.endswith(".txt")) for n in range(1, 9)]
+    full = sorted(glob.glob(os.path.join(VDIR, "voice", "full.*")))
+    if all(own):
+        clips = [recording(f[0], os.path.join(tmp, f"own{n}.wav"), True) for n, f in enumerate(own, 1)]
+        times = [slide_time(c) for c in clips]
+        for n, (c, t) in enumerate(zip(clips, times), 1): print(f"slide {n}: own recording {len(c) / RATE:5.1f} s, slide {t:5.1f} s")
+        return clips, times, "own"
+    if any(own): print("video/voice/: recordings for slides", [n for n, f in enumerate(own, 1) if not f], "are missing; not used")
+    if full:
+        c = recording(full[0], os.path.join(tmp, "full.wav"), False); cue = os.path.join(VDIR, "voice", "cues.json")
+        if os.path.exists(cue):  # start of slides 2-8 in the recording (s), e.g. from the transcript; slides follow the speaker
+            st = [0.0] + [float(x) for x in json.load(open(cue))["start_s"]]; assert len(st) == 8 and st == sorted(st)
+            end = max(len(c) / RATE + TAIL, float(json.load(open(cue)).get("end_s", 0)))  # end_s: hold the last slide until then
+            times = [math.ceil((b - a) * FPS) / FPS for a, b in zip(st, st[1:] + [end])]
+        else: times = json.load(open(os.path.join(VDIR, "slide_times.json")))["slide_s"]
+        extra = len(c) / RATE + TAIL - sum(times)
+        if extra > 0: times[-1] = math.ceil((times[-1] + extra) * FPS) / FPS
+        print(f"own recording {len(c) / RATE:.1f} s over slide times {times} (sum {sum(times):.1f} s)")
+        return [c], times, "full"
+    txt = open(os.path.join(VDIR, "narration.md"), encoding="utf-8").read()
+    par = re.findall(r"^\*\*(\d+)\. [^*]+\*\*\s*(.+?)(?=\n\n|\Z)", txt, re.S | re.M)
+    assert [int(n) for n, _ in par] == list(range(1, 9)), "narration.md: expected paragraphs 1-8"
+    if os.environ.get("VOICE") == "0" or not os.path.exists(VOICE):
+        print("no voice: silent video"); return None, list(SILENT), None
+    clips, times = [], []
+    for n, t in par:
+        f = os.path.join(tmp, f"n{n}"); open(f + ".txt", "w", encoding="utf-8").write(" ".join(t.split()) + "\n")
+        subprocess.run([sys.executable, "-m", "piper", "-m", VOICE, "-i", f + ".txt", "-f", f + ".wav", "--length-scale", SPEED],
+                       check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        clips.append(samples(f + ".wav")); times.append(slide_time(clips[-1]))
+        print(f"slide {n}: speech {len(clips[-1]) / RATE:5.1f} s, slide {times[-1]:5.1f} s")
+    return clips, times, "piper"
 
 
 def new(title):
     fig = plt.figure(figsize=(W, H), dpi=DPI)
     fig.text(0.04, 0.92, title, fontsize=34, fontweight="bold", color=NAVY, va="center")
     fig.add_artist(plt.Line2D([0.04, 0.96], [0.865, 0.865], color=NAVY, lw=2))
-    fig.text(0.96, 0.012, "ML for Microscopy Hackathon 3 · challenge 2.2 · AI-assisted", fontsize=13, color="0.45", ha="right")
+    fig.text(0.96, 0.012, FOOT, fontsize=13, color="0.45", ha="right")
     return fig
 
 
@@ -55,6 +127,10 @@ def still(png, seconds, out):
 def main():
     tmp = tempfile.mkdtemp(prefix="ff22video_"); seg = []
     S, F = load()
+    global FOOT
+    clips, T, source = narration(tmp)
+    synth = source == "piper" or (source in ("own", "full") and os.path.exists(os.path.join(VDIR, "voice", "synthetic.txt")))
+    FOOT = "ML for Microscopy Hackathon 3 · challenge 2.2 · AI-assisted" + (", synthetic voice" if synth else "")
 
     # ---- 1 title
     fig = new("From a STEM movie to a Si–C force field")
@@ -64,7 +140,7 @@ def main():
                   "How much energy breaks it: from the Si jumps the beam causes",
                   "!What we test", "Which atomistic model (MACE, xTB, DFT) gets both right, on data the fits never saw"],
             width=0.88, size=25)
-    p = os.path.join(tmp, "s1.png"); save(fig, p); seg.append((p, 9))
+    p = os.path.join(tmp, "s1.png"); save(fig, p); seg.append((p, T[0]))
 
     # ---- 2 movie
     mdir = os.path.join(tmp, "movie"); os.makedirs(mdir); lo, hi = np.percentile(S, [1, 99.7])
@@ -85,7 +161,7 @@ def main():
                 x=0.52, y=0.72, width=0.44, size=21, gap=0.022)
         save(fig, os.path.join(mdir, f"f{t:04d}.png"))
     mv = os.path.join(tmp, "movie.mp4")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(MOVIE_FPS), "-i", os.path.join(mdir, "f%04d.png"),
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", f"{len(S) * FPS}/{round(T[1] * FPS)}", "-i", os.path.join(mdir, "f%04d.png"),
                     "-vf", "scale=1920:1080", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", str(FPS), mv], check=True)
     seg.append((mv, None))
 
@@ -97,15 +173,17 @@ def main():
                   "!Seen from above: Si–C = 1.62 ± 0.05 Å.   Bond-length parameter: 1.91 Å (1.77–2.09)",
                   "Limit: a top view cannot see how far the Si sticks out of the sheet"], width=0.90, size=21, gap=0.016)
     picture(fig, [0.04, 0.025, 0.92, 0.425], "final_laws.png")
-    p = os.path.join(tmp, "s3.png"); save(fig, p); seg.append((p, 16))
+    p = os.path.join(tmp, "s3.png"); save(fig, p); seg.append((p, T[2]))
 
     # ---- 4 bond breaking
     dy = J("dynamics.json")["results"]["3f: jump or loss >1.1 Å"]; hd = J("dynamics_heldout.json") if os.path.exists(os.path.join(R, "dynamics_heldout.json")) else None
+    lag = J("si_lag_check.json")
     fig = new("Bond breaking from the Si jumps")
     bullets(fig, ["A beam electron knocks a C next to the Si out of place; the Si moves into the gap",
-                  f"We track every Si: a 3-fold Si jumps or is lost in {100 * dy['p']:.0f} % of frames ({100 * dy['p68'][0]:.0f}–{100 * dy['p68'][1]:.0f} %)",
+                  f"We track every Si: a 3-fold Si leaves its site in {100 * dy['p']:.0f} % of frame pairs. Corrected for tracking errors: "
+                  f"{lag['p']:.2f} jumps per frame ({lag['p68'][0]:.2f}–{lag['p68'][1]:.2f})",
                   "Rate ÷ electron dose = cross-section; knock-on theory (McKinley–Feshbach, with thermal vibration) turns it into a threshold energy",
-                  "!C next to Si: 16.4–17.1 eV.   Pristine C: 21 eV",
+                  "!C next to Si: 16.4–17.1 eV (one jump per displaced C).   Pristine C: 21 eV",
                   "A 100 kV electron gives a resting C at most 20.1 eV: the pristine lattice survives, Si sites do not",
                   "Check on unseen frames: rates from the first half predict 10 of 12 event counts in the second half"],
             width=0.45, size=20, gap=0.022)
@@ -114,28 +192,26 @@ def main():
     a.axvline(1.1, color="k", ls="--", lw=1.5); a.text(1.16, a.get_ylim()[1] * 0.93, "jump", fontsize=18)
     for x0 in (1.42, 2.46): a.axvline(x0, color="0.6", ls=":", lw=1.5)
     a.set_xlabel("Si displacement to the next frame (Å)"); a.set_ylabel("count"); a.set_title(f"3-fold Si, n = {len(v)} ({(v > 2.9).sum()} lost, not shown)")
-    p = os.path.join(tmp, "s4.png"); save(fig, p); seg.append((p, 17))
+    p = os.path.join(tmp, "s4.png"); save(fig, p); seg.append((p, T[3]))
 
     # ---- 5 ladder (ready-made 1920 x 1080 slide from ladder_nice.py)
-    seg.append((os.path.join(R, "ladder_nice_video.png"), 15))
+    seg.append((os.path.join(R, "ladder_nice_video.png"), T[4]))
 
-    # ---- 6 one model, both observables
-    g = J("relax_v2.json"); jv = np.array(J("jump_vectors.json")["rows"]); nf = J("kv_nofit.json")["results"]
-    pn = [v for k, v in nf.items() if k.startswith("spread")][0]["p100"]
-    fig = new("A DFT-trained model, nothing fitted to the movie")
-    bullets(fig, ["MACE-MP-0's easiest escape route (sideways kick, 11 eV) does not exist in DFT: right for the wrong reason",
-                  "Fine-tune v2: trained on DFT kicks in all directions, tested on kicks it never saw",
-                  f"!Predicts {pn:.2f} jumps per Si per frame. Observed: {dy['p']:.2f}",
-                  f"!Same model, bond length seen from above: {g['mh3_ft_v2']['Si_sub3']['sic_proj_scaled']:.2f} Å. Images: 1.62 ± 0.05 Å",
-                  "Simulated jumps move the Si by one bond (1.4–1.5 Å), as observed (1.35 Å)",
-                  "But observed jumps do not follow the bond directions: the mechanism is not confirmed"],
-            width=0.45, size=20, gap=0.022)
-    a = fig.add_axes([0.58, 0.16, 0.37, 0.60]); m = jv[:, 1] > 0.5
-    a.scatter(jv[m, 2], jv[m, 1], s=70, color=BLUE, alpha=0.75, lw=0, label="observed Si moves")
-    a.plot([0], [1.45], "*", color=RED, ms=30, mec="k", clip_on=False, zorder=5, label="simulated: Si–C exchange")
-    a.axhline(1.1, color="k", ls="--", lw=1.5); a.set_xlim(-2, 62); a.set_ylim(0.4, 3.1)
-    a.set_xlabel("angle to the nearest Si–C bond (°)"); a.set_ylabel("Si displacement (Å)"); a.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, columnspacing=1.0, handletextpad=0.3)
-    p = os.path.join(tmp, "s6.png"); save(fig, p); seg.append((p, 18))
+    # ---- 6 simulated movie: bullets on top, the beam-driven MD movie (beam_md_viz.py) loops below
+    bf = J("beam_film_edge_check.json"); sm, mo = bf["simulation"], bf["movie_same_region"]
+    fig = new("The DFT-trained model simulates the movie")
+    bullets(fig, ["Fine-tuned MACE (v2), started from the movie's first frame, driven by beam impacts; no rate fitted",
+                  f"!Atoms lost per frame: {sm['atoms_lost_per_frame']:.1f} (movie {mo['atoms_lost_per_frame_fit']:.1f}).   Si at hole edges: "
+                  f"{sm['hole_edge_and_other']['jump_1p1_2p9']:.2f} jumps per frame (movie {mo['hole_edge_and_other']['jump_1p1_2p9']:.2f})",
+                  "Si in intact lattice jump about half as often as observed; observed jumps do not follow the bonds: mechanism open"],
+            y=0.83, width=0.92, size=19, gap=0.010)
+    p = os.path.join(tmp, "s6.png"); save(fig, p); p6 = os.path.join(tmp, "s6.mp4")
+    clip = os.path.join(VDIR, "beam_md", "beam_md_film_edge_s3.mp4"); cw = 1180  # clip is 1920 x 886
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-framerate", str(FPS), "-i", p, "-stream_loop", "-1", "-i", clip,
+                    "-filter_complex", f"[0:v]scale=1920:1080[bg];[1:v]fps={FPS},scale={cw}:-2[c];[bg][c]overlay=(W-w)/2:H-h-36",
+                    "-t", str(T[5]), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", str(FPS), p6], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-sseof", "-0.1", "-i", p6, "-frames:v", "1", "-update", "1", os.path.join(tmp, "s6_still.png")], check=True)
+    seg.append((p6, None))
 
     # ---- 7 other voltages
     f = J("kv_forecast.json"); k = np.array(f["kV"]); c1 = np.array(f["spread"]); c0 = np.array(f["no_spread"])
@@ -155,17 +231,18 @@ def main():
     eb(100, f["movie_100kV_b"], marker="o", color=RED, label="this movie"); eb(60, f["susi2014_60kV_b"], marker="s", color="k", label="Susi 2014")
     a.set_yscale("log"); a.set_ylim(1e-4, 300); a.set_xlim(44, 121); a.set_xlabel("beam voltage (kV)"); a.set_ylabel("Si jump cross-section (barn)")
     a.legend(loc="lower right")
-    p = os.path.join(tmp, "s7.png"); save(fig, p); seg.append((p, 20))
+    p = os.path.join(tmp, "s7.png"); save(fig, p); seg.append((p, T[6]))
 
-    # ---- 8 claims
-    fig = new("What we claim, and what we do not")
-    bullets(fig, ["!We claim", "A Si–C force field with an image-fitted bond length and its error",
-                  "A Si–C bond-breaking energy from the movie that DFT, xTB and a DFT-trained model reproduce",
-                  "Jump rates at 100 kV and 55–60 kV predicted with nothing fitted, checked on unseen frames and unseen DFT kicks",
-                  "!We do not claim", "The Si height, an exact dose (±30 % current moves the threshold by about 1 eV), or the jump mechanism",
-                  "A dynamical model of electronic excitation; the dynamics of edge and 4-fold Si",
-                  "!Code, data and every number: public GitHub repository, ff22/RESULTS.md"], width=0.88, size=23)
-    p = os.path.join(tmp, "s8.png"); save(fig, p); seg.append((p, 14))
+    # ---- 8 results and limits
+    fig = new("Results and limits")
+    bullets(fig, ["!Results", "Si–C = 1.62 ± 0.05 Å seen from above, fitted to the images",
+                  "The C next to Si is displaced at 16.4–17.1 eV, about 4 eV less than in pristine graphene",
+                  "A DFT-trained MACE model, with no rate fitted, reproduces hole growth and the jumps of Si at hole edges",
+                  f"Forecast: about {c1[i100] / c1[i80]:.0f}× fewer Si jumps per electron at 80 kV",
+                  "!Limits", "Nominal dose (±30 % moves the threshold by about 1 eV); a top view cannot see the Si height",
+                  "0.5 ps simulated per impact, one region, 25 frames; the jump mechanism is open",
+                  "!Code, data and every number: public GitHub repository"], width=0.90, size=21, gap=0.022)
+    p = os.path.join(tmp, "s8.png"); save(fig, p); seg.append((p, T[7]))
 
     # ---- assemble
     parts = []
@@ -175,12 +252,24 @@ def main():
             out = os.path.join(tmp, f"p{j}.mp4"); still(src, sec, out); parts.append(out)
     lst = os.path.join(tmp, "list.txt"); open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
     V = os.path.join(R, "..", "video"); out = os.path.join(V, "ff22_summary.mp4")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c:v", "libx264", "-crf", "20",
+    sound = []
+    if clips is not None:  # one sound track: each clip starts LEAD after its slide begins
+        track = np.zeros(int(round(sum(T) * RATE)) + RATE, np.int16); t0 = 0.0
+        if source == "full": track[:len(clips[0])] = clips[0][:len(track)]
+        else:
+            for c, d in zip(clips, T):
+                i = int(round((t0 + LEAD) * RATE)); track[i:i + len(c)] = c; t0 += d
+        wav = os.path.join(tmp, "track.wav")
+        with wave.open(wav, "w") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE); w.writeframes(track.tobytes())
+        sound = ["-i", wav, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-shortest"]
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst] + sound + ["-c:v", "libx264", "-crf", "20",
                     "-pix_fmt", "yuv420p", "-r", str(FPS), "-movflags", "+faststart", out], check=True)
     os.makedirs(os.path.join(V, "stills"), exist_ok=True)
     for j, (src, sec) in enumerate(seg):
         if sec is not None: shutil.copy(src, os.path.join(V, "stills", f"slide{j + 1}.png"))
+    shutil.copy(os.path.join(tmp, "s6_still.png"), os.path.join(V, "stills", "slide6.png"))
     shutil.copy(os.path.join(mdir, "f0025.png"), os.path.join(V, "stills", "slide2_movie_frame.png"))
+    if source != "full": json.dump(dict(slide_s=T, voice=source), open(os.path.join(V, "slide_times.json"), "w"))
     shutil.rmtree(tmp); print("written", out)
 
 

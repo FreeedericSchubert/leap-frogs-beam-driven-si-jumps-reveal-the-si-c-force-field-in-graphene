@@ -1205,38 +1205,40 @@ last frame), same start, different impacts. Movie of repeat 2: `video/beam_md/be
 - Limits: one region of the movie, five Si; ideal-lattice start with 59 filled sites; periodic cell cuts the lower hole;
   the region drifts partly out of the field of view late in the movie; kicks only on C next to Si; 0.5 ps per impact.
 
-## Beam-driven MD with impacts on hole-edge C (beam_md.py EDGE=1, beam_film_check.py RUN=edge; Curta 27045280; 2026-12-17)
+## Beam-driven MD with impacts on hole-edge C (beam_md.py EDGE=1, beam_film_check.py RUN=edge; Curta 27045280, 27046464; 2026-12-17/18)
 
 Same start from the movie's first frame, but the beam now also hits every C atom with fewer than 3 bonds (hole edges),
 not only the C next to a Si; impacts waiting after a sputter are kept (renumbered) instead of dropped, and impacts of one
 round are at least 5 Å apart. Same cross-section rule as before (McKinley-Feshbach, transfers above 12 eV). 25 frames,
-4 repeats; repeat 1 stopped at frame 16 (out of memory, 8 GB; the other three used 1 GB) and enters with 16 frames.
+4 repeats; repeat 1 stopped at frame 16 (out of memory, 8 GB; the other three used 1 GB) and was continued from there
+with 16 GB (it then used 1 GB), so all four have 25 frames.
 Compared with the first 25 frames of the movie in the same region, and with the runs without edge impacts cut to 25
 frames. Movie: `video/beam_md/beam_md_film_edge_s3.mp4`.
 
 | First 25 frames | Simulation, Si neighbours only | Simulation, with hole-edge impacts | Movie, same region |
 |---|---|---|---|
-| atoms lost per frame | 0.58 (0.44-0.76 per repeat) | 4.5 (3.7-5.5 per repeat) | 3.6 (fit to the found atoms, 589 → 493) |
+| atoms lost per frame | 0.58 (0.44-0.76 per repeat) | 4.6 (3.7-5.5 per repeat) | 3.6 (fit to the found atoms, 589 → 493) |
 | candidate C per frame | 11-16 | 40 → 50-67 | |
-| jump 1.1-2.9 Å, hole-edge Si | 0.110 (0.077-0.144) | 0.179 (0.130-0.232) | 0.190 (0.115-0.272) |
-| jump 1.1-2.9 Å, embedded 3-fold Si | 0.090 (0.058-0.127) | 0.074 (0.036-0.118) | 0.136 (0.059-0.233) |
-| jump 1.1-2.9 Å, all Si | 0.102 (0.080-0.124) | 0.138 (0.104-0.178) | 0.168 (0.114-0.242) |
-| 0.5-1.1 Å moves, all Si | 0.124 | 0.233 | 0.196 |
-| lost (> 2.9 Å), all Si | 0.000 | 0.020 (0.009-0.037) | 0.147 (0.091-0.241) |
+| jump 1.1-2.9 Å, hole-edge Si | 0.110 (0.077-0.144) | 0.164 (0.121-0.208) | 0.190 (0.113-0.272) |
+| jump 1.1-2.9 Å, embedded 3-fold Si | 0.090 (0.058-0.127) | 0.077 (0.036-0.126) | 0.136 (0.059-0.233) |
+| jump 1.1-2.9 Å, all Si | 0.102 (0.080-0.124) | 0.132 (0.099-0.169) | 0.168 (0.112-0.244) |
+| 0.5-1.1 Å moves, all Si | 0.124 | 0.226 | 0.196 |
+| lost (> 2.9 Å), all Si | 0.000 | 0.022 (0.011-0.038) | 0.147 (0.091-0.238) |
 
-(Intervals: 95 %, bootstrap over Si tracks. Si-frames: 500, 455 and 143.)
+(Intervals: 95 %, bootstrap over Si tracks. Si-frames: 500, 500 and 143.)
 
 - **Hole growth is reproduced by knock-on at the hole edges alone.** Without edge impacts the simulation loses 0.6
-  atoms per frame, 6× fewer than the movie; with them 4.5, against 3.6 in the movie (1.3× more). No chemical etching
+  atoms per frame, 6× fewer than the movie; with them 4.6, against 3.6 in the movie (1.3× more). No chemical etching
   is needed to explain the rate. The movie's number is the slope of the found atoms in the region, which also falls
   when atoms are missed by the finder or the region drifts out of view, so it is an upper estimate of the real loss.
-- **Edge Si now jump as often as in the movie** (0.18 vs 0.19 per frame; 0.11 without edge impacts), and the small
+- **Edge Si now jump nearly as often as in the movie** (0.16 vs 0.19 per frame, inside the movie's interval; 0.11
+  without edge impacts), and the small
   0.5-1.1 Å moves also reach the movie's level (0.23 vs 0.20). A Si at a hole edge moves mostly because its
   surroundings are rebuilt by impacts on edge C, not because its own C neighbours are hit.
-- **Embedded Si are unchanged** (0.074 vs 0.090 without edge impacts, intervals overlap), as expected: their
+- **Embedded Si are unchanged** (0.077 vs 0.090 without edge impacts, intervals overlap), as expected: their
   neighbours are 3-fold C and were hit before as well. They stay below the movie (0.136 in these 25 frames,
   0.151 in the whole movie); the factor ≈ 2 found above remains.
-- **Lost Si remain 7× too rare** (0.020 vs 0.147). The movie's losses are real (previous section), so this is what
+- **Lost Si remain 7× too rare** (0.022 vs 0.147). The movie's losses are real (previous section), so this is what
   the 0.5 ps per impact cannot give: Si moving more than 2.9 Å within one 33 s frame, or leaving and arriving.
 - Limits: transfers below 12 eV are not simulated, and 1-fold C or chains may have thresholds below that (more loss,
   not less); the v2 model was fine-tuned on Si sites, not on hole edges, and nothing here checks its edge thresholds

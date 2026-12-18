@@ -1,4 +1,4 @@
-% ML for Microscopy Hackathon 3, challenge 2.2 -- 2-page summary, draft of 18 Dec 2026.
+% ML for Microscopy Hackathon 3, challenge 2.2 -- 2-page summary, 18 Dec 2026.
 % Written with AI assistance (Claude) from the team repository (ff22/RESULTS.md, ff22/WRITEUP.md and the scripts named
 % there); every number traces to a file in ff22/. Red [TBD: ...] marks what is still running or missing.
 % Layout adapted from the SACred preprint draft. Compile: pdflatex twice (references are inline, no bibtex).
@@ -20,17 +20,13 @@
 \usepackage{xcolor}
 \usepackage{fancyhdr}
 \usepackage[inline]{enumitem}
-\usepackage{draftwatermark}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 
-\SetWatermarkText{DRAFT}
-\SetWatermarkScale{1.1}
-\SetWatermarkColor[gray]{0.94}
 
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\footnotesize ML for Microscopy Hackathon 3 -- Challenge 2.2, Graphene force-field discovery}
-\fancyhead[R]{\footnotesize\textcolor{red}{DRAFT (AI-assisted), \today}}
+\fancyhead[R]{\footnotesize AI-assisted, 18 December 2026}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \setlength{\headheight}{12pt}
@@ -59,7 +55,7 @@
 \begin{center}
 {\large\bfseries From a STEM movie to a Si--C force field:\\
 bond lengths from images, bond breaking from beam-driven jumps}\\[3pt]
-{\small \tbd{team name and members} \quad Code and data: \tbd{public GitHub URL}}
+{\small Team FF (Frogs Forever) \quad Code and data: \tbd{public GitHub URL}}
 \end{center}
 \vspace{-4pt}
 
@@ -150,12 +146,12 @@ threshold gives one jump, v2 predicts 0.17 jumps per Si per frame (0.18 with the
 against 0.16 observed. \textbf{Simulating:} we ran molecular dynamics in which impacts are drawn from the energy
 distribution and dose of the beam, with \qty{0.5}{\pico\second} simulated per impact. There, only 19\,\% of the
 impacts above threshold move the Si by a bond length; 35\,\% shift it by 0.5--\A{1.1} and 35\,\% change nothing.
-Si in intact lattice then jump 0.07--0.09 times per frame, about half of the 0.15 counted the same way in
+Si in intact lattice then jump 0.08--0.09 times per frame, about half of the 0.15 counted the same way in
 the movie. Counting is thus an upper limit for this model and the simulation a lower one, and the movie lies between.
 
 Started from the first frame of the movie (5 Si, two holes; Fig.~\ref{fig:ladder}a--d), with impacts on the C next to Si
-and at hole edges, the simulation loses 4.5 atoms per frame (movie: 3.6; 0.6 without impacts on edge C), and Si at
-hole edges jump 0.18 times per frame (movie: 0.19). Knock-on at the edges can therefore account for the growth
+and at hole edges, the simulation loses 4.6 atoms per frame (movie: 3.6; 0.6 without impacts on edge C), and Si at
+hole edges jump 0.16 times per frame (movie: 0.19). Knock-on at the edges can therefore account for the growth
 of the holes. The simulation does not reproduce Si that vanish from their surroundings between two frames: 0.15
 per frame in the movie, where the images confirm that the Si is gone, against 0.02.
 
@@ -180,6 +176,8 @@ rates in proportion. A top view cannot see the height of the Si. The simulation 
 \qty{0.5}{\pico\second} only, covers one region of the movie (25 frames, 4 repeats), and the model's thresholds at hole
 edges were not checked against DFT. The observed jumps are one bond long, as simulated, but do not follow the bond
 directions, so the jump mechanism remains open.
+
+\textbf{Supplement.} Nine further figures are in \texttt{paper/supplement.pdf}.
 
 \textbf{AI use.} Code, analyses and this text: AI-assisted (Claude, Anthropic), under the team's direction.
 \tbd{final check by the team}

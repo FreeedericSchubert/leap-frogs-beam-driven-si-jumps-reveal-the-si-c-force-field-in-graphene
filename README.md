@@ -5,12 +5,11 @@
 *The measured movie (left) and a simulated one of the same region (middle: as a STEM image, right: ball-and-stick
 model), first 25 frames. The simulation starts from the Si atoms and holes of the movie's first frame and is then
 molecular dynamics with our fine-tuned MACE model, driven by electron impacts drawn from the 100 kV beam on the C atoms
-next to Si and at the hole edges; no rate in it is fitted to the movie. The holes grow at a similar rate (4.5 atoms lost
-per frame in the simulation, 3.6 in the movie) and Si at hole edges jump as often (0.18 vs 0.19 per frame). Si embedded
+next to Si and at the hole edges; no rate in it is fitted to the movie. The holes grow at a similar rate (4.6 atoms lost
+per frame in the simulation, 3.6 in the movie) and Si at hole edges jump nearly as often (0.16 vs 0.19 per frame). Si embedded
 in intact lattice jump about half as often as in the movie, and the movie's Si disappear far more often
 ([`ff22/RESULTS.md`](ff22/RESULTS.md), last three sections). Click for the full-resolution video
-([`beam_md_viz.py`](ff22/beam_md_viz.py)); the 2-minute summary video is
-[`video/ff22_summary.mp4`](video/ff22_summary.mp4).*
+([`beam_md_viz.py`](ff22/beam_md_viz.py)).*
 
 Entry for the [Machine Learning for Microscopy Hackathon 3](https://kaliningroup.github.io/mic_hackathon_3/)
 (Dec 15–17, 2026), challenge **2.2 Graphene Force-Field Discovery**.
@@ -21,8 +20,9 @@ break it**, and then test which atomistic model (MACE, GFN2-xTB, DFT) gets both 
 
 | Deliverable | File |
 |---|---|
-| 2-page summary | [`paper/summary.pdf`](paper/summary.pdf) |
-| 2-minute video (silent, captioned) | [`video/ff22_summary.mp4`](video/ff22_summary.mp4), text in [`video/narration.md`](video/narration.md) |
+| Summary (2 pages + references) | [`paper/summary.pdf`](paper/summary.pdf) |
+| Supplementary figures | [`paper/supplement.pdf`](paper/supplement.pdf) |
+| 2-minute video | uploaded separately with the submission; built by [`video/make_video.py`](video/make_video.py), text in [`video/narration.md`](video/narration.md) |
 | All numbers, with the script behind each | [`ff22/RESULTS.md`](ff22/RESULTS.md) |
 | Shorter report | [`ff22/WRITEUP.md`](ff22/WRITEUP.md) |
 | Interactive notebook (marimo) | [`notebooks/forcefield.py`](notebooks/forcefield.py), static export [`notebooks/forcefield.html`](notebooks/forcefield.html) |
