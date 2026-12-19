@@ -1,6 +1,6 @@
 # Leap Frogs: Beam-Driven Si Jumps Reveal the Si–C Force Field in Graphene
 
-[![Beam-driven MD of Si in graphene next to the same region of the real STEM movie](video/beam_md/beam_md_film_edge_s3.gif)](video/beam_md/beam_md_film_edge_s3.mp4)
+[![Beam-driven MD of Si in graphene next to the same region of the real STEM movie](video/beam_md/beam_md_film_edge_s3.gif)](video/beam_md/beam_md_film_edge_s3.gif)
 
 *The measured movie (left) and a simulated one of the same region (middle: as a STEM image, right: ball-and-stick
 model), first 25 frames. The simulation starts from the Si atoms and holes of the movie's first frame and is then
@@ -8,8 +8,8 @@ molecular dynamics with our fine-tuned MACE model, driven by electron impacts dr
 next to Si and at the hole edges; no rate in it is fitted to the movie. The holes grow at a similar rate (4.6 atoms lost
 per frame in the simulation, 3.6 in the movie) and Si at hole edges jump nearly as often (0.16 vs 0.19 per frame). Si embedded
 in intact lattice jump about half as often as in the movie, and the movie's Si disappear far more often
-([`ff22/RESULTS.md`](ff22/RESULTS.md), last three sections). Click for the full-resolution video
-([`beam_md_viz.py`](ff22/beam_md_viz.py)).*
+([`ff22/RESULTS.md`](ff22/RESULTS.md), last three sections). The full-resolution video is made by
+[`beam_md_viz.py`](ff22/beam_md_viz.py).*
 
 Entry for the [Machine Learning for Microscopy Hackathon 3](https://kaliningroup.github.io/mic_hackathon_3/)
 (Dec 15–17, 2026), challenge **2.2 Graphene Force-Field Discovery**.
@@ -25,7 +25,7 @@ break it**, and then test which atomistic model (MACE, GFN2-xTB, DFT) gets both 
 | 2-minute video | uploaded separately with the submission; built by [`video/make_video.py`](video/make_video.py), text in [`video/narration.md`](video/narration.md) |
 | All numbers, with the script behind each | [`ff22/RESULTS.md`](ff22/RESULTS.md) |
 | Shorter report | [`ff22/WRITEUP.md`](ff22/WRITEUP.md) |
-| Interactive notebook (marimo) | [`notebooks/forcefield.py`](notebooks/forcefield.py), static export [`notebooks/forcefield.html`](notebooks/forcefield.html) |
+| Interactive notebook (marimo) | [`notebooks/forcefield.py`](notebooks/forcefield.py) |
 
 Code, analyses and texts were produced with AI assistance (Claude, Anthropic) under the team's direction.
 
@@ -140,8 +140,7 @@ python video/make_video.py
 ```bash
 marimo run notebooks/forcefield.py
 ```
-The video needs `ffmpeg`. The Colab notebooks in [`colab/`](colab) were written for the team while the repository was
-private (their first cell clones with a token) and may need adapting.
+The video needs `ffmpeg`.
 
 ## Layout
 | Path | What |
@@ -154,7 +153,6 @@ private (their first cell clones with a token) and may need adapting.
 | `ff22/ft_*.py`, `dft_*.py`, `curta/` | fine-tuning and DFT inputs, cluster job scripts |
 | `ff22/models/`, `handoff_models/` | relaxed structures, fine-tuned MACE models |
 | `paper/`, `video/`, `notebooks/` | summary, video builder, interactive notebook |
-| `sim/`, `colab/team_starter.ipynb` | earlier simulation starter, not used for 2.2 |
 
 ## Data and references
 - Data: challenge repository [KalininGroup/2026_ML_for_Microscopy](https://github.com/KalininGroup/2026_ML_for_Microscopy),

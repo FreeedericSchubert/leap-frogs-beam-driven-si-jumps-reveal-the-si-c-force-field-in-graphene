@@ -57,7 +57,7 @@ if PAPER: fig.savefig("ladder_paper.pdf"); print("ladder_paper.pdf"); raise Syst
 fig.savefig("ladder.png", dpi=170); fig.savefig("ladder.pdf")
 print("ladder.png")
 
-# same numbers as JSON for the dashboard (dashboard_export.py reads ladder.json)
+# same numbers as JSON
 rows = []
 for name, col, mk, vals in METHODS:
     for c, v in enumerate(vals):

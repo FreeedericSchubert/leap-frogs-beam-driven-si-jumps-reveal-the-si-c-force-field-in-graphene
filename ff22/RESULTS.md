@@ -1157,7 +1157,7 @@ Why this differs from the analytic 0.18 (kv_nofit.py), which uses the same model
 
 Same simulation as above (fine-tune v2, 100 kV, 50 frames), but the start is taken from the movie instead of 5 random Si
 in a perfect sheet. Four repeats on Curta (scavenger GPU, 2.1-2.9 h each; two were preempted and continued from their
-last frame), same start, different impacts. Movie of repeat 2: `video/beam_md/beam_md_film_s2.mp4` (the others: `FILM_MAP=film_start_map.npz python beam_md_viz.py beam_film/<run>.extxyz`).
+last frame), same start, different impacts. Movie of repeat 2: `video/beam_md/beam_md_film_s2.mp4` (not in git, made by beam_md_viz.py) (the others: `FILM_MAP=film_start_map.npz python beam_md_viz.py beam_film/<run>.extxyz`).
 
 - **Start (`film_start.py`, `film_start.png`):** the 640-site periodic cell (39.5 × 42.8 Å) is laid over a region of
   frame 1 (centre row 215, column 161, rotated 18.4°). The film lattice is distorted over 40 Å, so film atoms are placed
@@ -1213,7 +1213,7 @@ round are at least 5 Å apart. Same cross-section rule as before (McKinley-Feshb
 4 repeats; repeat 1 stopped at frame 16 (out of memory, 8 GB; the other three used 1 GB) and was continued from there
 with 16 GB (it then used 1 GB), so all four have 25 frames.
 Compared with the first 25 frames of the movie in the same region, and with the runs without edge impacts cut to 25
-frames. Movie: `video/beam_md/beam_md_film_edge_s3.mp4`.
+frames. Movie: `video/beam_md/beam_md_film_edge_s3.mp4` (not in git, made by beam_md_viz.py; the GIF is in git).
 
 | First 25 frames | Simulation, Si neighbours only | Simulation, with hole-edge impacts | Movie, same region |
 |---|---|---|---|
