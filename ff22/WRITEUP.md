@@ -1,4 +1,4 @@
-# Challenge 2.2: Graphene Force-Field Discovery, progress report (2026-12-14)
+# Challenge 2.2: Graphene Force-Field Discovery
 
 Draft: produced with AI assistance (Claude); all numbers still need checking by the team.
 
@@ -63,7 +63,7 @@ and connect it to the observed structure and dynamics.
   resamples, so the height comes from the model's angle terms, not from the image.
 - **Unexplained.** The fitted Si/C amplitude is 15–22 (Z^1.7 predicts about 4). This does not move the fitted length.
 
-![laws](final_laws.png)
+![laws](results/final_laws.png)
 
 ## 4. Transfer tests (Si structures never used in the Si fit)
 
@@ -100,7 +100,7 @@ The strain beyond 3.5 Å from Si is not usable as a constraint: frames 0–39 gi
   about 30× less than the ≈ 10 b per C next to Si. Pristine knock-ons are rare but not absent (44 expected in our movie,
   none seen, most likely refilled; §6), so the Si sites change far faster than the lattice.
 
-![disp](si_disp.png)
+![disp](results/si_disp.png)
 
 ## 6. What was validated against what
 

@@ -20,8 +20,8 @@ import numpy as np
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ff22")
-sys.path.insert(0, R); os.chdir(R)
+R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ff22", "results")
+sys.path.insert(0, os.path.join(R, "..", "lib")); os.chdir(R)
 from common import load, PX
 
 plt.rcParams.update({"font.size": 20, "axes.titlesize": 21, "axes.labelsize": 20, "legend.fontsize": 15,
@@ -251,7 +251,7 @@ def main():
         else:
             out = os.path.join(tmp, f"p{j}.mp4"); still(src, sec, out); parts.append(out)
     lst = os.path.join(tmp, "list.txt"); open(lst, "w").write("".join(f"file '{p}'\n" for p in parts))
-    V = os.path.join(R, "..", "video"); out = os.path.join(V, "ff22_summary.mp4")
+    V = VDIR; out = os.path.join(V, "ff22_summary.mp4")
     sound = []
     if clips is not None:  # one sound track: each clip starts LEAD after its slide begins
         track = np.zeros(int(round(sum(T) * RATE)) + RATE, np.int16); t0 = 0.0

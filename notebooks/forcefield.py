@@ -28,7 +28,7 @@ def _():
             "header": {"labelColor": _ink, "titleColor": _muted, "labelFontSize": 13, "labelFontWeight": 600},
             "title": {"font": "Newsreader", "fontSize": 16, "color": _ink, "anchor": "start"}}}
 
-    FF = os.path.join(os.path.dirname(str(mo.notebook_dir())), "ff22")
+    FF = os.path.join(os.path.dirname(str(mo.notebook_dir())), "ff22", "results")
     METHODS = ["MACE-MP-0", "MACE fine-tuned on DFT", "GFN2-xTB", "DFT (PBE)"]
     COLORS = ["#257de0", "#f47230", "#00b894", "#6a4ce2"]   # categorical slots, validated (dataviz validator)
     GREY_BAND = "#d2d2d2"

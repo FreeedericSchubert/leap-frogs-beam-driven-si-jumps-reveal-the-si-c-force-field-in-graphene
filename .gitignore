@@ -1,6 +1,6 @@
-# large intermediates (regenerate with ff22/patches.py)
-ff22/exp_patches.npz
-ff22/exp_patches_loose.npz
+# large intermediates (regenerate with ff22/1_images/patches.py)
+ff22/results/exp_patches.npz
+ff22/results/exp_patches_loose.npz
 # challenge data: fetch with `python data/get_data.py`
 data/*.npy
 __pycache__/
@@ -8,8 +8,8 @@ __pycache__/
 .ipynb_checkpoints/
 .env
 # local run logs
-ff22/*.log
-ff22/ft/
+ff22/results/*.log
+ff22/results/ft/
 notebooks/__marimo__/
 # synthetic voice model for the video (114 MB; see video/make_video.py)
 video/voices/

@@ -1,4 +1,10 @@
-# Challenge 2.2: first results (2026-12-14)
+# Challenge 2.2: full record of results
+
+Sections follow the order in which the work was done; later sections refine earlier ones, and sections marked
+SUPERSEDED were replaced by the one they name. Script names refer to `ff22/<stage>/`, result files to `ff22/results/`.
+Cluster outputs are in `results/curta_out/` and `results/dft_out/`.
+
+## 0. Data and calibration
 Scripts: common.py, jitter.py, data_strain.py, relax_models.py (MACE-MP-0 medium, float64), model_strain.py. Models: models/*.extxyz.
 Scale: 0.1587 Å/px (FFT). The data scale is calibrated on graphene, so we compare ratios to C-C (data 1.437 Å, MACE 1.4265 Å).
 
@@ -26,14 +32,7 @@ Error bars are naive SE. Frames are correlated (same atoms repeat), so the real 
 Main component 1.75 Å vs MACE flat edge Si 1.85 Å, so edge Si is shorter than this one edge model. Edge geometry and
 reconstruction are not explored yet (one model only).
 
-## Next
-1. Interpretable force field: Keating-type VFF (C-C and Si-C stretch, angle bend, out-of-plane term), C-C from graphene
-   literature/MACE, Si-C r0 and stiffness fitted to the data (projected ratio + strain profile). Prediction tests on held-out
-   frames and on the DV4 / edge geometries and energies vs MACE (and DFT spot checks) = independent validation.
-2. Bootstrap over Si identities for honest error bars; track Si across frames (hops, beam-driven).
-3. Cross-check sigma_loc with abTEM images + same peak finder (optional now that jitter gives it from data).
-
-## 4. Atom-finder bias near Si invalidates direct use of the given coordinates (update, same day)
+## 4. Atom-finder bias near Si invalidates direct use of the given coordinates
 - With topological shells (C1-C2 = bonds of Si's neighbours; data_obs.py, block bootstrap over 5-frame blocks), train frames give:
   ratio 1.106 ± 0.009, C1-C2 strain +2.5 ± 0.4 %. MACE predicts −3.2 % for C1-C2, the opposite sign.
 - abTEM HAADF of MACE Si_sub3 (100 kV, 30 mrad, 80-200 mrad, source 0.45 Å, 0.159 Å/px; bias_sim.py) plus centroid finders
@@ -95,7 +94,7 @@ reconstruction are not explored yet (one model only).
   model gives |strain| < 0.6 %. Frame-to-frame scale changes (scan distortion) dominate them.
 - Figure: final_laws.png (U(r), F(r) for C-C and Si-C with the 68 % band; χ² vs projected Si-C).
 
-## 7. Beam-driven Si dynamics (track.py, si_refine.py, mf.py, dynamics.py; 2026-12-14, in progress)
+## 7. Beam-driven Si dynamics (track.py, si_refine.py, mf.py, dynamics.py)
 - Frames registered to frame 0 (composed affine maps), then locally (median shift of C atoms 2.2-8 Å around each Si).
   Si positions refined by a Gaussian fit on the raw image. Global affine alone is not enough (C median displacement 0.33 Å).
 - Per-frame Si displacement (si_disp.png): embedded 3-fold Si stay < 0.5 Å in 62 % of frames.
@@ -112,19 +111,19 @@ reconstruction are not explored yet (one model only).
 - Cross-section per 3-fold Si: 26-34 b. McKinley-Feshbach (100 kV, C, thermal 300 K classical) with knock-on of one of the
   3 C neighbours: **E_d(C next to Si) ≈ 16.4-17.1 eV** (13.6 eV if all > 0.5 Å moves are real).
   E_max(C, 100 kV) = 20.06 eV < pristine E_d ≈ 21 eV: pristine lattice stable, Si sites active, as observed.
-- Noise reference (c_noise.py, c_noise.npz; 2026-12-15): the same pipeline on pristine-like C (3 C neighbours, > 5 Å from
+- Noise reference (c_noise.py, c_noise.npz): the same pipeline on pristine-like C (3 C neighbours, > 5 Å from
   any Si; n = 7173 over 48 frame pairs) gives σ = 0.30 Å per coordinate, median displacement 0.33 Å, 23.6 % > 0.5 Å and
   0.33 % > 1.1 Å. So the 0.5-1.1 Å band is mostly registration/localisation noise, and the 1.1 Å jump cut leaks < 1 %.
   C is dimmer than Si, so this is an upper bound for the Si noise. si_refine.py refactor checked: si_disp.pkl identical.
 
-## 7a. MACE-MP-0 displacement thresholds (md_threshold.py, 2026-12-15)
+## 7a. MACE-MP-0 displacement thresholds (md_threshold.py)
 NVE, 160 atoms, 0.25 fs, 120 fs, float32, 0 K start; bisection to 0.44 eV. Kick along the beam axis (θ = 0).
 
 | case | threshold (eV) | outcome above threshold |
 |---|---|---|
 | pristine C, +z | 18.31-18.75 | C sputtered (laptop CPU) |
-| C next to 3-fold Si, +z (toward the Si bulge) | 14.38-14.82 | C sputtered; Si relaxes into the vacancy, 4-fold SiC4 (Curta) |
-| C next to 3-fold Si, −z | 16.12-16.56 | rearranged: Si flips to −z, C stays bonded (bond inversion) (Curta) |
+| C next to 3-fold Si, +z (toward the Si bulge) | 14.38-14.82 | C sputtered; Si relaxes into the vacancy, 4-fold SiC4 |
+| C next to 3-fold Si, −z | 16.12-16.56 | rearranged: Si flips to −z, C stays bonded (bond inversion) |
 
 - MACE puts pristine graphene at 18.3-18.75 eV, ~2.6 eV below the experimental 21.1 eV (Meyer 2012). Taken at face value,
   MACE would let 100 kV electrons (E_max 20.06 eV, 22.1 eV with +2 v_rms) sputter pristine graphene, which is not seen.
@@ -133,7 +132,7 @@ NVE, 160 atoms, 0.25 fs, 120 fs, float32, 0 K start; bisection to 0.44 eV. Kick 
 - Image-derived E_d (16.4-17.1 eV) sits between the raw MACE si_nb values and close to the shifted +z value.
   Angle-resolved E_d(θ, φ) and the resulting jump probability: see below.
 
-### Angle-resolved thresholds (Curta GPU array 27025074, 21 tasks, 0.5–5 min each on one GPU; ed_angle.py)
+### Angle-resolved thresholds (ed_angle.py)
 θ = tilt from the surface normal; φ = 0 toward the Si, 90 sideways, 180 away. Raw MACE values (eV).
 
 | side | θ | toward Si (φ 0) | sideways (φ 90) | away (φ 180) | E_max cos²θ |
@@ -164,7 +163,7 @@ NVE, 160 atoms, 0.25 fs, 120 fs, float32, 0 K start; bisection to 0.44 eV. Kick 
 - Caveats: one MD run per direction (no thermal seeds), 10 directions per side, interpolated in θ and φ; the constant shift
   is an assumption that DFT should check.
 
-### Convergence check: 200 fs + relaxed end state (Curta array 27025230, `TFS=200 QUENCH=1`)
+### Convergence check: 200 fs + relaxed end state
 
 Same 21 bisections, MD run for 200 fs instead of 120 fs, and the end state relaxed (FIRE) before it is classified, so a
 run caught mid-motion is not counted as an event. Files: `curta_out/md_thr_*_T200_q.json`, `ed_angle_si_nb_T200_q*.json`.
@@ -184,7 +183,7 @@ run caught mid-motion is not counted as an event. Files: `curta_out/md_thr_*_T20
 
 The prediction is converged in MD length: 0.170 vs observed 0.192 (0.162–0.223).
 
-### Inverse step: the movie measures the MACE error at the Si site (bayes_offset.py, 2026-12-15)
+### Inverse step: the movie measures the MACE error at the Si site (bayes_offset.py)
 
 Published work goes forward (DFT threshold → predicted rate → compare). Here the threshold correction at the Si site is
 the unknown and the movie is the measurement: E_d(θ, φ, side) = MACE + δ_Si, same cross-section model as above,
@@ -207,7 +206,7 @@ Files: `bayes_offset.json`, `bayes_offset.png`. σ(δ) checked against ed_angle.
   extra lowering of E_d by non-knock-on effects (electronic excitation; Chirita et al. PRB 2022 needed a strong one for
   N dopants). Without DFT, assuming δ_true = δ_C: ε < ~2.1 eV (95 %, jump or loss), i.e. a weak bound.
 
-### External check at 60 kV (kv60_check.py, phonon_vz.py; 2026-12-15)
+### External check at 60 kV (kv60_check.py, phonon_vz.py)
 Susi et al. PRL 113, 115501 (2014) measured Si jumps at 60 kV: σ = 0.389 b per Si (95 %: 0.244–0.629; 38 events,
 scanning, Si-centred dose). At 60 kV E_max(C) = 11.6 eV, below every threshold, so the rate is set by the out-of-plane
 vibration velocity of the C next to Si and is exponentially sensitive to E_d. Velocity spread: MACE finite-difference
@@ -244,7 +243,7 @@ Hessian of the 160-atom cells, quantum statistics (zero-point included): T_eff,z
   section ∝ 1/β², 1.4× larger at 60 kV than at 100 kV); (2) our 100 kV dose is ~2× too high (outside the 20 % prior);
   (3) different event counting (Susi: Si-centred scan dose; ours: 33.5 s frames).
 
-### DFT check of the MACE thresholds (CP2K PBE, dft_threshold.py; Curta array 27027533, final 2026-12-16)
+### DFT check of the MACE thresholds (CP2K PBE, dft_threshold.py)
 Same 160-atom cell, kick along ±z, 120 fs, 0 K lattice, RKS (spin-restricted), OT. Brackets = last "none" / first event.
 
 | case | DFT E_d (eV) | event at upper edge | MACE-MP-0 (eV) | δ_DFT = DFT − MACE (midpoints) |
@@ -254,7 +253,7 @@ Same 160-atom cell, kick along ±z, 120 fs, 0 K lattice, RKS (spin-restricted), 
 | pristine C, +z | 23.19–23.50 | (not reached at 23.19) | 18.31–18.75 | +4.8 |
 
 - DFT pristine (≥23.2 eV) is ~2 eV above the measured 21.1 eV. Spin restriction is one cause:
-  static scan (dft_spin_scan.py; 27029106 RKS, 27029212 UKS), kicked C pulled out rigidly by d:
+  static scan (dft_spin_scan.py, RKS and UKS), kicked C pulled out rigidly by d:
 
 | d (Å) | ΔE RKS (eV) | ΔE UKS (eV) | UKS − RKS | \|spin\| (μB) |
 |---|---|---|---|---|
@@ -271,7 +270,7 @@ Same 160-atom cell, kick along ±z, 120 fs, 0 K lattice, RKS (spin-restricted), 
   ≈ −1 to −1.75 eV, i.e. DFT would make the Si site *easier* than the movie says. Given DFT's own +1 eV bias on
   pristine, this is within the systematic error; no evidence for an extra non-knock-on lowering at 100 kV.
 
-### Joint fit of both corrections to the movie (pristine_sputter.py, bayes2d.py; 2026-12-16)
+### Joint fit of both corrections to the movie (pristine_sputter.py, bayes2d.py)
 **SUPERSEDED by "Joint fit v2" at the end of this file:** k = 0 measures vacancy survival, not E_d,C (Susi 2016 check).
 bayes_offset.py fixed δ_C with the literature 21.1 eV. Here δ_C (pristine) and δ_Si (C next to Si) are both free, fitted
 to the movie with one shared dose factor: Si jump rate (as before) + the count of knock-on vacancies in pristine regions.
@@ -304,13 +303,13 @@ Detection efficiency η of a real vacancy: uniform prior 0.3–1 (marginalised).
   ≥ 25× suppressed relative to the clean-graphene literature, and DFT (23.2 eV, ~22.1 with spin) is consistent with it.
   The Si-site result (δ_Si, ε) does not depend on this caveat when the dose prior is used.
 
-### Idea 2 feasibility: 3D Si orientation from jump timing (2026-12-16)
+### Idea 2 feasibility: 3D Si orientation from jump timing
 At δ = 2 eV, T_eff 410 K: +z side σ = 15.6 b (p = 0.26 per frame), −z side 7.9 b (p = 0.14). Telling the two apart
 for one Si needs ~65–75 frames as a 3-fold Si with fixed orientation (expected log-likelihood ratio 3). The movie has
 49 frames and ~4.9 3-fold Si per frame that change kind often (98 3f jumps total); the orientation may also flip at a
 jump. → Not feasible per Si on this movie; at most a population-level two-rate mixture. Parked.
 
-### Idea 3: planning the next experiment (design.py; 2026-12-16)
+### Idea 3: planning the next experiment (design.py)
 **SUPERSEDED by "design.py v2" at the end of this file** (δ_C now from Susi 2016).
 Joint posterior of bayes2d.py (jump or loss, T_eff 410/392 K, dose 20 %) pushed through the same forward model at
 50–120 kV (velocity grid ±7σ for the thermal tail). Same e/Å² per frame as the movie. Plot: design.png.
@@ -357,7 +356,7 @@ Si-frames and pristine C-frames as now; now: sd δ_Si = 0.75 eV, 5 % bound δ_C 
   (MF + Gaussian vibrations, MACE angular map + constant shift) holds across voltages; the 60 kV tension says to check
   this first.
 
-## Check of the "0 pristine vacancies" result against Susi 2016 raw data (2026-12-16)
+## Check of the "0 pristine vacancies" result against Susi 2016 raw data
 Data: Susi et al., Nat. Commun. 7, 13040 (2016), figshare collection 10.6084/m9.figshare.c.3311946, set "12C graphene,
 100 kV" (78 MAADF series, 598 frames, 512×512 float TIFF without metadata; ~3 s per frame, from file time stamps;
 each series stops after the first knock-on vacancy). Stored in `external/susi2016/12C_100kV/` (not in git; licence not
@@ -374,7 +373,7 @@ stated on figshare, so we cite it and do not redistribute it).
   pristine regions, but Susi's measured cross-section predicts ~44, so k = 0 means vacancies are refilled or
   invisible, not that pristine C is hard to knock out.the δ_C bound would tighten slightly (not refit).
 
-## Susi 2016 reproduced, and our thresholds tested on it (`susi2016_check.py`, 2026-12-16)
+## Susi 2016 reproduced, and our thresholds tested on it (`susi2016_check.py`)
 Data: per-series doses to the first displacement from their Supplementary Data 2 (Mathematica notebook; extracted to
 `susi2016_doses.json`; N per set = their Supplementary Table 1). The raw TIFFs carry no dose metadata, so doses could not
 be recomputed from the frames themselves. Area per atom 0.0255 nm² as in their notebook; exact exponential-waiting CIs.
@@ -403,7 +402,7 @@ be recomputed from the frames themselves. Area per atom 0.0255 nm² as in their 
   would also shift δ_Si. **Consequence:** the pristine k = 0 bound (δ_C ≥ 4.1) in bayes2d.py / design.py measures
   vacancy survival, not E_d,C; it should be replaced by the Susi-derived δ_C ≈ +2.4 (done: "Joint fit v2" below).
 
-## Joint fit v2: δ_C from Susi 2016, pristine count as a visibility bound (bayes2d.py v2, design.py v2; 2026-12-16)
+## Joint fit v2: δ_C from Susi 2016, pristine count as a visibility bound (bayes2d.py v2, design.py v2)
 **What changed.** δ_C is no longer fitted to our movie's k = 0. It comes from Susi's dose data (7 sets, 344 events),
 fitted inside bayes2d.py with the same MACE threshold map + δ_C, the same velocity model as for our movie (13C v² scaled
 by Susi's 2.86/3.17) and a free non-knock-on background (0–5 mb, marginalised). The likelihood is then smoothed with
@@ -450,7 +449,7 @@ repeat with the beam current measured to 5 %: 0.37 at 80–90 kV. 100 kV (this m
 (> 10³ Si jumps per pristine knock-on). δ_C needs no new experiment; Susi's data already pin it to ±0.2 eV.
 
 
-## Coordination-dependent Si: 2-, 3-, 4-fold (coord_study.py, multipeak.py, vff.py; 2026-12-16)
+## Coordination-dependent Si: 2-, 3-, 4-fold (coord_study.py, multipeak.py, vff.py)
 **Models (MACE-MP-0, each relaxed from a flat start and from Si lifted +0.7 Å):**
 
 | Si | Si-C 3D (Å) | C-Si-C | Si height | projected Si-C |
@@ -503,7 +502,7 @@ noise 0.053, finder-like start with 0.05 Å bias): recovered mean projected Si-C
     fine for relaxations and small-amplitude MD, not for rotated sheets.
 - The 3-fold buckling energy stays too large in the VFF (−1.55 vs −0.94 eV at 1.2 Å), as before (section 6).
 
-## Fine-tuned MACE and xTB vs DFT (Curta 27031393 train, 27031618/9 validation, 27031515 xTB; 2026-12-16)
+## Fine-tuned MACE and xTB vs DFT
 Fine-tune: MACE-MP-0 medium on ~370 CP2K PBE frames from knock-on trajectories (Si-site −z, pristine +z, Langevin);
 the Si-site **+z** trajectories are held out. Final validation RMSE 1.6 meV/atom, 71 meV/Å.
 
@@ -532,9 +531,9 @@ F act = force RMSE on atoms with |F_DFT| > 1 eV/Å):
   the DFT thresholds themselves stay the reference. (The frame table mixes training and validation frames for the trained
   groups; only the +z group is a clean test.)
 - xTB is better than MACE-MP-0 on energies along kicks but worse on forces near Si (GFN2 F act 0.7-1.2 eV/Å).
-  Smearing (T_el 3000 K) helps the pristine energy profile, not the Si site. xTB Si-site kick thresholds (27031515_24-31): +z no event at 14.5 eV, rearranged at 15.5 and 16.5 (17.5 timed out at 2 h), so 14.5-15.5, the same as DFT 15.4-15.8; −z no event at 17.5 and 18.5, sputter at 19.5 (rerun 27031932, 2.2 h) and 20.5 eV, so 18.5-19.5, the same as DFT 18.8-19.1.
+  Smearing (T_el 3000 K) helps the pristine energy profile, not the Si site. xTB Si-site kick thresholds: +z no event at 14.5 eV, rearranged at 15.5 and 16.5 (17.5 timed out at 2 h), so 14.5-15.5, the same as DFT 15.4-15.8; −z no event at 17.5 and 18.5, sputter at 19.5 and 20.5 eV, so 18.5-19.5, the same as DFT 18.8-19.1.
 
-## Robustness checks after an external critique (bayes2d.py, cn_confusion.py, relabel_jumps.py; 2026-12-16)
+## Robustness checks (bayes2d.py, cn_confusion.py, relabel_jumps.py)
 **1. Dose vs Si-site correction** (bayes2d.py "dose_ridge", plot bayes_dose.png; T_eff 410/392 K). δ_Si given a fixed
 movie dose factor f (true / nominal 6.33e5 e/Å² per frame):
 
@@ -587,7 +586,7 @@ noise, finder-like starts; fitted CN = C within 2.15 Å after the multi-peak fit
   definition is the label-robust one.
 - The remaining "edge" Si (no extra intensity at the third site) are the most mobile class (clear jump 0.31 per frame).
 
-## Threshold ladder, strain-field test, held-out dynamics (ladder.py, strain_buckle.py, dynamics_heldout.py; 2026-12-16)
+## Threshold ladder, strain-field test, held-out dynamics (ladder.py, strain_buckle.py, dynamics_heldout.py)
 
 **Threshold ladder (`ladder.png`).** All thresholds on one axis: pristine C (+z), C next to 3-fold Si (+z, −z); MACE-MP-0,
 fine-tuned MACE, GFN2-xTB, DFT (PBE, spin-restricted), and experiment (pristine: Susi 2016 data refitted, 20.95 eV;
@@ -629,7 +628,7 @@ predicted for frame pairs 24-48 (block bootstrap of the training half + binomial
   3-fold falls from 0.40 to 0.28 (the beam opens holes, and Si ends up at their edges). Rates per class are stable;
   populations are not, so a prediction of the late movie needs the class transitions, not one mean rate.
 
-## Markov forecast of the Si class mix (markov_forecast.py; 2026-12-16) — null result
+## Markov forecast of the Si class mix (markov_forecast.py) — null result
 Per-frame transition matrix between Si classes (3f, 3f next to an open site, edge, 4f+), fitted on frame pairs 0-23
 (Si that stay or jump; dynamics_events.json from dynamics_heldout.py), applied from the mix of frames 20-24 to forecast
 frames 25-49. Weighted RMSE of the class fractions: Markov 0.19, persistence (mix of frame 24 kept) 0.14, training mean
@@ -638,7 +637,7 @@ frames 25-49. Weighted RMSE of the class fractions: Markov 0.19, persistence (mi
 So the class drift is not a first-order Markov process of the Si labels; it follows the slow growth of holes, which this
 model does not contain. Not used further; the held-out rate test (per class) stands.
 
-## Model dependence of the rate prediction (Curta 27031931, fine-tuned MACE angle map; 2026-12-16)
+## Model dependence of the rate prediction
 Same 20-direction kick map (θ = 0, 10, 20, 30°; φ = 0, 90, 180°; both beam sides; 120 fs) with the MACE model
 fine-tuned on DFT (curta_out/md_thr_ft_si_nb_*.json), pushed through ed_angle.py like the MACE map. Predicted
 p(jump or loss) per frame per 3-fold Si; observed 0.192 (68 %: 0.162-0.223).
@@ -661,14 +660,14 @@ p(jump or loss) per frame per 3-fold Si; observed 0.192 (68 %: 0.162-0.223).
   The model-robust statement is: MACE (calibrated) and the fine-tuned model (raw) give 0.165-0.226 vs 0.192 observed.
   The pristine thresholds of DFT and the fine-tune (2.3-2.8 eV too high) are a pristine-specific error.
 
-## 60 kV: can a wider velocity spread remove the tension? (2026-12-16) — no
+## 60 kV: can a wider velocity spread remove the tension? — no
 The energy transfer depends on the atom's velocity along the recoil direction, and in-plane vibrations are hotter
 (675 K) than out-of-plane (410 K). Upper bound: the whole velocity model at 675 K. With the movie's δ_Si = 2.04 eV the
 60 kV σ rises from 0.0018 to 0.021 b per Si, still 18× below the measured 0.39 b; 476 K (30° tilt mix) gives 0.004 b.
 The 60 kV value is met at δ ≈ +0.5 eV (0.29-0.38 b), which needs 18.9 b per C at 100 kV, i.e. the movie's dose would
 be ≈ 0.6× nominal (≈ 12 pA instead of 20 pA). Remaining explanations: a lower true dose, or electronic excitation.
 
-## Literature cross-checks for the 60 kV tension (2026-12-16; deep-research report, key numbers checked in the source)
+## Literature cross-checks for the 60 kV tension (key numbers checked in the source)
 - **Tripathi et al., Nano Lett. 18, 5319 (2018), doi:10.1021/acs.nanolett.8b02406 (arXiv:1712.08755), checked:** fitting
   their 55/60 kV Si dose-per-event data with DFPT phonons (Bose-Einstein, 300 K; pristine C <v_z^2> ≈ 3.2e5 m^2/s^2)
   gives **13.04 eV for the Si-C exchange** (DFT 14.8 eV) and 14.44 eV for knock-on (DFT 16.9 eV). Our independent
@@ -681,9 +680,9 @@ be ≈ 0.6× nominal (≈ 12 pA instead of 20 pA). Remaining explanations: a low
 - Wider velocity spread does not close the gap (section above: 675 K upper bound still 18× short).
 - Reading: the 60 kV / 100 kV difference is the known low-voltage excess at dopant sites, most likely an inelastic
   (electronic-excitation) channel that matters where the elastic route is tail-limited (60 kV) and is negligible
-  where it is not (100 kV). Not modelled here; dft_excite_scan.py gives a static bound (Curta 27032017).
+  where it is not (100 kV). Not modelled here; dft_excite_scan.py gives a static bound.
 
-## Electronic excitation, static bound (dft_excite_scan.py, excite_plot.py; Curta 27032017; 2026-12-16)
+## Electronic excitation, static bound (dft_excite_scan.py, excite_plot.py)
 CP2K PBE (same settings as the DFT kicks, spin-restricted, Fermi-Dirac smearing), kicked C pulled out rigidly along +z
 (rest frozen); energy at d = 6 Å above the start, i.e. a static escape energy (not a kick threshold):
 
@@ -702,7 +701,7 @@ CP2K PBE (same settings as the DFT kicks, spin-restricted, Fermi-Dirac smearing)
   localised excitation at the Si site of this size is plausible, a delocalised hole is not enough. Quantifying it needs
   constrained or time-dependent DFT (Ehrenfest), out of scope here. Figure: excite_scan.png.
 
-## Localised excitation, linear-response TDDFT (dft_tddft_flake.py, tddft_plot.py; Curta 27037233; 2026-12-17)
+## Localised excitation, linear-response TDDFT (dft_tddft_flake.py, tddft_plot.py)
 CP2K TDDFPT, 20 lowest singlets, on H-terminated 52-atom flakes (C51SiH18 / C52H18), with the kicked C pulled out
 rigidly along +z (rest frozen), PBE and PBE0 (ADMM). Escape on state n = ΔE0(d) + [ω_n(d) − ω_n(0)], with roots in
 adiabatic order and no state tracking. 4 of the 24 points have an unconverged SCF and are dropped
@@ -731,7 +730,7 @@ adiabatic order and no state tracking. 4 of the 24 points have an unconverged SC
 - Reading: a localised low-energy excitation at the Si site of the 60 kV size is plausible. This supports the
   inelastic explanation but does not prove it. Figure: tddft_scan.png; numbers: tddft_scan.json.
 
-## 60 kV vs a spread of the threshold (kv60_spread.py; 2026-12-16)
+## 60 kV vs a spread of the threshold (kv60_spread.py)
 Every threshold of the MACE angle map shifted by δ + ε, ε ~ N(0, s_E) (Gauss-Hermite, 5 nodes), T_eff,z 410 K.
 (A first run was discarded: kv60_check.py also read the fine-tuned md_thr_ft_* files once they were in curta_out; its
 file filter is now MACE-MP-0 only. Earlier 60 kV results predate those files and are unaffected.)
@@ -749,7 +748,7 @@ file filter is now MACE-MP-0 only. Earlier 60 kV results predate those files and
 - Not yet measured for the Si site: thresholds from 300 K lattice snapshots (positions only, zero velocities, so the
   vibration velocity is not counted twice) would give s_E directly.
 
-## Held-out DFT-MD kicks at the rate-dominating tilted directions (Curta 27032064, 27033725; 2026-12-16)
+## Held-out DFT-MD kicks at the rate-dominating tilted directions
 Single CP2K PBE kicks (dft_threshold.py THETA/PHI, 120 fs) of the C next to Si, +z side; end states relaxed with the
 fine-tuned v1 model (dft_val_quench.py) because the 120 fs labels are unreliable for tilted kicks (C still with 2
 bonds and Si with 4 at 120 fs, but both relax back to the start basin):
@@ -764,7 +763,7 @@ bonds and Si with 4 at 120 fs, but both relax back to the start basin):
 - DFT has no event up to 14.75 eV in both directions, where v1 predicts one: v1 is too soft exactly in the directions
   that carry the 100 kV rate (consistent with its 0.45 eV/Å force error on held-out +z kicks), so its raw rate
   prediction 0.226 is an overestimate. At θ = 30° a C at rest can receive at most 15.05 eV at 100 kV.
-- Bracketing runs (27033725), end states relaxed the same way:
+- Bracketing runs, end states relaxed the same way:
 
 | direction | E (eV) | label at 120 fs | relaxed end state |
 |---|---|---|---|
@@ -780,7 +779,7 @@ bonds and Si with 4 at 120 fs, but both relax back to the start basin):
   MACE-MP-0 map with the movie (0.165-0.209) rests partly on a wrong channel; the 60 kV and spread analyses built on the
   MACE map inherit this. The v2 map (these directions held out of its training) is the test that decides.
 
-## Threshold spread at the Si site from 300 K lattice snapshots (md_spread.py; Curta 27033112; 2026-12-16)
+## Threshold spread at the Si site from 300 K lattice snapshots (md_spread.py)
 MACE-MP-0, md_threshold.py SNAP=0..7 (positions from independent 800 fs Langevin runs at 300 K, velocities zero so the
 vibration velocity is not counted twice; it is in the MF averaging), RES = 0.1 eV, 8 snapshots per direction:
 
@@ -794,7 +793,7 @@ vibration velocity is not counted twice; it is in the MF averaging), RES = 0.1 e
   With 8 snapshots each sd is uncertain by about ±25 %. Means move by −1.0 to +0.3 eV (not used: 0 K stays E_d).
 - The 60 kV test with this spread: kv60_joint.py (below).
 
-## 60 kV vs 100 kV with the measured spread (kv60_joint.py; 2026-12-16)
+## 60 kV vs 100 kV with the measured spread (kv60_joint.py)
 MACE angle map + δ + ε, ε ~ N(0, 1.09 eV) (pooled Si-site spread above), T_eff,z 410 K:
 
 | δ (eV) | 0.5 | 1.0 | 1.5 | 2.0 | 2.5 | 3.0 |
@@ -811,7 +810,7 @@ MACE angle map + δ + ε, ε ~ N(0, 1.09 eV) (pooled Si-site spread above), T_ef
   bound of dft_excite_scan.py) is not excluded. Caveats: spread from MACE-MP-0, 8 snapshots per direction, pooled
   over three directions and applied uniformly; Tripathi's 13.04 eV fit has no spread term either.
 
-## Probe-free 55 vs 60 kV test of the threshold spread (kv55_ratio.py; 2026-12-16)
+## Probe-free 55 vs 60 kV test of the threshold spread (kv55_ratio.py)
 Tripathi et al. 2018: (8.9 ± 0.9) × 10^8 electrons per Si jump at 60 kV, (8.8 ± 1.0) × 10^9 at 55 kV (stationary probe),
 so σ(60)/σ(55) = 9.9 ± 1.5, independent of probe size and current. Model: MACE map + δ + ε, ε ~ N(0, s_E), 410 K:
 
@@ -825,7 +824,7 @@ so σ(60)/σ(55) = 9.9 ± 1.5, independent of probe size and current. Model: MAC
   1.09 eV, i.e. it asks for ≈ 0.8-0.9 eV, consistent with the 1.09 ± ~0.27 eV measured from snapshots. An independent,
   probe-free confirmation that a ≈ 1 eV threshold spread is needed (still on the MACE-MP-0 map; repeat with v2).
 
-## Fine-tune v2: active learning over all kick directions (Curta 27032369 SP, 27034711 collect, 27034712 train; 2026-12-16)
+## Fine-tune v2: active learning over all kick directions
 736 frames from v1-model kick trajectories (every Si-site direction just below and above its v1 threshold, pristine at
 22.5/24.5 eV), recomputed with CP2K PBE (721 converged); training 802 + validation 89 frames (v1 set + v2 set). Held out:
 three whole +z directions (straight, 30°/90°, 10°/180°) plus the straight +z DFT-MD trajectories (203 frames).
@@ -841,11 +840,11 @@ ft_v2_eval.py (energy rms along each trajectory relative to its first frame, eV 
 
 - v2 cuts the force error on held-out directions 2-3×; energies along the kicks improve less (≈ 10-45 %). The sideways
   30° direction stays the hardest (0.31 eV/Å, 0.74 eV), the one where DFT says v1 is ≈ 2 eV too soft.
-- v2 thresholds (27035517), its spread (27035718) and 4-fold map (27035717) are running; they decide the no-fit rate.
-- Decision (team, 2026-12-16): no fine-tune round 3. If v2's thresholds miss the held-out DFT brackets, the summary
+- v2 thresholds, its spread and its 4-fold map decide the no-fit rate (next sections).
+- Decision (team): no fine-tune round 3. If v2's thresholds miss the held-out DFT brackets, the summary
   states it as a limitation (v2's training frames come from v1 kicks, which were too soft in the sideways directions).
 
-## Fine-tune v2 thresholds, spread and no-fit rate (Curta 27035517, 27035718; 2026-12-16)
+## Fine-tune v2 thresholds, spread and no-fit rate
 v2 threshold map (curta_out/md_thr_ft2_*.json) against the held-out DFT kicks (eV):
 
 | direction | DFT | v1 | v2 |
@@ -868,7 +867,7 @@ v2 threshold map (curta_out/md_thr_ft2_*.json) against the held-out DFT kicks (e
   band 14.91-17.89) and +1.78 eV (−z, PBE0 ≈ 20.58-20.90, above the band 16.65-19.63); pristine turning point not
   converged. The hybrid makes the Si-site bond stiffer, not closer to the movie overall.
 
-## No-fit prediction at three voltages with fine-tune v2 (kv_nofit.py; 2026-12-16)
+## No-fit prediction at three voltages with fine-tune v2 (kv_nofit.py)
 v2 map + v2 spread (1.02 eV) + MACE phonons (410 K), no offset, nothing fitted to any of the data below:
 
 | | no spread | spread 1.02 eV | measured |
@@ -882,7 +881,7 @@ v2 map + v2 spread (1.02 eV) + MACE phonons (410 K), no offset, nothing fitted t
   (≥ 4.4× at the 95 % bound) low, ≈ 1 eV of threshold: Susi 2014's Si-centred dose definition, or a small inelastic
   contribution (inside the static excitation bounds). Caveat: v2 is ≈ 1 eV too soft in two +z directions (held-out DFT).
 
-## One model for both observables: geometry of fine-tune v2 (relax_v2.py; 2026-12-17)
+## One model for both observables: geometry of fine-tune v2 (relax_v2.py)
 v2 was trained on DFT kick trajectories only (no relaxed-geometry target). Relaxed with v2 (cells rescaled to v2's own
 graphene lattice constant); projected Si-C scaled by 1.42 / (model C-C), since the image scale is set on graphene:
 
@@ -899,7 +898,7 @@ graphene lattice constant); projected Si-C scaled by 1.42 / (model C-C), since t
   separate the two models; the statement is consistency, not discrimination.
 - v2's Si sits lower (0.70 vs 0.86 Å) with a shorter 3D bond; the top view cannot test this.
 
-## Susi 2014 dose definition re-read (arXiv:1407.4274, text checked; 2026-12-17) — does not close the 60 kV gap
+## Susi 2014 dose definition re-read (arXiv:1407.4274, text checked) — does not close the 60 kV gap
 - Their cross-section is 1 / (mean event dose): 2.57e8 e/Å² (95 %: 1.59-4.09) -> 0.389 b (0.244-0.629), 38 jumps. The
   dose is the fluence at the neighbouring C atoms: the scan frame is centred on the Si, and the varying dose on the C
   neighbours is included by a Monte Carlo integration. An event is a jump of the Si through any neighbour. So 0.389 b is
@@ -913,7 +912,7 @@ graphene lattice constant); projected Si-C scaled by 1.42 / (model C-C), since t
   other side while the Si relaxes into the vacated site, i.e. the Si moves by one lattice site towards the kicked C.
   They note that jumps also occur in non-hexagonal surroundings.
 
-## Forecast: Si-jump cross-section vs beam voltage, 45-120 kV (kv_forecast.py; 2026-12-17)
+## Forecast: Si-jump cross-section vs beam voltage, 45-120 kV (kv_forecast.py)
 Same no-fit model as kv_nofit.py (v2 map, v2 spread 1.02 eV ± 25 %, 410 K), σ(V, offset) tabulated on a 0.5 eV offset
 grid and averaged over the spread (log-linear interpolation). It reproduces kv_nofit.py at 55/60/100 kV (0.0054 /
 0.055 / 31.9 b per Si; ratio 10.1 vs 9.8 from the direct calculation). Figure: kv_forecast.png (kv_forecast_paper.pdf).
@@ -932,7 +931,7 @@ grid and averaged over the spread (log-linear interpolation). It reproduces kv_n
   would drop to 20 b (0.12 per frame), below the movie's 68 % range. So the 100 kV agreement is not robust to a uniform
   1 eV error of the model.
 
-## Jump vectors of 3-fold Si vs the exchange mechanism (jump_vectors.py, kick_end/; 2026-12-17) — length agrees, direction does not
+## Jump vectors of 3-fold Si vs the exchange mechanism (jump_vectors.py, kick_end/) — length agrees, direction does not
 **Model.** v2 kicks just above threshold in its two softest +z directions, 400 fs, then relaxed (QUENCH=1):
 
 | kick | E (eV) | relaxed end state | Si moved in-plane (Å) | C moved in-plane (Å) |
@@ -963,7 +962,7 @@ Si-C, jump direction along one of the three Si-C bonds (folded angle a = 0°; a 
 - Validated later on a synthetic movie (section "Synthetic movie through the tracking"): true exchange jumps come out
   within 6° of a bond, so the missing alignment is not an artefact of the analysis.
 
-## 4-fold Si: no-fit rate from the v2 map (kv_si4.py; Curta 27035717; 2026-12-17) — prediction, not a test
+## 4-fold Si: no-fit rate from the v2 map (kv_si4.py) — prediction, not a test
 v2 thresholds of a C next to the flat 4-fold Si (SiC4): 15.5-16.0 eV straight, down to 13.1-13.4 eV at θ 30°/φ 90°
 (120 fs, not relaxed). Both beam sides are equivalent (flat site), 4 neighbours: σ = 22.7 b per C, **p = 0.44 per frame**
 (0.44 with the 3-fold spread), 2.4× the 3-fold rate (0.18).
@@ -973,7 +972,7 @@ v2 thresholds of a C next to the flat 4-fold Si (SiC4): 15.5-16.0 eV straight, d
   out-of-plane mode of 4-fold Si is soft (0.03 eV at 0.4 Å); end states were not relaxed.
 - MACE-MP-0's 4-fold map is unusable: every direction ends at the bisection floor (8.0 eV).
 
-## Synthetic movie through the tracking (synth_movie.py, si_pair_check.py; 2026-12-17)
+## Synthetic movie through the tracking (synth_movie.py, si_pair_check.py)
 Known truth: flat graphene lattice over the real field of view, 20 substitutional Si, each making exchange steps
 (1.42 Å along a bond) with probability 0.15 per frame; per-frame drift and affine distortion, coordinate noise
 0.082 Å, 2 % missing atoms, image noise as in the real frames. Pushed through track.py and jump_vectors.py unchanged.
@@ -998,7 +997,7 @@ Known truth: flat graphene lattice over the real field of view, 20 substitutiona
 - Not in the synthetic movie: holes, edges, contamination, finder bias next to Si, Si out-of-plane relaxation, and
   Si pairs by design (they arise only by diffusion).
 
-## Literature: 3D structure of the Si dopant (2026-12-17)
+## Literature: 3D structure of the Si dopant
 - Ramasse et al., Nano Lett. 13, 4989 (2013), doi:10.1021/nl304187e, abstract only (no open full text found): EELS
   fine structure with ab initio calculations shows an sp3-like configuration for the trivalent (3-fold) Si and a
   different hybridisation for the tetravalent (4-fold) Si. Consistent with our models: 3-fold Si buckled, 4-fold flat.
@@ -1012,7 +1011,7 @@ Known truth: flat graphene lattice over the real field of view, 20 substitutiona
   (h² = 0.20 ± 0.29 Å²). v2's 0.70 Å is at the edge of that range; MACE-MP-0 (0.86) and the force field (0.88) are
   outside it. This is the first external handle on the height, which our top view cannot give; the error is large.
 
-## Where the false jumps and the extra scatter come from (si_env_check.py, si_scatter_check.py, si_pair_check.py; 2026-12-17)
+## Where the false jumps and the extra scatter come from (si_env_check.py, si_scatter_check.py, si_pair_check.py)
 
 **1. The synthetic artefact is a lattice-vector slip of the registration, not a Si-pair effect.** In seed 1 all false
 jumps are in frame pairs 31 and 34: 16 of 17 and 18 of 20 Si "move" by the same 2.46 Å vector; partners are 4-15 Å
@@ -1074,7 +1073,7 @@ synthetic movie 0.97; real median 0.72). 3-fold embedded Si, jump or loss, 68 % 
 - Synthetic Si: 0.06 Å median. The synthetic image noise (white, 0.066) is too benign: real Si positions are about
   3× noisier than a Gaussian blob in white noise gives.
 
-## Fix: jump rate from the time lag (si_lag_check.py; 2026-12-17)
+## Fix: jump rate from the time lag (si_lag_check.py)
 Idea: a real jump persists, so the fraction of Si no longer at their site grows with the number of frames skipped; a
 distorted frame, a missed Si or a bad local registration adds the same spurious fraction at every lag. For every
 3-fold embedded Si in frame t the site is carried directly to frame t + k (k = 1-4, local shift from the C atoms),
@@ -1108,7 +1107,7 @@ per frame, including returns); ε = spurious fraction. Bootstrap over blocks of 
 - Not done (the proper fix): local registration on the image itself (patch cross-correlation with the Si masked)
   instead of on the finder coordinates, and dropping or re-registering frame pairs 34 and 39 for the edge statistics.
 
-## Beam-driven MD (teammate's runs) against the analytic prediction (beam_md_check.py; 2026-12-17)
+## Beam-driven MD (runs by the second team member) against the analytic prediction (beam_md_check.py)
 Runs: beam_md.py, fine-tune v2, 100 kV, 4 seeds × 50 frames, 640 atoms with 5 Si, impacts on the C neighbours of Si
 drawn from McKinley-Feshbach above 12 eV, 300 fs NVE + 200 fs cooling per round (report, raw trajectories and analysis:
 `beam_md_results/`, branch `beam-md-results`). Teammate's result, reproduced here with an independent matching:
@@ -1153,11 +1152,11 @@ Why this differs from the analytic 0.18 (kv_nofit.py), which uses the same model
   Si are hit; four seeds, correlated frames, no confidence interval. XY coordination flickers thermally (4 % of
   Si-frames without any impact change it), so the class changes are not used.
 
-## Beam-driven MD started from the movie's first frame (film_start.py, beam_film_check.py; Curta 27043202; 2026-12-17)
+## Beam-driven MD started from the movie's first frame (film_start.py, beam_film_check.py)
 
 Same simulation as above (fine-tune v2, 100 kV, 50 frames), but the start is taken from the movie instead of 5 random Si
-in a perfect sheet. Four repeats on Curta (scavenger GPU, 2.1-2.9 h each; two were preempted and continued from their
-last frame), same start, different impacts. Movie of repeat 2: `video/beam_md/beam_md_film_s2.mp4` (not in git, made by beam_md_viz.py) (the others: `FILM_MAP=film_start_map.npz python beam_md_viz.py beam_film/<run>.extxyz`).
+in a perfect sheet. Four repeats on the cluster (GPU, 2.1-2.9 h each; two were preempted and continued from their
+last frame), same start, different impacts. Movie of repeat 2: `video/beam_md/beam_md_film_s2.mp4` (not in git, made by beam_md_viz.py) (the others: `FILM_MAP=film_start_map.npz python 6_beam/beam_md_viz.py beam_film/<run>.extxyz`).
 
 - **Start (`film_start.py`, `film_start.png`):** the 640-site periodic cell (39.5 × 42.8 Å) is laid over a region of
   frame 1 (centre row 215, column 161, rotated 18.4°). The film lattice is distorted over 40 Å, so film atoms are placed
@@ -1205,7 +1204,7 @@ last frame), same start, different impacts. Movie of repeat 2: `video/beam_md/be
 - Limits: one region of the movie, five Si; ideal-lattice start with 59 filled sites; periodic cell cuts the lower hole;
   the region drifts partly out of the field of view late in the movie; kicks only on C next to Si; 0.5 ps per impact.
 
-## Beam-driven MD with impacts on hole-edge C (beam_md.py EDGE=1, beam_film_check.py RUN=edge; Curta 27045280, 27046464; 2026-12-17/18)
+## Beam-driven MD with impacts on hole-edge C (beam_md.py EDGE=1, beam_film_check.py RUN=edge)
 
 Same start from the movie's first frame, but the beam now also hits every C atom with fewer than 3 bonds (hole edges),
 not only the C next to a Si; impacts waiting after a sputter are kept (renumbered) instead of dropped, and impacts of one

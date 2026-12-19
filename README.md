@@ -9,7 +9,7 @@ next to Si and at the hole edges; no rate in it is fitted to the movie. The hole
 per frame in the simulation, 3.6 in the movie) and Si at hole edges jump nearly as often (0.16 vs 0.19 per frame). Si embedded
 in intact lattice jump about half as often as in the movie, and the movie's Si disappear far more often
 ([`ff22/RESULTS.md`](ff22/RESULTS.md), last three sections). The full-resolution video is made by
-[`beam_md_viz.py`](ff22/beam_md_viz.py).*
+[`beam_md_viz.py`](ff22/6_beam/beam_md_viz.py).*
 
 Entry for the [Machine Learning for Microscopy Hackathon 3](https://kaliningroup.github.io/mic_hackathon_3/)
 (Dec 15–17, 2026), challenge **2.2 Graphene Force-Field Discovery**.
@@ -41,12 +41,12 @@ Code, analyses and texts were produced with AI assistance (Claude, Anthropic) un
 | Ratio of jump rates at 60 and 55 kV, same model | **9.8** | 9.9 ± 1.5 (Tripathi et al., Nano Lett. 18, 5319, 2018) |
 | Forecast | about 5× fewer jumps per electron at 80 kV than at 100 kV | not yet measured |
 
-![The fitted force field](ff22/final_laws.png)
+![The fitted force field](ff22/results/final_laws.png)
 *Bond-stretch energy and force for C–C and Si–C, and the image fit that fixes the Si–C length.*
 
-![Kick thresholds from four models against experiment](ff22/ladder_nice_video.png)
+![Kick thresholds from four models against experiment](ff22/results/ladder_nice_video.png)
 
-<img src="ff22/kv_forecast.png" width="520" alt="Predicted Si jump cross-section against beam voltage">
+<img src="ff22/results/kv_forecast.png" width="520" alt="Predicted Si jump cross-section against beam voltage">
 
 ### How the method works, in short
 - **Images, not atom positions.** Each frame averages over 33.5 s, so the spread of bond lengths is localisation noise
@@ -93,9 +93,11 @@ python data/get_data.py
 The scripts look for the data in `data/`, or in the folder named by the environment variable `MH3_DATA`.
 
 ### 3. Run
-**All scripts are run from inside `ff22/`** (they read `models/...` and result files relative to that folder).
-Every script starts with a docstring that says what it does and which file it writes. Intermediate results are
-committed, so each stage can be run on its own.
+**Scripts are run from `ff22/`** as `python <stage>/<script>.py`. Each script starts with a docstring that says what
+it does and which file it writes. Whatever folder a script lives in, it reads and writes its files in
+`ff22/results/` (set up by `ff22/lib/paths.py`), so file arguments such as `models/...` or
+`handoff_models/...` are relative to `ff22/results/`. Intermediate results are committed, so each stage can be
+run on its own.
 
 ```bash
 cd ff22
@@ -103,32 +105,33 @@ cd ff22
 
 | Stage | Commands, in order | Writes | Time (laptop CPU) |
 |---|---|---|---|
-| Tracking and jump statistics | `python track.py`, `python si_refine.py`, `python dynamics.py`, `python dynamics_heldout.py`, `python jump_vectors.py` | `track.npz`, `si_disp.pkl`, `dynamics.json`, `dynamics_heldout.json`, `jump_vectors.json` | minutes |
-| Reference structures and force field | `python relax_models.py`, `python mace_set.py`, `python fit_mace.py` | `models/`, `params_mace.json` | tens of minutes |
-| Image fit of the Si–C length | `python patches.py`, `python fit_exp.py`, `python fit_si_r0.py`, `python plot_final.py` | `exp_patches.npz` (330 MB, not in git), `fit_exp.json`, `fit_si_r0.json`, `final_laws.png` | tens of minutes |
-| Kick thresholds (MACE-MP-0) | `python md_threshold.py pristine 1`, `python md_threshold.py si_nb 1`, `python md_threshold.py si_nb -1` | `md_thr_*.json` | about 2 min per run |
-| Fine-tuned model: geometry | `python relax_v2.py` | `relax_v2.json` | 15 min |
-| No-fit rate predictions | `python kv_nofit.py`, `python kv_forecast.py` | `kv_nofit.json`, `kv_forecast.json`, `kv_forecast.png` | 15 min; the forecast reuses `kv_forecast_tab.json` (delete it to recompute, about 1 h) |
-| Figures | `python ladder_nice.py video`, `python tddft_plot.py` | `ladder_nice_video.png`, `tddft_scan.png` | seconds |
+| Tracking and jump statistics | `python 2_tracking/track.py`, `python 2_tracking/si_refine.py`, `python 2_tracking/dynamics.py`, `python 2_tracking/dynamics_heldout.py`, `python 2_tracking/jump_vectors.py` | `track.npz`, `si_disp.pkl`, `dynamics.json`, `dynamics_heldout.json`, `jump_vectors.json` | minutes |
+| Reference structures and force field | `python 1_images/relax_models.py`, `python 1_images/mace_set.py`, `python 1_images/fit_mace.py` | `models/`, `params_mace.json` | tens of minutes |
+| Image fit of the Si–C length | `python 1_images/patches.py`, `python 1_images/fit_exp.py`, `python 1_images/fit_si_r0.py`, `python 1_images/plot_final.py` | `exp_patches.npz` (330 MB, not in git), `fit_exp.json`, `fit_si_r0.json`, `final_laws.png` | tens of minutes |
+| Kick thresholds (MACE-MP-0) | `python 3_thresholds/md_threshold.py pristine 1`, `python 3_thresholds/md_threshold.py si_nb 1`, `python 3_thresholds/md_threshold.py si_nb -1` | `md_thr_*.json` | about 2 min per run |
+| Fine-tuned model: geometry | `python 5_finetune/relax_v2.py` | `relax_v2.json` | 15 min |
+| No-fit rate predictions | `python 3_thresholds/kv_nofit.py`, `python 3_thresholds/kv_forecast.py` | `kv_nofit.json`, `kv_forecast.json`, `kv_forecast.png` | 15 min; the forecast reuses `kv_forecast_tab.json` (delete it to recompute, about 1 h) |
+| Figures | `python 3_thresholds/ladder_nice.py video`, `python 4_dft/tddft_plot.py` | `ladder_nice_video.png`, `tddft_scan.png` | seconds |
 
 Useful options of `md_threshold.py` (environment variables): `DEVICE=cuda`, `THETA`/`PHI` for tilted kicks,
 `QUENCH=1` to relax the end state, `TRAJ=1` to write a trajectory, and for the fine-tuned model
 `CALC=mace_ft MACE_MODEL=handoff_models/mh3_ft_v2.model FTTAG=ft2_`. Example:
 
 ```bash
-OMP_NUM_THREADS=4 CALC=mace_ft MACE_MODEL=handoff_models/mh3_ft_v2.model FTTAG=ft2_ python md_threshold.py si_nb 1 13 17
+OMP_NUM_THREADS=4 CALC=mace_ft MACE_MODEL=handoff_models/mh3_ft_v2.model FTTAG=ft2_ python 3_thresholds/md_threshold.py si_nb 1 13 17
 ```
 
-Checked from a fresh clone with the committed intermediates: `jump_vectors.py`, `dynamics_heldout.py`,
-`ladder_nice.py`, `tddft_plot.py`, `kv_forecast.py` and `si_refine.py` run and reproduce the committed outputs. The
-other stages were run during the hackathon but not re-run from a clean clone, and the times are rough.
+Checked after the restructuring of 2026-12-19 from a clean copy with the committed intermediates: the tracking
+stages (`track.py` → `jump_vectors.py`, `dynamics_heldout.py`, `si_lag_check.py`), the threshold and voltage
+stages that run on a laptop and the figure scripts reproduce the committed outputs (list in the commit message).
+The other stages were run during the hackathon and not re-run; the times are rough.
 
 ### 4. Cluster results (not reproducible on a laptop)
 DFT (CP2K: PBE and PBE0 kicks, excitation scans, TDDFT), the fine-tuning of MACE and the full angle-resolved kick maps
-ran on a SLURM cluster. The job scripts are in [`ff22/curta/`](ff22/curta), the inputs are written by the `dft_*.py`
-and `ft_*.py` scripts, and the outputs are committed in [`ff22/curta_out/`](ff22/curta_out) and
-[`ff22/dft_out/`](ff22/dft_out), so everything downstream runs without a cluster. The fine-tuned models are in
-[`ff22/handoff_models/`](ff22/handoff_models) (`mh3_ft_v2.model` is the one used for the predictions).
+ran on a SLURM cluster. The job scripts are in [`ff22/cluster/`](ff22/cluster), the inputs are written by the `dft_*.py`
+and `ft_*.py` scripts (`ff22/4_dft/`, `ff22/5_finetune/`), and the outputs are committed in [`ff22/results/curta_out/`](ff22/results/curta_out) and
+[`ff22/results/dft_out/`](ff22/results/dft_out), so everything downstream runs without a cluster. The fine-tuned models are in
+[`ff22/results/handoff_models/`](ff22/results/handoff_models) (`mh3_ft_v2.model` is the one used for the predictions).
 
 ### 5. Summary, video, notebook
 ```bash
@@ -146,13 +149,42 @@ The video needs `ffmpeg`.
 | Path | What |
 |---|---|
 | `data/get_data.py` | downloads the public challenge data |
-| `ff22/common.py` | data loading, calibration (0.1587 Å/px from the graphene FFT spot) |
-| `ff22/vff.py`, `imgmodel.py`, `fit_exp.py`, `fit_si_r0.py` | valence force field, HAADF image model, image-space fit |
-| `ff22/track.py`, `si_refine.py`, `dynamics.py`, `mf.py` | tracking, jump probabilities, McKinley–Feshbach cross-sections |
-| `ff22/md_threshold.py`, `ed_angle.py`, `kv_*.py` | kick MD thresholds, angle-resolved cross-sections, predictions at other voltages |
-| `ff22/ft_*.py`, `dft_*.py`, `curta/` | fine-tuning and DFT inputs, cluster job scripts |
-| `ff22/models/`, `handoff_models/` | relaxed structures, fine-tuned MACE models |
-| `paper/`, `video/`, `notebooks/` | summary, video builder, interactive notebook |
+| `ff22/lib/` | data loading and calibration (`common.py`: 0.1587 Å/px from the graphene FFT spot), McKinley–Feshbach cross-sections (`mf.py`), valence force field (`vff.py`), `paths.py` |
+| `ff22/1_images/` | finder bias and noise, HAADF image model, image-space fit of the Si–C length, force-field fit |
+| `ff22/2_tracking/` | registration and Si tracking, jump probabilities, held-out test, synthetic movie and tracking checks |
+| `ff22/3_thresholds/` | kick-MD thresholds, angle-resolved cross-sections, threshold ladder, 55/60/80 kV tests and forecast |
+| `ff22/4_dft/` | CP2K inputs and analysis (PBE kicks, PBE0 shift, spin, excitation, TDDFT), xTB comparison |
+| `ff22/5_finetune/` | MACE fine-tuning data, training, held-out evaluation, geometry of v2 |
+| `ff22/6_beam/` | beam-driven MD of the movie and its checks |
+| `ff22/cluster/` | SLURM job scripts (paths inside them are those of the cluster run) |
+| `ff22/results/` | every result file, figure and structure; `curta_out/`, `dft_out/`, `beam_film/`, `kick_end/`: raw cluster and MD outputs; `models/`, `handoff_models/`: structures and fine-tuned MACE models |
+| `ff22/RESULTS.md` | full record, in the order things were done (sections marked SUPERSEDED were replaced later) |
+| `paper/`, `video/`, `notebooks/` | summary and supplement, video builder, interactive notebook |
+
+## Where each number of the summary comes from
+Scripts in `ff22/<stage>/`, result files in `ff22/results/`, sections in [`ff22/RESULTS.md`](ff22/RESULTS.md).
+
+| Summary | Number | Script | Result file | `RESULTS.md` section |
+|---|---|---|---|---|
+| Pitfalls | localisation noise 0.08 Å | `1_images/jitter.py` | printed | 1 |
+| Pitfalls | finder bias, Si–C/C–C 1.11 → 1.02–1.06 | `1_images/bias_sim.py`, `bias_incoh.py` | printed | 4 |
+| Force field | projected Si–C 1.62 ± 0.05 Å; recovery 0.004 (0.007) Å; r₀ 1.91 Å (1.77–2.09) | `1_images/fit_exp.py`, `synth_control.py`, `fit_si_r0.py`, `plot_final.py` | `fit_exp.json`, `fit_si_r0.json`, `final_laws.png` | 6 |
+| Bond breaking | 0.16 jumps per frame (0.14–0.19), 4 % errors, synthetic 0.137 vs 0.149 | `2_tracking/si_lag_check.py`, `synth_movie.py` | `si_lag_check.json`, `synth_movie_p*.json` | Fix: jump rate from the time lag; Synthetic movie |
+| Bond breaking | E_d 16.4–17.1 eV (pristine ≈ 21 eV: literature) | `2_tracking/dynamics.py` | `dynamics.json` | 7 |
+| Bond breaking | 10 of 12 event counts predicted | `2_tracking/dynamics_heldout.py` | `dynamics_heldout.json` | Threshold ladder, …, held-out dynamics |
+| Model test | thresholds of four models (Fig. 2 left) | `3_thresholds/ladder.py` | `ladder.json`, `ladder_paper.pdf` | Threshold ladder |
+| Model test | MACE-MP-0 sideways kick ≈ 11 eV | `3_thresholds/md_threshold.py`, `ed_angle.py` | `curta_out/` | 7a, angle-resolved thresholds |
+| Model test | spin part of the DFT stiffness; PBE0 shift | `4_dft/dft_spin_scan.py`, `hybrid_shift.py` | `dft_out/`, `hybrid_shift.json` | DFT check of the MACE thresholds |
+| Model test | v2 ≈ 1 eV softer in two directions | `3_thresholds/md_threshold.py` (`CALC=mace_ft`), `5_finetune/ft_v2_eval.py` | `curta_out/`, `ft_v2_eval.json` | Fine-tune v2 thresholds, spread and no-fit rate |
+| Model test | v2 geometry 1.61 Å projected, 1.76 Å 3D | `5_finetune/relax_v2.py` | `relax_v2.json` | One model for both observables |
+| Simulating | counting 0.17 (0.18 with spread) | `3_thresholds/kv_nofit.py` | `kv_nofit.json` | No-fit prediction at three voltages |
+| Simulating | 19/35/35 % of impacts; 0.08–0.09 vs 0.15 per frame | `6_beam/beam_md.py`, `beam_md_check.py` | `beam_md_check.json` | Beam-driven MD against the analytic prediction |
+| Simulating | 4.6 vs 3.6 atoms lost per frame; edge Si 0.16 vs 0.19; vanishing Si 0.15 vs 0.02 (Fig. 2 right) | `6_beam/film_start.py`, `beam_film_check.py`, `beam_film_fig.py`, `2_tracking/si_lost_check.py` | `beam_film/`, `beam_film_check.json`, `si_lost_check.json`, `beam_film_paper.png` | last three sections |
+| Other voltages | 60/55 kV ratio 9.8; 60 kV 7× low | `3_thresholds/kv55_ratio.py`, `kv60_spread.py`, `kv60_joint.py` | `kv55_ratio.json`, `kv60_spread.json`, `kv60_joint.json` | 55 vs 60 kV; 60 kV with the measured spread |
+| Other voltages | 80 kV 5× and 70 kV 26× fewer jumps | `3_thresholds/kv_forecast.py` | `kv_forecast.json` | Forecast |
+| Other voltages | excitation 0.4 eV (sheet), 1.1–1.4 eV (TDDFT flake) | `4_dft/dft_excite_scan.py`, `excite_plot.py`, `dft_tddft_flake.py`, `tddft_plot.py` | `excite_scan.json`, `tddft_scan.json` | Electronic excitation; Localised excitation |
+
+The supplement captions name the script behind each figure; the figures are in `ff22/results/`.
 
 ## Data and references
 - Data: challenge repository [KalininGroup/2026_ML_for_Microscopy](https://github.com/KalininGroup/2026_ML_for_Microscopy),
