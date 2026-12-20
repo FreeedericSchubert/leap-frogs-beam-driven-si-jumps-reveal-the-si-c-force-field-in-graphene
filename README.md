@@ -61,7 +61,7 @@ Code, analyses and texts were produced with AI assistance (Claude, Anthropic) un
   DFT (CP2K) and a MACE model fine-tuned on DFT kicks. The threshold varies with lattice vibration by about 1 eV;
   including this spread is what gives the measured energy dependence at 55–60 kV.
 
-### What does not work, and what we do not claim
+### Limitations
 - The absolute jump rate at 60 kV (Susi et al., PRL 113, 115501, 2014) is 7× above the model. A localised electronic
   excitation could supply the missing ≈ 1 eV (TDDFT on a flake: 1.1–1.4 eV), but we have no dynamical model of it.
 - Simulated jumps move the Si by one bond (1.4–1.5 Å), as observed (1.35 Å), but the observed jump directions do not
