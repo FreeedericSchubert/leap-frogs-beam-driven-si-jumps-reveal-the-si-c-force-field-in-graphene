@@ -98,8 +98,10 @@ results for v3 and later are not in this repository yet; [`ff22/RESULTS.md`](ff2
   excitation could supply the missing ≈ 1 eV (TDDFT on a flake: 1.1–1.4 eV), but we have no dynamical model of it.
 - Simulated jumps move the Si by one bond (1.4–1.5 Å), as observed (1.35 Å), but the observed jump directions do not
   follow the bond directions. The jump mechanism is an assumption from DFT-MD, not a result of the movie.
-- The fine-tuned model is still about 1 eV too soft in two kick directions. If that held for all directions, its
-  100 kV rate would drop to 0.12 per frame.
+- The hackathon version (v2) looked about 1 eV too soft in two kick directions, but that comparison was not fair: model and DFT
+  started from different structures. In a later test from the same start, v3.1 agrees with DFT in 14 of 15 kicks and the control
+  model in 12 of 15 (does an atom jump or stay?). In every miss the model lets the atom go too easily, close to the threshold.
+  v2 was not tested again this way; if it were 1 eV too soft in all directions, its 100 kV rate would drop to 0.12 per frame.
 - A top view cannot measure how far the Si sticks out of the sheet. The beam current is nominal (20 pA); ±30 % moves
   the threshold by about 1 eV. Edge and 4-fold Si dynamics are not modelled.
 
@@ -207,7 +209,7 @@ Scripts in `ff22/<stage>/`, result files in `ff22/results/`, sections in [`ff22/
 | Model test | thresholds of four models (Fig. 2 left) | `3_thresholds/ladder.py` | `ladder.json`, `ladder_paper.pdf` | Threshold ladder |
 | Model test | MACE-MP-0 sideways kick ≈ 11 eV | `3_thresholds/md_threshold.py`, `ed_angle.py` | `curta_out/` | 7a, angle-resolved thresholds |
 | Model test | spin part of the DFT stiffness; PBE0 shift | `4_dft/dft_spin_scan.py`, `hybrid_shift.py` | `dft_out/`, `hybrid_shift.json` | DFT check of the MACE thresholds |
-| Model test | v2 ≈ 1 eV softer in two directions | `3_thresholds/md_threshold.py` (`CALC=mace_ft`), `5_finetune/ft_v2_eval.py` | `curta_out/`, `ft_v2_eval.json` | Fine-tune v2 thresholds, spread and no-fit rate |
+| Model test | v2 ≈ 1 eV softer in two directions (different starting structures, see Limitations) | `3_thresholds/md_threshold.py` (`CALC=mace_ft`), `5_finetune/ft_v2_eval.py` | `curta_out/`, `ft_v2_eval.json` | Fine-tune v2 thresholds, spread and no-fit rate |
 | Model test | v2 geometry 1.61 Å projected, 1.76 Å 3D | `5_finetune/relax_v2.py` | `relax_v2.json` | One model for both observables |
 | Simulating | counting 0.17 (0.18 with spread) | `3_thresholds/kv_nofit.py` | `kv_nofit.json` | No-fit prediction at three voltages |
 | Simulating | 19/35/35 % of impacts; 0.08–0.09 vs 0.15 per frame | `6_beam/beam_md.py`, `beam_md_check.py` | `beam_md_check.json` | Beam-driven MD against the analytic prediction |
