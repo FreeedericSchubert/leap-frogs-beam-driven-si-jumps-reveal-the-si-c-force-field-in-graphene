@@ -29,6 +29,38 @@ break it**, and then test which atomistic model (MACE, GFN2-xTB, DFT) gets both 
 
 Code, analyses and texts were produced with AI assistance (Claude, Anthropic) under the team's direction.
 
+## Model versions (active learning)
+
+**The hackathon version is v2.** It is the fine-tuned MACE model behind the submission (tag `submission-deadline`): the rate predictions below, the
+simulated movie above, the summary and the video. v1 was the first round, also trained during the hackathon. Everything from
+v3 on was made after the deadline and is not part of the submission.
+
+Each round starts from [MACE-MP-0](https://arxiv.org/abs/2401.00096) (medium) and adds DFT frames (PBE, CP2K) from places where the
+models so far were untested or wrong.
+
+| Version | When | DFT frames added | Total | What was added, and why | Outcome |
+|---|---|---|---|---|---|
+| v1 | hackathon, Dec 16 | 262 | 262 | straight kicks on a C next to Si and in pristine graphene, thermal motion | good for the kicks it was trained on, about 2 eV too soft for sideways kicks |
+| **v2 (hackathon version)** | hackathon, Dec 16 | +629 | 891 | kicks in many directions, run with v1 just below and above its thresholds | force error in held-out directions 2–3× lower; used for the submission |
+| v3 | Dec 22 | +1430 | 2321 | kicks run with v2, now also at 4-fold and edge Si; strained and hot sheets | lower errors on all held-out kicks, but breaks down in long beam simulations |
+| v3.1 | Dec 22 | +13, and 100 recalculated | 2334 | no new round: wrong DFT energies corrected, training continued from v3 | agrees with DFT in 14 of 15 kicks from the same start |
+| control | Dec 23 | none | 2334 | the v3.1 data, trained from scratch, to test the effect of the wrong energies | far more stable than v3; best model so far for long simulations |
+| v4 | Dec 24 | +213 | 2547 | hole edges and neighbouring Si, where v2 and v3 disagreed | force error at an unseen hole 3× lower than the control, but less stable than the control in long simulations |
+| v5 | Dec 26 | +125 | 2672 | the moments just before breakdowns of v4 and the control | in training |
+
+[![Simulation with the control model next to the same region of the real movie, 35 frames](video/beam_md/beam_md_control_edge_s2.gif)](video/beam_md/beam_md_control_edge_s2.gif)
+
+*Made after the hackathon, with the control model: 35 frames instead of 25, same start and same beam as the movie at the top. The damage
+grows at a similar pace: 109 atoms lost in the simulation (566 → 457), about 100 in the movie (568 → 468, counted by the atom finder,
+which scatters by 10–30 atoms from frame to frame). This is one of four runs, cut at frame 35, because after that it loses atoms faster
+than the movie. All four runs end in a breakdown of the model (after frames 12, 29, 35 and 45). Five of the 356 hits shown made the model
+fail and were left out of the simulation. The arrows show where a Si atom sits somewhere else than in the last frame; with 33.5 s
+between frames this is the net move, not the number of jumps. A short repulsion between very close C atoms was added to the model.*
+
+Counts are training plus validation frames; held-out test frames are extra. Each version was trained once, so small differences
+between them can be chance. The code, data and detailed
+results for v3 and later are not in this repository yet; [`ff22/RESULTS.md`](ff22/RESULTS.md) covers the hackathon version.
+
 ## Main results
 
 | Quantity | Result | Checked against |
