@@ -44,9 +44,9 @@ models so far were untested or wrong.
 | **v2 (hackathon version)** | hackathon, Dec 16 | +629 | 891 | kicks in many directions, run with v1 just below and above its thresholds | force error in held-out directions 2–3× lower; used for the submission |
 | v3 | Dec 22 | +1430 | 2321 | kicks run with v2, now also at 4-fold and edge Si; strained and hot sheets | lower errors on all held-out kicks, but breaks down in long beam simulations |
 | v3.1 | Dec 22 | +13, and 100 recalculated | 2334 | no new round: wrong DFT energies corrected, training continued from v3 | agrees with DFT in 14 of 15 kicks from the same start |
-| control | Dec 23 | none | 2334 | the v3.1 data, trained from scratch, to test the effect of the wrong energies | far more stable than v3; best model so far for long simulations |
+| control | Dec 23 | none | 2334 | the v3.1 data, trained from scratch, to test the effect of the wrong energies | far more stable than v3 (and later v4) in long simulations |
 | v4 | Dec 24 | +213 | 2547 | hole edges and neighbouring Si, where v2 and v3 disagreed | force error at an unseen hole 3× lower than the control, but less stable than the control in long simulations |
-| v5 | Dec 26 | +125 | 2672 | the moments just before breakdowns of v4 and the control | in training |
+| v5 | Dec 26 | +125 | 2672 | the moments just before breakdowns of v4 and the control; trained twice (seeds 0 and 1) | by far the most stable: 1 of 1110 hits failed up to frame 25 (control: 9 of 864). Agrees with DFT in 12 (seed 0) and 13 (seed 1) of 15 kicks, no better than v4. Loses atoms faster than the movie after frame 25 |
 
 [![Simulation with the control model next to the same region of the real movie, 35 frames](video/beam_md/beam_md_control_edge_s2.gif)](video/beam_md/beam_md_control_edge_s2.gif)
 
@@ -57,8 +57,8 @@ than the movie. All four runs end in a breakdown of the model (after frames 12, 
 fail and were left out of the simulation. The arrows show where a Si atom sits somewhere else than in the last frame; with 33.5 s
 between frames this is the net move, not the number of jumps. A short repulsion between very close C atoms was added to the model.*
 
-Counts are training plus validation frames; held-out test frames are extra. Each version was trained once, so small differences
-between them can be chance. The code, data and detailed
+Counts are training plus validation frames; held-out test frames are extra. Each version except v5 was trained once, so small
+differences between them can be chance. The code, data and detailed
 results for v3 and later are not in this repository yet; [`ff22/RESULTS.md`](ff22/RESULTS.md) covers the hackathon version.
 
 ## Main results
