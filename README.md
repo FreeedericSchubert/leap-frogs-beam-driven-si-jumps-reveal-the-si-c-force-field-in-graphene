@@ -25,7 +25,6 @@ break it**, and then test which atomistic model (MACE, GFN2-xTB, DFT) gets both 
 | 2-minute video | uploaded separately with the submission; built by [`video/make_video.py`](video/make_video.py), text in [`video/narration.md`](video/narration.md) |
 | All numbers, with the script behind each | [`ff22/RESULTS.md`](ff22/RESULTS.md) |
 | Shorter report | [`ff22/WRITEUP.md`](ff22/WRITEUP.md) |
-| Interactive notebook (marimo) | [`notebooks/forcefield.py`](notebooks/forcefield.py) |
 
 Code, analyses and texts were produced with AI assistance (Claude, Anthropic) under the team's direction.
 
